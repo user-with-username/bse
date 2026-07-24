@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import '../../../core/constants/strings.dart';
+import '../../../core/storage/workspace_manager.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/circular_reveal_clipper.dart';
+import '../../canvas/app_painter.dart';
+import '../../widgets/settings_dialog.dart';
+
+import 'main_state.dart';
+import 'canvas_layout.dart';
+import 'clicks_layer.dart';
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+  final _state = MainState();
+  late AnimationController _anim;
+
+  List<String> _projects = [];
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+
+    _anim.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        setState(() => _state.finishThemeChange());
+        _anim.reset();
+      }
+    });
+
+    _loadProjects();
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProjects() async {
+    setState(() => _isLoading = true);
+    final items = await WorkspaceManager.listProjects();
+    if (!mounted) return;
+
+    setState(() {
+      _projects = items;
+      _isLoading = false;
+    });
+  }
+
+  void _onThemeTap(TapDownDetails details) {
+    if (_state.isThemeChanging) return;
+    _state.startThemeChange(details.globalPosition);
+    setState(() {});
+    _anim.forward(from: 0.0);
+  }
+
+  Future<void> _onNewProject() async {
+    final path = WorkspaceManager.workspacePath;
+    if (path == null || path.isEmpty) {
+      final newPath = await WorkspaceManager.pickAndSaveWorkspace();
+      if (newPath == null) return;
+
+      await _loadProjects();
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.get('workspaceSelected', _state.language, args: [newPath])),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Создание нового проекта в $path'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Widget _buildView(AppTheme theme) {
+    final size = MediaQuery.of(context).size;
+    final padding = MediaQuery.of(context).padding;
+
+    final components = CanvasLayout.build(
+      size: size,
+      padding: padding,
+      language: _state.language,
+      workspacePath: WorkspaceManager.workspacePath,
+      projects: _projects,
+      isLoading: _isLoading,
+    );
+
+    return Scaffold(
+      backgroundColor: theme.bg,
+      body: Stack(
+        children: [
+          CustomPaint(
+            size: Size.infinite,
+            painter: AppPainter(theme: theme, components: components),
+          ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            reverseDuration: const Duration(milliseconds: 200),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.92, end: 1.0).animate(animation),
+                child: child,
+              ),
+            ),
+            child: _state.isDialogOpen
+                ? SettingsDialog(
+                    key: const ValueKey('dialog_open'),
+                    theme: theme,
+                    language: _state.language,
+                    contentWidth: size.width - 48,
+                    onClose: () => setState(() => _state.isDialogOpen = false),
+                    onThemeToggle: _onThemeTap,
+                    onLanguageToggle: () => setState(() => _state.switchLanguage()),
+                    onWorkspaceChanged: _loadProjects,
+                  )
+                : const SizedBox.shrink(key: ValueKey('dialog_closed')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.of(context).padding;
+    final width = MediaQuery.of(context).size.width - 48;
+    final path = WorkspaceManager.workspacePath;
+    final hasWorkspace = path != null && path.isNotEmpty;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          _buildView(_state.theme),
+          if (_state.isThemeChanging)
+            AnimatedBuilder(
+              animation: _anim,
+              builder: (context, child) {
+                return ClipPath(
+                  clipper: CircularRevealClipper(
+                    center: _state.touchPoint,
+                    fraction: CurvedAnimation(
+                      parent: _anim,
+                      curve: Curves.easeInOutCubic,
+                    ).value,
+                  ),
+                  child: _buildView(_state.nextTheme),
+                );
+              },
+            ),
+          if (!_state.isDialogOpen)
+            ClicksLayer(
+              padding: padding,
+              width: width,
+              projects: _projects,
+              hasWorkspace: hasWorkspace,
+              onSettingsTap: () => setState(() => _state.isDialogOpen = true),
+              onNewProjectTap: _onNewProject,
+              onProjectTap: (name) {
+                debugPrint('Открыт проект: $path/$name');
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Открыт проект: $name'),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
