@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/circular_reveal_clipper.dart';
 import '../../canvas/app_painter.dart';
 import '../../widgets/settings_dialog.dart';
+import '../../widgets/new_project_dialog/new_project_dialog.dart';
 
 import 'main_state.dart';
 import 'canvas_layout.dart';
@@ -69,6 +70,7 @@ class _MainScreenState extends State<MainScreen>
 
   Future<void> _onNewProject() async {
     final path = WorkspaceManager.workspacePath;
+    
     if (path == null || path.isEmpty) {
       final newPath = await WorkspaceManager.pickAndSaveWorkspace();
       if (newPath == null) return;
@@ -88,15 +90,34 @@ class _MainScreenState extends State<MainScreen>
           duration: const Duration(seconds: 2),
         ),
       );
+      
+      _showCreateProjectDialog();
     } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Создание нового проекта в $path'),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      _showCreateProjectDialog();
     }
+  }
+
+  void _showCreateProjectDialog() {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: 'NewProjectDialog',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 150),
+      pageBuilder: (context, anim1, anim2) {
+        return NewProjectDialog(
+          theme: _state.theme,
+          language: _state.language,
+          onProjectCreated: _loadProjects,
+        );
+      },
+      transitionBuilder: (context, anim1, anim2, child) {
+        return FadeTransition(
+          opacity: anim1,
+          child: child,
+        );
+      },
+    );
   }
 
   Widget _buildView(AppTheme theme) {
