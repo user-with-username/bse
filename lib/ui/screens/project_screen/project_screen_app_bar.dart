@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants/strings.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../../core/constants/strings.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class ProjectScreenAppBar extends StatelessWidget {
   final String projectName;

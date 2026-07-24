@@ -1,4 +1,4 @@
-import 'package:bse/ui/screens/project_screen.dart';
+import 'package:bse/ui/screens/project_screen/project_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/storage/workspace_manager.dart';
