@@ -63,7 +63,10 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     if (!mounted) return;
 
     setState(() {
-      _versions = [AppStrings.get("latestVersion", widget.language), ...fetchedVersions];
+      _versions = [
+        AppStrings.get("latestVersion", widget.language),
+        ...fetchedVersions,
+      ];
       if (_versions.isNotEmpty && !_versions.contains(_selectedVersion)) {
         _selectedVersion = _versions.first;
       }
@@ -76,8 +79,12 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     final description = _descController.text.trim();
 
     setState(() {
-      _nameErrorText = name.isEmpty ? AppStrings.get('nameRequired', widget.language) : null;
-      _descErrorText = description.isEmpty ? AppStrings.get('descriptionRequired', widget.language) : null;
+      _nameErrorText = name.isEmpty
+          ? AppStrings.get('nameRequired', widget.language)
+          : null;
+      _descErrorText = description.isEmpty
+          ? AppStrings.get('descriptionRequired', widget.language)
+          : null;
     });
 
     if (_nameErrorText != null || _descErrorText != null) return;
@@ -97,7 +104,9 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppStrings.get('projectCreated', widget.language, args: [name])),
+          content: Text(
+            AppStrings.get('projectCreated', widget.language, args: [name]),
+          ),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -133,10 +142,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DialogHeader(
-                  theme: widget.theme,
-                  language: widget.language,
-                ),
+                DialogHeader(theme: widget.theme, language: widget.language),
                 const Divider(height: 20),
                 CustomTextField(
                   controller: _nameController,

@@ -70,7 +70,7 @@ class _MainScreenState extends State<MainScreen>
 
   Future<void> _onNewProject() async {
     final path = WorkspaceManager.workspacePath;
-    
+
     if (path == null || path.isEmpty) {
       final newPath = await WorkspaceManager.pickAndSaveWorkspace();
       if (newPath == null) return;
@@ -90,7 +90,7 @@ class _MainScreenState extends State<MainScreen>
           duration: const Duration(seconds: 2),
         ),
       );
-      
+
       _showCreateProjectDialog();
     } else {
       _showCreateProjectDialog();
@@ -112,10 +112,7 @@ class _MainScreenState extends State<MainScreen>
         );
       },
       transitionBuilder: (context, anim1, anim2, child) {
-        return FadeTransition(
-          opacity: anim1,
-          child: child,
-        );
+        return FadeTransition(opacity: anim1, child: child);
       },
     );
   }

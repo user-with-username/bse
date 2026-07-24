@@ -69,7 +69,9 @@ class VersionDropdownState extends State<VersionDropdown> {
                 color: widget.theme.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: _isOpen ? widget.theme.textPrimary : widget.theme.border,
+                  color: _isOpen
+                      ? widget.theme.textPrimary
+                      : widget.theme.border,
                   width: _isOpen ? 2 : 1,
                 ),
               ),
@@ -81,12 +83,18 @@ class VersionDropdownState extends State<VersionDropdown> {
                     children: [
                       Text(
                         AppStrings.get('gameVersion', widget.language),
-                        style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: widget.theme.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         _currentVersion,
-                        style: TextStyle(color: widget.theme.textPrimary, fontSize: 15),
+                        style: TextStyle(
+                          color: widget.theme.textPrimary,
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
@@ -106,7 +114,10 @@ class VersionDropdownState extends State<VersionDropdown> {
       return SizedBox(
         width: 16,
         height: 16,
-        child: CircularProgressIndicator(strokeWidth: 2, color: widget.theme.textSecondary),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: widget.theme.textSecondary,
+        ),
       );
     }
     return Icon(
@@ -124,9 +135,17 @@ class VersionDropdownState extends State<VersionDropdown> {
       decoration: BoxDecoration(
         color: widget.theme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _isOpen ? widget.theme.border : Colors.transparent),
+        border: Border.all(
+          color: _isOpen ? widget.theme.border : Colors.transparent,
+        ),
         boxShadow: _isOpen
-            ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 4))]
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ]
             : [],
       ),
       child: ClipRRect(
@@ -147,8 +166,13 @@ class VersionDropdownState extends State<VersionDropdown> {
                 widget.onChanged(version);
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                color: isSelected ? widget.theme.textPrimary.withValues(alpha: 0.1) : Colors.transparent,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                color: isSelected
+                    ? widget.theme.textPrimary.withValues(alpha: 0.1)
+                    : Colors.transparent,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -156,10 +180,17 @@ class VersionDropdownState extends State<VersionDropdown> {
                       version,
                       style: TextStyle(
                         color: widget.theme.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
-                    if (isSelected) Icon(Icons.check, size: 18, color: widget.theme.textPrimary),
+                    if (isSelected)
+                      Icon(
+                        Icons.check,
+                        size: 18,
+                        color: widget.theme.textPrimary,
+                      ),
                   ],
                 ),
               ),

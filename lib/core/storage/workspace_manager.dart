@@ -133,12 +133,14 @@ class WorkspaceManager {
     return sanitized;
   }
 
-  static Future<Map<String, dynamic>?> readModContent(String projectName) async {
+  static Future<Map<String, dynamic>?> readModContent(
+    String projectName,
+  ) async {
     final workspace = workspacePath;
     if (workspace == null || workspace.isEmpty) return null;
 
     final filePath = p.join(workspace, projectName, 'content.json');
-    
+
     return await compute((path) async {
       final contentFile = File(path);
       if (!contentFile.existsSync()) return null;

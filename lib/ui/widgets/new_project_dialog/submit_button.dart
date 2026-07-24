@@ -37,12 +37,17 @@ class SubmitButton extends StatelessWidget {
                 backgroundColor: theme.textPrimary,
                 foregroundColor: theme.surface,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
+                ),
                 elevation: 0,
               ),
               child: Text(
                 AppStrings.get('createProject', language),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
     );

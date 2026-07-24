@@ -45,7 +45,10 @@ class CustomTextField extends StatelessWidget {
           enabledBorder: _buildBorder(theme.border),
           focusedBorder: _buildBorder(theme.textPrimary, width: 2),
           errorBorder: _buildBorder(Colors.red, width: 2),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
           filled: true,
           fillColor: theme.surface,
         ),

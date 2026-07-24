@@ -6,11 +6,7 @@ class DialogHeader extends StatelessWidget {
   final AppTheme theme;
   final AppLanguage language;
 
-  const DialogHeader({
-    super.key,
-    required this.theme,
-    required this.language,
-  });
+  const DialogHeader({super.key, required this.theme, required this.language});
 
   @override
   Widget build(BuildContext context) {
