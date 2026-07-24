@@ -22,10 +22,21 @@ class ClicksLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topPadding = padding.top;
+
+    // y = topPadding + 72, height = 52
+    final newProjectY = topPadding + 72;
+
+    // y += 60 → topPadding + 132
+    final yAfterNewProject = topPadding + 72 + 60; // = topPadding + 132
+
+    final firstProjectY = hasWorkspace ? yAfterNewProject + 25 + 32 : yAfterNewProject;
+
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         Positioned(
-          top: padding.top + 8,
+          top: topPadding + 8,
           right: 16,
           width: 48,
           height: 48,
@@ -34,11 +45,14 @@ class ClicksLayer extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
               onTap: onSettingsTap,
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
             ),
           ),
         ),
+
         Positioned(
-          top: padding.top + 72,
+          top: newProjectY,
           left: 24,
           width: width,
           height: 52,
@@ -47,12 +61,15 @@ class ClicksLayer extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(26),
               onTap: onNewProjectTap,
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
             ),
           ),
         ),
+
         if (projects.isNotEmpty && hasWorkspace)
           ...List.generate(projects.length, (i) {
-            final y = padding.top + 172 + (i * 66);
+            final y = firstProjectY + (i * 66);
             return Positioned(
               top: y,
               left: 24,
@@ -63,6 +80,8 @@ class ClicksLayer extends StatelessWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => onProjectTap(projects[i]),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
                 ),
               ),
             );

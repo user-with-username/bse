@@ -170,6 +170,111 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
+  void _navigateToProject(String name) {
+    final version = WorkspaceManager.getProjectVersion(name);
+
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 400),
+        reverseTransitionDuration: const Duration(milliseconds: 350),
+        pageBuilder: (context, animation, secondaryAnimation) => ProjectScreen(
+          projectName: name,
+          projectVersion: version,
+          theme: _state.theme,
+          language: _state.language,
+        ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final begin = Offset(1.0, -1.0);
+          final end = Offset.zero;
+          
+          final offsetAnimation = Tween<Offset>(
+            begin: begin,
+            end: end,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            ),
+          );
+
+          final scaleAnimation = Tween<double>(
+            begin: 0.3,
+            end: 1.0,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            ),
+          );
+
+          final fadeAnimation = Tween<double>(
+            begin: 0.0,
+            end: 1.0,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOut,
+            ),
+          );
+
+          if (secondaryAnimation.status == AnimationStatus.forward) {
+            return SlideTransition(
+              position: offsetAnimation,
+              child: ScaleTransition(
+                scale: scaleAnimation,
+                child: FadeTransition(
+                  opacity: fadeAnimation,
+                  child: child,
+                ),
+              ),
+            );
+          }
+
+          final closeOffset = Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(0.3, -0.3),
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeInCubic,
+            ),
+          );
+
+          final closeScale = Tween<double>(
+            begin: 1.0,
+            end: 0.5,
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeInCubic,
+            ),
+          );
+
+          final closeFade = Tween<double>(
+            begin: 1.0,
+            end: 0.0,
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeIn,
+            ),
+          );
+
+          return SlideTransition(
+            position: closeOffset,
+            child: ScaleTransition(
+              scale: closeScale,
+              child: FadeTransition(
+                opacity: closeFade,
+                child: child,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.of(context).padding;
@@ -205,20 +310,7 @@ class _MainScreenState extends State<MainScreen>
               hasWorkspace: hasWorkspace,
               onSettingsTap: () => setState(() => _state.isDialogOpen = true),
               onNewProjectTap: _onNewProject,
-              onProjectTap: (name) {
-                final version = WorkspaceManager.getProjectVersion(name);
-
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ProjectScreen(
-                      projectName: name,
-                      projectVersion: version,
-                      theme: _state.theme,
-                      language: _state.language,
-                    ),
-                  ),
-                );
-              },
+              onProjectTap: _navigateToProject,
             ),
         ],
       ),

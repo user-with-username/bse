@@ -24,16 +24,36 @@ class ProjectScreen extends StatefulWidget {
   State<ProjectScreen> createState() => _ProjectScreenState();
 }
 
-class _ProjectScreenState extends State<ProjectScreen> {
+class _ProjectScreenState extends State<ProjectScreen>
+    with SingleTickerProviderStateMixin {
   List<FileNode> _rootNodes = [];
   final Set<String> _expandedPaths = {};
   bool _isLoading = true;
   int _totalFiles = 0;
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
+    
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 350),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeOutCubic,
+    );
+    _fadeController.forward();
+    
     _loadProjectAssets();
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadProjectAssets() async {
@@ -88,63 +108,66 @@ class _ProjectScreenState extends State<ProjectScreen> {
         ? '...'
         : '${widget.projectVersion} | ${_formatCount(_totalFiles)} files';
 
-    return Scaffold(
-      backgroundColor: widget.theme.bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProjectScreenAppBar(
-                projectName: widget.projectName,
-                subtitle: infoSubtitle,
-                theme: widget.theme,
-                language: widget.language,
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: _isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: widget.theme.textSecondary,
-                        ),
-                      )
-                    : visibleNodes.isEmpty
-                    ? Center(
-                        child: Text(
-                          AppStrings.get('selectApkHint', widget.language),
-                          style: TextStyle(
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Scaffold(
+        backgroundColor: widget.theme.bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ProjectScreenAppBar(
+                  projectName: widget.projectName,
+                  subtitle: infoSubtitle,
+                  theme: widget.theme,
+                  language: widget.language,
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: _isLoading
+                      ? Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
                             color: widget.theme.textSecondary,
-                            fontSize: 16,
                           ),
-                        ),
-                      )
-                    : ListView.builder(
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: visibleNodes.length,
-                        itemBuilder: (context, index) {
-                          final node = visibleNodes[index];
-                          final isExpanded = _expandedPaths.contains(
-                            node.fullPath,
-                          );
+                        )
+                      : visibleNodes.isEmpty
+                          ? Center(
+                              child: Text(
+                                AppStrings.get('selectApkHint', widget.language),
+                                style: TextStyle(
+                                  color: widget.theme.textSecondary,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: visibleNodes.length,
+                              itemBuilder: (context, index) {
+                                final node = visibleNodes[index];
+                                final isExpanded = _expandedPaths.contains(
+                                  node.fullPath,
+                                );
 
-                          return FileTile(
-                            key: ValueKey(node.fullPath),
-                            node: node,
-                            isExpanded: isExpanded,
-                            theme: widget.theme,
-                            onTap: () {
-                              if (node.isDirectory) {
-                                _toggleFolder(node.fullPath);
-                              } else {}
-                            },
-                          );
-                        },
-                      ),
-              ),
-            ],
+                                return FileTile(
+                                  key: ValueKey(node.fullPath),
+                                  node: node,
+                                  isExpanded: isExpanded,
+                                  theme: widget.theme,
+                                  onTap: () {
+                                    if (node.isDirectory) {
+                                      _toggleFolder(node.fullPath);
+                                    } else {}
+                                  },
+                                );
+                              },
+                            ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
