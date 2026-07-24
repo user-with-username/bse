@@ -53,10 +53,7 @@ class ProjectScreenAppBar extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '$subtitle',
-          style: TextStyle(
-            color: theme.textSecondary,
-            fontSize: 12,
-          ),
+          style: TextStyle(color: theme.textSecondary, fontSize: 12),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

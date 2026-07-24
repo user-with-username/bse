@@ -74,7 +74,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     });
   }
 
-Future<void> _createProject() async {
+  Future<void> _createProject() async {
     final name = _nameController.text.trim();
     final description = _descController.text.trim();
 
@@ -97,8 +97,12 @@ Future<void> _createProject() async {
       String versionToSave = _selectedVersion;
 
       if (_selectedVersion == latestKeyword) {
-        final actualApiVersions = _versions.where((v) => v != latestKeyword).toList();
-        versionToSave = actualApiVersions.isNotEmpty ? actualApiVersions.first : 'unknow version';
+        final actualApiVersions = _versions
+            .where((v) => v != latestKeyword)
+            .toList();
+        versionToSave = actualApiVersions.isNotEmpty
+            ? actualApiVersions.first
+            : 'unknow version';
       }
 
       await WorkspaceManager.createProject(
@@ -127,6 +131,7 @@ Future<void> _createProject() async {
       });
     }
   }
+
   void _unfocusAll() {
     FocusScope.of(context).unfocus();
     _dropdownKey.currentState?.closeDropdown();

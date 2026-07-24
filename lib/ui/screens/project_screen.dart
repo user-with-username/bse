@@ -49,9 +49,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   String _formatCount(int number) {
     return number.toString().replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]} ',
-        );
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]} ',
+    );
   }
 
   void _toggleFolder(String fullPath) {
@@ -112,33 +112,34 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         ),
                       )
                     : visibleNodes.isEmpty
-                        ? Center(
-                            child: Text(
-                              AppStrings.get('selectApkHint', widget.language),
-                              style: TextStyle(color: widget.theme.textSecondary),
-                            ),
-                          )
-                        : ListView.builder(
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: visibleNodes.length,
-                            itemBuilder: (context, index) {
-                              final node = visibleNodes[index];
-                              final isExpanded =
-                                  _expandedPaths.contains(node.fullPath);
+                    ? Center(
+                        child: Text(
+                          AppStrings.get('selectApkHint', widget.language),
+                          style: TextStyle(color: widget.theme.textSecondary),
+                        ),
+                      )
+                    : ListView.builder(
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: visibleNodes.length,
+                        itemBuilder: (context, index) {
+                          final node = visibleNodes[index];
+                          final isExpanded = _expandedPaths.contains(
+                            node.fullPath,
+                          );
 
-                              return FileTile(
-                                key: ValueKey(node.fullPath),
-                                node: node,
-                                isExpanded: isExpanded,
-                                theme: widget.theme,
-                                onTap: () {
-                                  if (node.isDirectory) {
-                                    _toggleFolder(node.fullPath);
-                                  } else {}
-                                },
-                              );
+                          return FileTile(
+                            key: ValueKey(node.fullPath),
+                            node: node,
+                            isExpanded: isExpanded,
+                            theme: widget.theme,
+                            onTap: () {
+                              if (node.isDirectory) {
+                                _toggleFolder(node.fullPath);
+                              } else {}
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
