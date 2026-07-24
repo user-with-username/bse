@@ -56,7 +56,10 @@ class SettingsStorage {
     return _prefs.getString('$_keyProjectVersionPrefix$projectName');
   }
 
-  static Future<void> saveProjectVersion(String projectName, String version) async {
+  static Future<void> saveProjectVersion(
+    String projectName,
+    String version,
+  ) async {
     await _prefs.setString('$_keyProjectVersionPrefix$projectName', version);
   }
 }

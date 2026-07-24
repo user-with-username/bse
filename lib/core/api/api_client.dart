@@ -10,10 +10,16 @@ class ApiClient {
       final url = Uri.parse(
         '$_baseUrl/asset-request?type=listVersions&request=BS&index=0&size=30&compressed=false',
       );
-      final response = await http.get(url, headers: {'accept': 'application/json'});
+      final response = await http.get(
+        url,
+        headers: {'accept': 'application/json'},
+      );
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((e) => e['version']?.toString()).whereType<String>().toList();
+        return data
+            .map((e) => e['version']?.toString())
+            .whereType<String>()
+            .toList();
       }
       return [];
     } catch (_) {
@@ -23,8 +29,13 @@ class ApiClient {
 
   static Future<List<String>> fetchProjectAssets() async {
     try {
-      final url = Uri.parse('$_baseUrl/asset-request?type=listAssets&request=BS');
-      final response = await http.get(url, headers: {'accept': 'application/json'});
+      final url = Uri.parse(
+        '$_baseUrl/asset-request?type=listAssets&request=BS',
+      );
+      final response = await http.get(
+        url,
+        headers: {'accept': 'application/json'},
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
