@@ -38,8 +38,8 @@ class FileTile extends StatelessWidget {
                     ? Icons.insert_drive_file_outlined
                     : (isExpanded ? Icons.folder : Icons.folder_outlined),
                 size: 24,
-                color: node.isFile 
-                    ? theme.textSecondary 
+                color: node.isFile
+                    ? theme.textSecondary
                     : theme.textPrimary.withValues(alpha: 0.7),
               ),
             ),
