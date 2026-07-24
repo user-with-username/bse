@@ -6,10 +6,7 @@ class AppPainter extends CustomPainter {
   final AppTheme theme;
   final List<UiComponent> components;
 
-  AppPainter({
-    required this.theme,
-    required this.components,
-  });
+  AppPainter({required this.theme, required this.components});
 
   @override
   void paint(Canvas canvas, Size size) {

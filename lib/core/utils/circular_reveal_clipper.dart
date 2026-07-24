@@ -9,8 +9,10 @@ class CircularRevealClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    final maxRadius = sqrt(pow(max(center.dx, size.width - center.dx), 2) +
-        pow(max(center.dy, size.height - center.dy), 2));
+    final maxRadius = sqrt(
+      pow(max(center.dx, size.width - center.dx), 2) +
+          pow(max(center.dy, size.height - center.dy), 2),
+    );
 
     final currentRadius = maxRadius * fraction;
 

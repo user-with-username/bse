@@ -58,7 +58,11 @@ class CanvasLayout {
     if (isLoading) {
       _addCenterText(components, 'Загрузка...', size);
     } else if (projects.isEmpty && hasWorkspace) {
-      _addCenterText(components, AppStrings.get('noProjectsFound', language), size);
+      _addCenterText(
+        components,
+        AppStrings.get('noProjectsFound', language),
+        size,
+      );
     } else {
       for (int i = 0; i < projects.length; i++) {
         components.add(
@@ -85,7 +89,10 @@ class CanvasLayout {
 
     list.add(
       BaseText(
-        position: Offset((size.width - painter.width) / 2, (size.height - painter.height) / 2),
+        position: Offset(
+          (size.width - painter.width) / 2,
+          (size.height - painter.height) / 2,
+        ),
         text: text,
         fontSize: 16,
         fontWeight: FontWeight.normal,
