@@ -20,34 +20,36 @@ class FileTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: EdgeInsets.only(
-          left: (node.depth * 16.0) + 8.0,
-          top: 6.0,
-          bottom: 6.0,
-          right: 8.0,
+          left: (node.depth * 20.0) + 12.0,
+          top: 10.0,
+          bottom: 10.0,
+          right: 12.0,
         ),
         child: Row(
           children: [
             SizedBox(
-              width: 16,
-              height: 16,
+              width: 24,
+              height: 24,
               child: Icon(
                 node.isFile
                     ? Icons.insert_drive_file_outlined
                     : (isExpanded ? Icons.folder : Icons.folder_outlined),
-                size: 16,
-                color: theme.textSecondary,
+                size: 24,
+                color: node.isFile 
+                    ? theme.textSecondary 
+                    : theme.textPrimary.withValues(alpha: 0.7),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 node.name,
                 style: TextStyle(
                   color: theme.textPrimary,
-                  fontSize: 15,
+                  fontSize: 17,
                   fontWeight: node.isFile ? FontWeight.normal : FontWeight.w600,
                 ),
                 maxLines: 1,
@@ -60,7 +62,7 @@ class FileTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 150),
                 child: Icon(
                   Icons.keyboard_arrow_right,
-                  size: 16,
+                  size: 20,
                   color: theme.textSecondary,
                 ),
               ),

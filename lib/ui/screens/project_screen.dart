@@ -92,7 +92,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       backgroundColor: widget.theme.bg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -102,12 +102,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 theme: widget.theme,
                 language: widget.language,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Expanded(
                 child: _isLoading
                     ? Center(
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                          strokeWidth: 3,
                           color: widget.theme.textSecondary,
                         ),
                       )
@@ -115,7 +115,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         ? Center(
                             child: Text(
                               AppStrings.get('selectApkHint', widget.language),
-                              style: TextStyle(color: widget.theme.textSecondary),
+                              style: TextStyle(
+                                color: widget.theme.textSecondary,
+                                fontSize: 16,
+                              ),
                             ),
                           )
                         : ListView.builder(

@@ -31,7 +31,7 @@ class ProjectScreenAppBar extends StatelessWidget {
               child: Text(
                 projectName,
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: theme.textPrimary,
                 ),
@@ -42,7 +42,7 @@ class ProjectScreenAppBar extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.close_rounded,
-                size: 28,
+                size: 32,
                 color: theme.textPrimary,
               ),
               tooltip: AppStrings.get('closeProject', language),
@@ -50,12 +50,12 @@ class ProjectScreenAppBar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
-          '$subtitle',
+          subtitle,
           style: TextStyle(
             color: theme.textSecondary,
-            fontSize: 12,
+            fontSize: 14,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
