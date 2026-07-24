@@ -1,3 +1,4 @@
+import 'package:bse/ui/screens/project_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/storage/workspace_manager.dart';
@@ -205,11 +206,16 @@ class _MainScreenState extends State<MainScreen>
               onSettingsTap: () => setState(() => _state.isDialogOpen = true),
               onNewProjectTap: _onNewProject,
               onProjectTap: (name) {
-                debugPrint('Открыт проект: $path/$name');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Открыт проект: $name'),
-                    duration: const Duration(seconds: 1),
+                final version = WorkspaceManager.getProjectVersion(name);
+
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ProjectScreen(
+                      projectName: name,
+                      projectVersion: version,
+                      theme: _state.theme,
+                      language: _state.language,
+                    ),
                   ),
                 );
               },

@@ -100,12 +100,20 @@ class WorkspaceManager {
       await contentFile.writeAsString(
         const JsonEncoder.withIndent('  ').convert(content),
       );
+
+      if (gameVersion != null && gameVersion.isNotEmpty) {
+        await SettingsStorage.saveProjectVersion(sanitizedName, gameVersion);
+      }
     } catch (e) {
       if (await projectDir.exists()) {
         await projectDir.delete(recursive: true);
       }
       rethrow;
     }
+  }
+
+  static String getProjectVersion(String projectName) {
+    return SettingsStorage.getProjectVersion(projectName) ?? '1.0.0';
   }
 
   static Map<String, dynamic> _buildMinimalContentJson({

@@ -6,6 +6,7 @@ class SettingsStorage {
   static const String _keyTheme = 'app_theme';
   static const String _keyLanguage = 'app_language';
   static const String _keyWorkspacePath = 'workspace_path';
+  static const String _keyProjectVersionPrefix = 'project_version_';
 
   static late SharedPreferences _prefs;
 
@@ -49,5 +50,13 @@ class SettingsStorage {
 
   static Future<void> clearWorkspacePath() async {
     await _prefs.remove(_keyWorkspacePath);
+  }
+
+  static String? getProjectVersion(String projectName) {
+    return _prefs.getString('$_keyProjectVersionPrefix$projectName');
+  }
+
+  static Future<void> saveProjectVersion(String projectName, String version) async {
+    await _prefs.setString('$_keyProjectVersionPrefix$projectName', version);
   }
 }

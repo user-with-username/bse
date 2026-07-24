@@ -74,7 +74,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     });
   }
 
-  Future<void> _createProject() async {
+Future<void> _createProject() async {
     final name = _nameController.text.trim();
     final description = _descController.text.trim();
 
@@ -92,10 +92,19 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     setState(() => _isLoading = true);
 
     try {
+      // cringe goes here
+      final latestKeyword = AppStrings.get("latestVersion", widget.language);
+      String versionToSave = _selectedVersion;
+
+      if (_selectedVersion == latestKeyword) {
+        final actualApiVersions = _versions.where((v) => v != latestKeyword).toList();
+        versionToSave = actualApiVersions.isNotEmpty ? actualApiVersions.first : 'unknow version';
+      }
+
       await WorkspaceManager.createProject(
         name,
         description: description,
-        gameVersion: _selectedVersion,
+        gameVersion: versionToSave,
       );
 
       if (!mounted) return;
@@ -118,7 +127,6 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
       });
     }
   }
-
   void _unfocusAll() {
     FocusScope.of(context).unfocus();
     _dropdownKey.currentState?.closeDropdown();

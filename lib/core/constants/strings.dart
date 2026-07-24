@@ -30,6 +30,10 @@ abstract class AppStrings {
       'creatingProject': 'Создание проекта...',
       'projectCreated': 'Проект "{0}" создан',
       'latestVersion': 'Последняя',
+      'closeProject': 'Закрыть проект',
+      'filesCount': '{0} файлов',
+      'noFilesFound': 'Нет файлов для отображения',
+      'selectApkHint': 'никогда не пишите на флаттере',
     },
     AppLanguage.en: {
       'appTitle': 'Brawl Stars Editor',
@@ -59,6 +63,10 @@ abstract class AppStrings {
       'creatingProject': 'Creating project...',
       'projectCreated': 'Project "{0}" created',
       'latestVersion': 'Latest',
+      'closeProject': 'Close project',
+      'filesCount': '{0} files',
+      'noFilesFound': 'No files to display',
+      'selectApkHint': 'Select an APK file to start',
     },
   };
 

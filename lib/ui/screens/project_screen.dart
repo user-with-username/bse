@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import '../../../core/api/api_client.dart';
+import '../../../core/constants/strings.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../features/project/models/file_node.dart';
+import '../widgets/file_tile.dart';
+import '../widgets/project_screen_app_bar.dart';
+
+class ProjectScreen extends StatefulWidget {
+  final String projectName;
+  final String projectVersion;
+  final AppTheme theme;
+  final AppLanguage language;
+
+  const ProjectScreen({
+    super.key,
+    required this.projectName,
+    required this.projectVersion,
+    required this.theme,
+    required this.language,
+  });
+
+  @override
+  State<ProjectScreen> createState() => _ProjectScreenState();
+}
+
+class _ProjectScreenState extends State<ProjectScreen> {
+  List<FileNode> _rootNodes = [];
+  final Set<String> _expandedPaths = {};
+  bool _isLoading = true;
+  int _totalFiles = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProjectAssets();
+  }
+
+  Future<void> _loadProjectAssets() async {
+    setState(() => _isLoading = true);
+    final rawPaths = await ApiClient.fetchProjectAssets();
+    if (!mounted) return;
+
+    _totalFiles = rawPaths.length;
+    _rootNodes = FileNode.buildTree(rawPaths);
+
+    setState(() => _isLoading = false);
+  }
+
+  String _formatCount(int number) {
+    return number.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]} ',
+        );
+  }
+
+  void _toggleFolder(String fullPath) {
+    setState(() {
+      if (_expandedPaths.contains(fullPath)) {
+        _expandedPaths.remove(fullPath);
+      } else {
+        _expandedPaths.add(fullPath);
+      }
+    });
+  }
+
+  List<FileNode> _getVisibleNodes() {
+    final List<FileNode> visible = [];
+
+    void traverse(List<FileNode> nodes) {
+      for (final node in nodes) {
+        visible.add(node);
+        if (node.isDirectory && _expandedPaths.contains(node.fullPath)) {
+          traverse(node.children);
+        }
+      }
+    }
+
+    traverse(_rootNodes);
+    return visible;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleNodes = _getVisibleNodes();
+
+    final infoSubtitle = _isLoading
+        ? '...'
+        : '${widget.projectVersion} | ${_formatCount(_totalFiles)} files';
+
+    return Scaffold(
+      backgroundColor: widget.theme.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProjectScreenAppBar(
+                projectName: widget.projectName,
+                subtitle: infoSubtitle,
+                theme: widget.theme,
+                language: widget.language,
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: _isLoading
+                    ? Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: widget.theme.textSecondary,
+                        ),
+                      )
+                    : visibleNodes.isEmpty
+                        ? Center(
+                            child: Text(
+                              AppStrings.get('selectApkHint', widget.language),
+                              style: TextStyle(color: widget.theme.textSecondary),
+                            ),
+                          )
+                        : ListView.builder(
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: visibleNodes.length,
+                            itemBuilder: (context, index) {
+                              final node = visibleNodes[index];
+                              final isExpanded =
+                                  _expandedPaths.contains(node.fullPath);
+
+                              return FileTile(
+                                key: ValueKey(node.fullPath),
+                                node: node,
+                                isExpanded: isExpanded,
+                                theme: widget.theme,
+                                onTap: () {
+                                  if (node.isDirectory) {
+                                    _toggleFolder(node.fullPath);
+                                  } else {}
+                                },
+                              );
+                            },
+                          ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
