@@ -30,7 +30,9 @@ class ClicksLayer extends StatelessWidget {
     // y += 60 → topPadding + 132
     final yAfterNewProject = topPadding + 72 + 60; // = topPadding + 132
 
-    final firstProjectY = hasWorkspace ? yAfterNewProject + 25 + 32 : yAfterNewProject;
+    final firstProjectY = hasWorkspace
+        ? yAfterNewProject + 25 + 32
+        : yAfterNewProject;
 
     return Stack(
       clipBehavior: Clip.none,
