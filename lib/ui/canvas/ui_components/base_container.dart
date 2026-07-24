@@ -15,7 +15,10 @@ abstract class BaseContainer extends UiComponent {
 
   @override
   void render(Canvas canvas, Size parentSize, AppTheme theme) {
-    final rect = RRect.fromRectAndRadius(position & size, Radius.circular(borderRadius));
+    final rect = RRect.fromRectAndRadius(
+      position & size,
+      Radius.circular(borderRadius),
+    );
     canvas.drawRRect(rect, Paint()..color = theme.surface);
 
     for (final child in children) {

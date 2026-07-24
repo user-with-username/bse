@@ -22,7 +22,8 @@ class BaseText extends UiComponent {
 
   @override
   void render(Canvas canvas, Size parentSize, AppTheme theme) {
-    final textColor = color ?? (isSecondary ? theme.textSecondary : theme.textPrimary);
+    final textColor =
+        color ?? (isSecondary ? theme.textSecondary : theme.textPrimary);
 
     final textPainter = TextPainter(
       text: TextSpan(

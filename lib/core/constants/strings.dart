@@ -44,7 +44,11 @@ abstract class AppStrings {
     },
   };
 
-  static String get(String key, AppLanguage lang, {List<String> args = const []}) {
+  static String get(
+    String key,
+    AppLanguage lang, {
+    List<String> args = const [],
+  }) {
     String text = _localizedValues[lang]?[key] ?? key;
     for (int i = 0; i < args.length; i++) {
       text = text.replaceAll('{$i}', args[i]);

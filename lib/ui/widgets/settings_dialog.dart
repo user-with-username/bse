@@ -58,7 +58,10 @@ class SettingsDialog extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: onClose,
-                        icon: Icon(Icons.close_rounded, color: theme.textPrimary),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: theme.textPrimary,
+                        ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -67,7 +70,10 @@ class SettingsDialog extends StatelessWidget {
                   const Divider(height: 20),
 
                   ListTile(
-                    leading: Icon(Icons.palette_outlined, color: theme.textSecondary),
+                    leading: Icon(
+                      Icons.palette_outlined,
+                      color: theme.textSecondary,
+                    ),
                     title: Text(
                       AppStrings.get('themeLabel', language),
                       style: TextStyle(color: theme.textPrimary),
@@ -75,7 +81,10 @@ class SettingsDialog extends StatelessWidget {
                     trailing: GestureDetector(
                       onTapDown: onThemeToggle,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(color: theme.border, width: 1.5),
                           borderRadius: BorderRadius.circular(20),
@@ -96,7 +105,10 @@ class SettingsDialog extends StatelessWidget {
                   ),
 
                   ListTile(
-                    leading: Icon(Icons.language_rounded, color: theme.textSecondary),
+                    leading: Icon(
+                      Icons.language_rounded,
+                      color: theme.textSecondary,
+                    ),
                     title: Text(
                       AppStrings.get('languageLabel', language),
                       style: TextStyle(color: theme.textPrimary),
@@ -104,7 +116,10 @@ class SettingsDialog extends StatelessWidget {
                     trailing: GestureDetector(
                       onTap: onLanguageToggle,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(color: theme.border, width: 1.5),
                           borderRadius: BorderRadius.circular(20),
@@ -125,14 +140,20 @@ class SettingsDialog extends StatelessWidget {
                   ),
 
                   ListTile(
-                    leading: Icon(Icons.folder_open_rounded, color: theme.textSecondary),
+                    leading: Icon(
+                      Icons.folder_open_rounded,
+                      color: theme.textSecondary,
+                    ),
                     title: Text(
                       AppStrings.get('workspaceLabel', language),
                       style: TextStyle(color: theme.textPrimary),
                     ),
                     subtitle: Text(
                       currentPath ?? AppStrings.get('defaultPath', language),
-                      style: TextStyle(color: theme.textSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: theme.textSecondary,
+                        fontSize: 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -142,7 +163,10 @@ class SettingsDialog extends StatelessWidget {
                         onWorkspaceChanged();
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(color: theme.border, width: 1.5),
                           borderRadius: BorderRadius.circular(20),

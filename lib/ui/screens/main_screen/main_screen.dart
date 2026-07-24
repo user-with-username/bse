@@ -17,7 +17,8 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen>
+    with SingleTickerProviderStateMixin {
   final _state = MainState();
   late AnimationController _anim;
 
@@ -77,7 +78,13 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppStrings.get('workspaceSelected', _state.language, args: [newPath])),
+          content: Text(
+            AppStrings.get(
+              'workspaceSelected',
+              _state.language,
+              args: [newPath],
+            ),
+          ),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -133,7 +140,8 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                     contentWidth: size.width - 48,
                     onClose: () => setState(() => _state.isDialogOpen = false),
                     onThemeToggle: _onThemeTap,
-                    onLanguageToggle: () => setState(() => _state.switchLanguage()),
+                    onLanguageToggle: () =>
+                        setState(() => _state.switchLanguage()),
                     onWorkspaceChanged: _loadProjects,
                   )
                 : const SizedBox.shrink(key: ValueKey('dialog_closed')),

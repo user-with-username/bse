@@ -15,7 +15,10 @@ class NewProjectButtonComponent extends UiComponent {
 
   @override
   void render(Canvas canvas, Size parentSize, AppTheme theme) {
-    final rect = RRect.fromRectAndRadius(position & size, const Radius.circular(26));
+    final rect = RRect.fromRectAndRadius(
+      position & size,
+      const Radius.circular(26),
+    );
 
     canvas.drawRRect(
       rect,
@@ -27,7 +30,10 @@ class NewProjectButtonComponent extends UiComponent {
 
     final text = AppStrings.get('newProject', language);
     BaseText(
-      position: Offset(position.dx + (size.width / 2) - (text.length * 4.5), position.dy + 17),
+      position: Offset(
+        position.dx + (size.width / 2) - (text.length * 4.5),
+        position.dy + 17,
+      ),
       text: text,
       fontSize: 15,
       fontWeight: FontWeight.w400,
