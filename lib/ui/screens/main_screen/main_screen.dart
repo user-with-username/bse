@@ -187,88 +187,57 @@ class _MainScreenState extends State<MainScreen>
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final begin = Offset(1.0, -1.0);
           final end = Offset.zero;
-          
-          final offsetAnimation = Tween<Offset>(
-            begin: begin,
-            end: end,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            ),
+
+          final offsetAnimation = Tween<Offset>(begin: begin, end: end).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           );
 
-          final scaleAnimation = Tween<double>(
-            begin: 0.3,
-            end: 1.0,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            ),
+          final scaleAnimation = Tween<double>(begin: 0.3, end: 1.0).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           );
 
           final fadeAnimation = Tween<double>(
             begin: 0.0,
             end: 1.0,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOut,
-            ),
-          );
+          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
 
           if (secondaryAnimation.status == AnimationStatus.forward) {
             return SlideTransition(
               position: offsetAnimation,
               child: ScaleTransition(
                 scale: scaleAnimation,
-                child: FadeTransition(
-                  opacity: fadeAnimation,
-                  child: child,
-                ),
+                child: FadeTransition(opacity: fadeAnimation, child: child),
               ),
             );
           }
 
-          final closeOffset = Tween<Offset>(
-            begin: Offset.zero,
-            end: const Offset(0.3, -0.3),
-          ).animate(
+          final closeOffset =
+              Tween<Offset>(
+                begin: Offset.zero,
+                end: const Offset(0.3, -0.3),
+              ).animate(
+                CurvedAnimation(
+                  parent: secondaryAnimation,
+                  curve: Curves.easeInCubic,
+                ),
+              );
+
+          final closeScale = Tween<double>(begin: 1.0, end: 0.5).animate(
             CurvedAnimation(
               parent: secondaryAnimation,
               curve: Curves.easeInCubic,
             ),
           );
 
-          final closeScale = Tween<double>(
-            begin: 1.0,
-            end: 0.5,
-          ).animate(
-            CurvedAnimation(
-              parent: secondaryAnimation,
-              curve: Curves.easeInCubic,
-            ),
-          );
-
-          final closeFade = Tween<double>(
-            begin: 1.0,
-            end: 0.0,
-          ).animate(
-            CurvedAnimation(
-              parent: secondaryAnimation,
-              curve: Curves.easeIn,
-            ),
+          final closeFade = Tween<double>(begin: 1.0, end: 0.0).animate(
+            CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeIn),
           );
 
           return SlideTransition(
             position: closeOffset,
             child: ScaleTransition(
               scale: closeScale,
-              child: FadeTransition(
-                opacity: closeFade,
-                child: child,
-              ),
+              child: FadeTransition(opacity: closeFade, child: child),
             ),
           );
         },
