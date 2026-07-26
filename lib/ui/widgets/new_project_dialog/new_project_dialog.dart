@@ -114,13 +114,12 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
       );
 
       if (!mounted) return;
-      
-      Navigator.of(context).pop();
-      
-      widget.onProjectCreated();
-      
-      widget.onProjectOpened(name);
 
+      Navigator.of(context).pop();
+
+      widget.onProjectCreated();
+
+      widget.onProjectOpened(name);
     } catch (e) {
       if (!mounted) return;
       setState(() {

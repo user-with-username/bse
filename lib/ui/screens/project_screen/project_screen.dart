@@ -36,7 +36,7 @@ class _ProjectScreenState extends State<ProjectScreen>
   @override
   void initState() {
     super.initState();
-    
+
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -46,7 +46,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       curve: Curves.easeOutCubic,
     );
     _fadeController.forward();
-    
+
     _loadProjectAssets();
   }
 
@@ -135,37 +135,37 @@ class _ProjectScreenState extends State<ProjectScreen>
                           ),
                         )
                       : visibleNodes.isEmpty
-                          ? Center(
-                              child: Text(
-                                AppStrings.get('selectApkHint', widget.language),
-                                style: TextStyle(
-                                  color: widget.theme.textSecondary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              physics: const BouncingScrollPhysics(),
-                              itemCount: visibleNodes.length,
-                              itemBuilder: (context, index) {
-                                final node = visibleNodes[index];
-                                final isExpanded = _expandedPaths.contains(
-                                  node.fullPath,
-                                );
-
-                                return FileTile(
-                                  key: ValueKey(node.fullPath),
-                                  node: node,
-                                  isExpanded: isExpanded,
-                                  theme: widget.theme,
-                                  onTap: () {
-                                    if (node.isDirectory) {
-                                      _toggleFolder(node.fullPath);
-                                    } else {}
-                                  },
-                                );
-                              },
+                      ? Center(
+                          child: Text(
+                            AppStrings.get('selectApkHint', widget.language),
+                            style: TextStyle(
+                              color: widget.theme.textSecondary,
+                              fontSize: 16,
                             ),
+                          ),
+                        )
+                      : ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: visibleNodes.length,
+                          itemBuilder: (context, index) {
+                            final node = visibleNodes[index];
+                            final isExpanded = _expandedPaths.contains(
+                              node.fullPath,
+                            );
+
+                            return FileTile(
+                              key: ValueKey(node.fullPath),
+                              node: node,
+                              isExpanded: isExpanded,
+                              theme: widget.theme,
+                              onTap: () {
+                                if (node.isDirectory) {
+                                  _toggleFolder(node.fullPath);
+                                } else {}
+                              },
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
