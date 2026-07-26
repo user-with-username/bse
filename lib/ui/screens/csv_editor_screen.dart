@@ -49,7 +49,11 @@ class CsvSearchController extends ChangeNotifier {
   String get currentQuery => _currentQuery;
   bool get hasResults => _results.isNotEmpty;
 
-  void performSearch(String query, List<List<String>> visibleData, List<int> columnOrder) {
+  void performSearch(
+    String query,
+    List<List<String>> visibleData,
+    List<int> columnOrder,
+  ) {
     _results.clear();
     _currentQuery = query.trim().toLowerCase();
     _currentIndex = -1;
@@ -60,16 +64,22 @@ class CsvSearchController extends ChangeNotifier {
     }
 
     for (int r = 0; r < visibleData.length; r++) {
-      for (int displayColIdx = 0; displayColIdx < columnOrder.length; displayColIdx++) {
+      for (
+        int displayColIdx = 0;
+        displayColIdx < columnOrder.length;
+        displayColIdx++
+      ) {
         final rawColIdx = columnOrder[displayColIdx];
         if (rawColIdx < visibleData[r].length) {
           final cellText = visibleData[r][rawColIdx];
           if (cellText.toLowerCase().contains(_currentQuery)) {
-            _results.add(SearchResult(
-              visibleRowIndex: r,
-              columnIndex: rawColIdx,
-              text: cellText,
-            ));
+            _results.add(
+              SearchResult(
+                visibleRowIndex: r,
+                columnIndex: rawColIdx,
+                text: cellText,
+              ),
+            );
           }
         }
       }
@@ -159,11 +169,13 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
   Offset? _lastDragGlobalPosition;
   double _scrollAcceleration = 1.0;
 
-  final TransformationController _transformationController = TransformationController();
+  final TransformationController _transformationController =
+      TransformationController();
   final Map<String, TextPainter> _textPainterCache = {};
 
   final CsvSearchController _searchController = CsvSearchController();
-  final TextEditingController _searchTextFieldController = TextEditingController();
+  final TextEditingController _searchTextFieldController =
+      TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isSearchFieldVisible = false;
 
@@ -215,7 +227,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
   void _onSearchChanged() {
     setState(() {});
     if (_searchController.hasResults && _searchController.currentIndex != -1) {
-      _scrollToSearchResult(_searchController.results[_searchController.currentIndex]);
+      _scrollToSearchResult(
+        _searchController.results[_searchController.currentIndex],
+      );
     }
   }
 
@@ -237,17 +251,25 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     final double cellY = _rowPositions[result.visibleRowIndex];
     final double cellHeight = _rowHeights[result.visibleRowIndex];
 
-    final RenderBox? renderBox = _tableKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox =
+        _tableKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) {
       return;
     }
 
     final double viewWidth = renderBox.size.width;
     final double viewHeight = renderBox.size.height;
-    final double currentScale = _transformationController.value.getMaxScaleOnAxis();
+    final double currentScale = _transformationController.value
+        .getMaxScaleOnAxis();
 
-    double targetX = -(cellX * currentScale) + (viewWidth / 2) - (cellWidth * currentScale / 2);
-    double targetY = -(cellY * currentScale) + (viewHeight / 2) - (cellHeight * currentScale / 2);
+    double targetX =
+        -(cellX * currentScale) +
+        (viewWidth / 2) -
+        (cellWidth * currentScale / 2);
+    double targetY =
+        -(cellY * currentScale) +
+        (viewHeight / 2) -
+        (cellHeight * currentScale / 2);
 
     final double totalWidth = _columnPositions.last + _columnWidths.last;
     final double totalHeight = _rowPositions.last + _rowHeights.last;
@@ -255,11 +277,23 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     final double minX = viewWidth - (totalWidth * currentScale);
     final double minY = viewHeight - (totalHeight * currentScale);
 
-    targetX = totalWidth * currentScale < viewWidth ? 0.0 : targetX.clamp(minX, 0.0);
-    targetY = totalHeight * currentScale < viewHeight ? 0.0 : targetY.clamp(minY, 0.0);
+    targetX = totalWidth * currentScale < viewWidth
+        ? 0.0
+        : targetX.clamp(minX, 0.0);
+    targetY = totalHeight * currentScale < viewHeight
+        ? 0.0
+        : targetY.clamp(minY, 0.0);
 
-    final Matrix4 translationMatrix = Matrix4.translationValues(targetX, targetY, 0.0);
-    final Matrix4 scaleMatrix = Matrix4.diagonal3Values(currentScale, currentScale, 1.0);
+    final Matrix4 translationMatrix = Matrix4.translationValues(
+      targetX,
+      targetY,
+      0.0,
+    );
+    final Matrix4 scaleMatrix = Matrix4.diagonal3Values(
+      currentScale,
+      currentScale,
+      1.0,
+    );
 
     _transformationController.value = translationMatrix * scaleMatrix;
   }
@@ -308,7 +342,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       _columnOrder = List.generate(_totalColumnCount, (i) => i);
     }
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
     _columnWidths.clear();
     _columnPositions.clear();
@@ -350,7 +386,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
         }
       }
 
-      final double finalColWidth = maxCellWidth.clamp(_minColumnWidth, _maxColumnWidth);
+      final double finalColWidth = maxCellWidth.clamp(
+        _minColumnWidth,
+        _maxColumnWidth,
+      );
       _columnWidths.add(finalColWidth);
       _columnPositions.add(currentX);
       currentX += finalColWidth;
@@ -371,7 +410,11 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
 
       double maxCellContentHeight = _baseRowHeight;
 
-      for (int displayIdx = 0; displayIdx < activeColumnOrder.length; displayIdx++) {
+      for (
+        int displayIdx = 0;
+        displayIdx < activeColumnOrder.length;
+        displayIdx++
+      ) {
         final rawColIdx = activeColumnOrder[displayIdx];
         if (rawColIdx >= filtered[r].length) {
           continue;
@@ -392,7 +435,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
           }
         } else {
           final extraIndent = (displayIdx == 0 && rawColIdx == 0) ? 32.0 : 24.0;
-          final double maxTextWidth = math.max(10.0, availableColWidth - extraIndent);
+          final double maxTextWidth = math.max(
+            10.0,
+            availableColWidth - extraIndent,
+          );
 
           final int charCapacity = (maxTextWidth / 7.5).floor();
           if (charCapacity > 0 && cellText.length > charCapacity) {
@@ -416,12 +462,18 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     });
 
     if (_searchTextFieldController.text.isNotEmpty) {
-      _searchController.performSearch(_searchTextFieldController.text, _visibleCsvData, activeColumnOrder);
+      _searchController.performSearch(
+        _searchTextFieldController.text,
+        _visibleCsvData,
+        activeColumnOrder,
+      );
     }
   }
 
   static List<List<String>> _parseAndGroupCsvInBackground(String content) {
-    final normalizedContent = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final normalizedContent = content
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n');
     final parsedRaw = const CsvToListConverter(
       shouldParseNumbers: false,
       allowInvalid: true,
@@ -445,13 +497,24 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       if (headerName.isNotEmpty) {
         int startIdx = i;
         int endIdx = i;
-        while (endIdx + 1 < headers.length && headers[endIdx + 1].trim().isEmpty) {
+        while (endIdx + 1 < headers.length &&
+            headers[endIdx + 1].trim().isEmpty) {
           endIdx++;
         }
-        arrayDefinitions.add({'name': headerName, 'start': startIdx, 'end': endIdx, 'isArray': endIdx > startIdx});
+        arrayDefinitions.add({
+          'name': headerName,
+          'start': startIdx,
+          'end': endIdx,
+          'isArray': endIdx > startIdx,
+        });
         i = endIdx + 1;
       } else {
-        arrayDefinitions.add({'name': '', 'start': i, 'end': i, 'isArray': false});
+        arrayDefinitions.add({
+          'name': '',
+          'start': i,
+          'end': i,
+          'isArray': false,
+        });
         i++;
       }
     }
@@ -610,7 +673,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: Colors.red.withValues(alpha: 0.3), width: 1),
+              side: BorderSide(
+                color: Colors.red.withValues(alpha: 0.3),
+                width: 1,
+              ),
             ),
           ),
         );
@@ -644,7 +710,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
   }
 
   void _handleTableTap(TapUpDetails details) {
-    if (_visibleCsvData.isEmpty || _rowPositions.isEmpty || _columnWidths.isEmpty) {
+    if (_visibleCsvData.isEmpty ||
+        _rowPositions.isEmpty ||
+        _columnWidths.isEmpty) {
       return;
     }
 
@@ -662,12 +730,15 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     final int clickedVisibleRow = _binarySearchRow(canvasY);
     final int clickedDisplayColIdx = _binarySearchColumn(canvasX);
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
     if (clickedVisibleRow < 0 || clickedVisibleRow >= _visibleCsvData.length) {
       return;
     }
-    if (clickedDisplayColIdx < 0 || clickedDisplayColIdx >= activeColumnOrder.length) {
+    if (clickedDisplayColIdx < 0 ||
+        clickedDisplayColIdx >= activeColumnOrder.length) {
       return;
     }
 
@@ -681,7 +752,8 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       int originalRawIdx = _visibleToRawIndexMap[clickedVisibleRow];
 
       if (_parentRowIndices.contains(originalRawIdx)) {
-        final bool isCurrentlyCollapsed = _collapsedRows[originalRawIdx] ?? false;
+        final bool isCurrentlyCollapsed =
+            _collapsedRows[originalRawIdx] ?? false;
         _collapsedRows[originalRawIdx] = !isCurrentlyCollapsed;
         _updateVisibleData();
         return;
@@ -695,10 +767,16 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
           : '';
 
       final double cellX = _columnPositions[clickedDisplayColIdx];
-      final double textXOffset = (clickedDisplayColIdx == 0 && rawColIdx == 0 && _parentRowIndices.contains(rawRowIndex))
+      final double textXOffset =
+          (clickedDisplayColIdx == 0 &&
+              rawColIdx == 0 &&
+              _parentRowIndices.contains(rawRowIndex))
           ? 32.0
           : 12.0;
-      final double tapOffsetInCell = math.max(0.0, canvasX - cellX - textXOffset);
+      final double tapOffsetInCell = math.max(
+        0.0,
+        canvasX - cellX - textXOffset,
+      );
 
       const double approxCharWidth = 7.8;
       int targetCursorOffset = (tapOffsetInCell / approxCharWidth).round();
@@ -726,12 +804,18 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     }
 
     final currentRow = _visibleCsvData[clickedRowIndex];
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
-    final List<String> headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : [];
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
+    final List<String> headers = _rawCsvData.isNotEmpty
+        ? _rawCsvData.first
+        : [];
 
     int compareRowIndex = clickedRowIndex > 2
         ? clickedRowIndex - 1
-        : (clickedRowIndex + 1 < _visibleCsvData.length ? clickedRowIndex + 1 : clickedRowIndex);
+        : (clickedRowIndex + 1 < _visibleCsvData.length
+              ? clickedRowIndex + 1
+              : clickedRowIndex);
 
     showModalBottomSheet(
       context: context,
@@ -749,12 +833,21 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             final StringBuffer newBuffer = StringBuffer();
 
             for (final colIdx in activeColumnOrder) {
-              final colName = colIdx < headers.length && headers[colIdx].isNotEmpty
+              final colName =
+                  colIdx < headers.length && headers[colIdx].isNotEmpty
                   ? headers[colIdx]
-                  : AppStrings.get('csv_column', widget.language, args: ['${colIdx + 1}']);
+                  : AppStrings.get(
+                      'csv_column',
+                      widget.language,
+                      args: ['${colIdx + 1}'],
+                    );
 
-              final valOld = colIdx < compareRow.length ? compareRow[colIdx] : '';
-              final valNew = colIdx < currentRow.length ? currentRow[colIdx] : '';
+              final valOld = colIdx < compareRow.length
+                  ? compareRow[colIdx]
+                  : '';
+              final valNew = colIdx < currentRow.length
+                  ? currentRow[colIdx]
+                  : '';
 
               oldBuffer.writeln('$colName: $valOld');
               newBuffer.writeln('$colName: $valNew');
@@ -765,7 +858,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
               child: Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     color: widget.theme.bg,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -774,7 +870,11 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppStrings.get('csv_rowDiffTitle', widget.language, args: ['${clickedRowIndex + 1}']),
+                              AppStrings.get(
+                                'csv_rowDiffTitle',
+                                widget.language,
+                                args: ['${clickedRowIndex + 1}'],
+                              ),
                               style: TextStyle(
                                 color: widget.theme.textPrimary,
                                 fontSize: 15,
@@ -783,14 +883,27 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              AppStrings.get('csv_rowDiffCompare', widget.language, args: ['${compareRowIndex + 1}']),
-                              style: TextStyle(color: widget.theme.textSecondary, fontSize: 11),
+                              AppStrings.get(
+                                'csv_rowDiffCompare',
+                                widget.language,
+                                args: ['${compareRowIndex + 1}'],
+                              ),
+                              style: TextStyle(
+                                color: widget.theme.textSecondary,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
                         PopupMenuButton<int>(
-                          icon: Icon(Icons.swap_vert, color: widget.theme.textSecondary),
-                          tooltip: AppStrings.get('csv_rowDiffChoose', widget.language),
+                          icon: Icon(
+                            Icons.swap_vert,
+                            color: widget.theme.textSecondary,
+                          ),
+                          tooltip: AppStrings.get(
+                            'csv_rowDiffChoose',
+                            widget.language,
+                          ),
                           onSelected: (selectedIdx) {
                             setModalState(() {
                               compareRowIndex = selectedIdx;
@@ -803,7 +916,13 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                                 return PopupMenuItem(
                                   value: i,
                                   child: Text(
-                                    AppStrings.get('csv_row', widget.language, args: ['${i + 1} (${_visibleCsvData[i].first})']),
+                                    AppStrings.get(
+                                      'csv_row',
+                                      widget.language,
+                                      args: [
+                                        '${i + 1} (${_visibleCsvData[i].first})',
+                                      ],
+                                    ),
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 );
@@ -845,7 +964,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     final int displayColIdx = _binarySearchColumn(canvasX);
     final int clickedRowIdx = _binarySearchRow(canvasY);
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
     if (displayColIdx >= 0 && displayColIdx < activeColumnOrder.length) {
       final rawColIdx = activeColumnOrder[displayColIdx];
@@ -872,9 +993,14 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       }
 
       final headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : [];
-      final colName = (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
+      final colName =
+          (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
           ? headers[rawColIdx]
-          : AppStrings.get('csv_column', widget.language, args: ['${rawColIdx + 1}']);
+          : AppStrings.get(
+              'csv_column',
+              widget.language,
+              args: ['${rawColIdx + 1}'],
+            );
 
       showMenu(
         context: context,
@@ -901,11 +1027,18 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             onTap: () => _openRowDiffDialog(clickedRowIdx),
             child: Row(
               children: [
-                Icon(Icons.difference_outlined, color: widget.theme.textSecondary, size: 18),
+                Icon(
+                  Icons.difference_outlined,
+                  color: widget.theme.textSecondary,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   AppStrings.get('csv_compareRow', widget.language),
-                  style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
+                  style: TextStyle(
+                    color: widget.theme.textPrimary,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -921,11 +1054,18 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             },
             child: Row(
               children: [
-                Icon(Icons.visibility_off_outlined, color: widget.theme.textSecondary, size: 18),
+                Icon(
+                  Icons.visibility_off_outlined,
+                  color: widget.theme.textSecondary,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   AppStrings.get('csv_hideColumn', widget.language),
-                  style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
+                  style: TextStyle(
+                    color: widget.theme.textPrimary,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -941,14 +1081,17 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       return;
     }
 
-    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 16), (
+      timer,
+    ) {
       if (!_isSelectingArea || _lastDragGlobalPosition == null) {
         timer.cancel();
         _scrollAcceleration = 1.0;
         return;
       }
 
-      final RenderBox? renderBox = _tableKey.currentContext?.findRenderObject() as RenderBox?;
+      final RenderBox? renderBox =
+          _tableKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null) {
         return;
       }
@@ -968,7 +1111,8 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
         targetDy = maxSpeed * (1.0 - (localPos.dy / edgeZone));
         isBeyondEdge = true;
       } else if (localPos.dy > height - edgeZone) {
-        final double bottomDepth = (localPos.dy - (height - edgeZone)) / edgeZone;
+        final double bottomDepth =
+            (localPos.dy - (height - edgeZone)) / edgeZone;
         targetDy = -maxSpeed * bottomDepth.clamp(0.0, 1.0);
         isBeyondEdge = true;
       }
@@ -992,14 +1136,26 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
         final double currentY = matrix.storage[13];
         final double scale = matrix.getMaxScaleOnAxis();
 
-        final double totalWidth = (_columnPositions.isNotEmpty ? _columnPositions.last + _columnWidths.last : width) * scale;
-        final double totalHeight = (_rowPositions.isNotEmpty ? _rowPositions.last + _rowHeights.last : height) * scale;
+        final double totalWidth =
+            (_columnPositions.isNotEmpty
+                ? _columnPositions.last + _columnWidths.last
+                : width) *
+            scale;
+        final double totalHeight =
+            (_rowPositions.isNotEmpty
+                ? _rowPositions.last + _rowHeights.last
+                : height) *
+            scale;
 
         final double minX = width - totalWidth;
         final double minY = height - totalHeight;
 
-        final double newX = totalWidth < width ? 0.0 : (currentX + stepX).clamp(minX, 0.0);
-        final double newY = totalHeight < height ? 0.0 : (currentY + stepY).clamp(minY, 0.0);
+        final double newX = totalWidth < width
+            ? 0.0
+            : (currentX + stepX).clamp(minX, 0.0);
+        final double newY = totalHeight < height
+            ? 0.0
+            : (currentY + stepY).clamp(minY, 0.0);
 
         _transformationController.value = Matrix4.identity()
           ..scale(scale)
@@ -1013,7 +1169,8 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
   }
 
   void _updateSelectionFromGlobalPosition(Offset globalPosition) {
-    final RenderBox? renderBox = _tableKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox =
+        _tableKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) {
       return;
     }
@@ -1040,11 +1197,15 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     hoverRowIdx = hoverRowIdx.clamp(2, _visibleCsvData.length - 1);
 
     final int hoverDisplayColIdx = _binarySearchColumn(canvasX);
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
-    if (hoverDisplayColIdx >= 0 && hoverDisplayColIdx < activeColumnOrder.length) {
+    if (hoverDisplayColIdx >= 0 &&
+        hoverDisplayColIdx < activeColumnOrder.length) {
       final rawColIdx = activeColumnOrder[hoverDisplayColIdx];
-      if (_selectionEnd?.visibleRowIndex != hoverRowIdx || _selectionEnd?.rawColumnIndex != rawColIdx) {
+      if (_selectionEnd?.visibleRowIndex != hoverRowIdx ||
+          _selectionEnd?.rawColumnIndex != rawColIdx) {
         setState(() {
           _selectionEnd = CellPosition(hoverRowIdx, rawColIdx);
         });
@@ -1065,17 +1226,21 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
 
     final double scale = _transformationController.value.getMaxScaleOnAxis();
     final double translationX = _transformationController.value.storage[12];
-    final double currentCanvasX = (details.localPosition.dx - translationX) / scale;
+    final double currentCanvasX =
+        (details.localPosition.dx - translationX) / scale;
 
     setState(() {
       _dragCanvasX = currentCanvasX;
     });
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
     final int currentDisplayIdx = _draggingDisplayColIndex!;
 
     if (currentDisplayIdx > 0) {
-      final double prevColBoundary = _columnPositions[currentDisplayIdx - 1] +
+      final double prevColBoundary =
+          _columnPositions[currentDisplayIdx - 1] +
           (_columnWidths[currentDisplayIdx - 1] * 0.35);
       if (currentCanvasX < prevColBoundary) {
         final rawCurrent = activeColumnOrder[currentDisplayIdx];
@@ -1094,7 +1259,8 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
     }
 
     if (currentDisplayIdx < activeColumnOrder.length - 1) {
-      final double nextColBoundary = _columnPositions[currentDisplayIdx + 1] +
+      final double nextColBoundary =
+          _columnPositions[currentDisplayIdx + 1] +
           (_columnWidths[currentDisplayIdx + 1] * 0.65);
       if (currentCanvasX > nextColBoundary) {
         final rawCurrent = activeColumnOrder[currentDisplayIdx];
@@ -1191,16 +1357,28 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       return;
     }
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
-    final int startDisplayCol = activeColumnOrder.indexOf(_selectionStart!.rawColumnIndex);
-    final int endDisplayCol = activeColumnOrder.indexOf(_selectionEnd!.rawColumnIndex);
+    final int startDisplayCol = activeColumnOrder.indexOf(
+      _selectionStart!.rawColumnIndex,
+    );
+    final int endDisplayCol = activeColumnOrder.indexOf(
+      _selectionEnd!.rawColumnIndex,
+    );
 
     final int minDisplayCol = math.min(startDisplayCol, endDisplayCol);
     final int maxDisplayCol = math.max(startDisplayCol, endDisplayCol);
 
-    final int minRow = math.min(_selectionStart!.visibleRowIndex, _selectionEnd!.visibleRowIndex);
-    final int maxRow = math.max(_selectionStart!.visibleRowIndex, _selectionEnd!.visibleRowIndex);
+    final int minRow = math.min(
+      _selectionStart!.visibleRowIndex,
+      _selectionEnd!.visibleRowIndex,
+    );
+    final int maxRow = math.max(
+      _selectionStart!.visibleRowIndex,
+      _selectionEnd!.visibleRowIndex,
+    );
 
     final StringBuffer buffer = StringBuffer();
 
@@ -1208,7 +1386,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       final List<String> rowLine = [];
       for (int c = minDisplayCol; c <= maxDisplayCol; c++) {
         final rawCol = activeColumnOrder[c];
-        final val = rawCol < _visibleCsvData[r].length ? _visibleCsvData[r][rawCol] : '';
+        final val = rawCol < _visibleCsvData[r].length
+            ? _visibleCsvData[r][rawCol]
+            : '';
         rowLine.add(val.replaceAll('\n', ' '));
       }
       buffer.writeln(rowLine.join('\t'));
@@ -1230,16 +1410,28 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       return;
     }
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
 
-    final int startDisplayCol = activeColumnOrder.indexOf(_selectionStart!.rawColumnIndex);
-    final int endDisplayCol = activeColumnOrder.indexOf(_selectionEnd!.rawColumnIndex);
+    final int startDisplayCol = activeColumnOrder.indexOf(
+      _selectionStart!.rawColumnIndex,
+    );
+    final int endDisplayCol = activeColumnOrder.indexOf(
+      _selectionEnd!.rawColumnIndex,
+    );
 
     final int minDisplayCol = math.min(startDisplayCol, endDisplayCol);
     final int maxDisplayCol = math.max(startDisplayCol, endDisplayCol);
 
-    final int minRow = math.min(_selectionStart!.visibleRowIndex, _selectionEnd!.visibleRowIndex);
-    final int maxRow = math.max(_selectionStart!.visibleRowIndex, _selectionEnd!.visibleRowIndex);
+    final int minRow = math.min(
+      _selectionStart!.visibleRowIndex,
+      _selectionEnd!.visibleRowIndex,
+    );
+    final int maxRow = math.max(
+      _selectionStart!.visibleRowIndex,
+      _selectionEnd!.visibleRowIndex,
+    );
 
     for (int r = minRow; r <= maxRow; r++) {
       final rawRow = _visibleToRawIndexMap[r];
@@ -1296,12 +1488,17 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final List<String> headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : [];
+            final List<String> headers = _rawCsvData.isNotEmpty
+                ? _rawCsvData.first
+                : [];
 
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1316,7 +1513,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                       TextButton(
                         onPressed: () {
                           setModalState(() {
-                            _columnOrder = List.generate(_totalColumnCount, (i) => i);
+                            _columnOrder = List.generate(
+                              _totalColumnCount,
+                              (i) => i,
+                            );
                             _hiddenColumns.clear();
                           });
                           _updateVisibleData();
@@ -1343,9 +1543,15 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                     itemBuilder: (context, index) {
                       final rawColIdx = _columnOrder[index];
                       final isHidden = _hiddenColumns.contains(rawColIdx);
-                      final title = (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
+                      final title =
+                          (rawColIdx < headers.length &&
+                              headers[rawColIdx].isNotEmpty)
                           ? headers[rawColIdx]
-                          : AppStrings.get('csv_column', widget.language, args: ['${rawColIdx + 1}']);
+                          : AppStrings.get(
+                              'csv_column',
+                              widget.language,
+                              args: ['${rawColIdx + 1}'],
+                            );
 
                       return ListTile(
                         key: ValueKey('col_$rawColIdx'),
@@ -1358,7 +1564,8 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                               if (val == true) {
                                 _hiddenColumns.remove(rawColIdx);
                               } else {
-                                if (_hiddenColumns.length < _columnOrder.length - 1) {
+                                if (_hiddenColumns.length <
+                                    _columnOrder.length - 1) {
                                   _hiddenColumns.add(rawColIdx);
                                 }
                               }
@@ -1369,11 +1576,18 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                         title: Text(
                           title,
                           style: TextStyle(
-                            color: isHidden ? widget.theme.textSecondary : widget.theme.textPrimary,
-                            decoration: isHidden ? TextDecoration.lineThrough : null,
+                            color: isHidden
+                                ? widget.theme.textSecondary
+                                : widget.theme.textPrimary,
+                            decoration: isHidden
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
-                        trailing: Icon(Icons.drag_handle, color: widget.theme.textSecondary),
+                        trailing: Icon(
+                          Icons.drag_handle,
+                          color: widget.theme.textSecondary,
+                        ),
                       );
                     },
                   ),
@@ -1446,24 +1660,26 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             Expanded(
               child: _isLoading
                   ? Center(
-                      child: CircularProgressIndicator(color: widget.theme.textSecondary),
+                      child: CircularProgressIndicator(
+                        color: widget.theme.textSecondary,
+                      ),
                     )
                   : _errorMessage != null
-                      ? Center(
-                          child: Text(
-                            '${AppStrings.get('csv_error', widget.language)}:\n$_errorMessage',
-                            style: TextStyle(color: widget.theme.textSecondary),
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      : _visibleCsvData.isEmpty
-                          ? Center(
-                              child: Text(
-                                AppStrings.get('csv_noData', widget.language),
-                                style: TextStyle(color: widget.theme.textSecondary),
-                              ),
-                            )
-                          : _buildInfiniteMatrixTable(),
+                  ? Center(
+                      child: Text(
+                        '${AppStrings.get('csv_error', widget.language)}:\n$_errorMessage',
+                        style: TextStyle(color: widget.theme.textSecondary),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : _visibleCsvData.isEmpty
+                  ? Center(
+                      child: Text(
+                        AppStrings.get('csv_noData', widget.language),
+                        style: TextStyle(color: widget.theme.textSecondary),
+                      ),
+                    )
+                  : _buildInfiniteMatrixTable(),
             ),
           ],
         ),
@@ -1472,13 +1688,22 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
   }
 
   Widget _buildSelectionHeaderWidget() {
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
     int count = 0;
     if (_selectionStart != null && _selectionEnd != null) {
-      final int startDisplayCol = activeColumnOrder.indexOf(_selectionStart!.rawColumnIndex);
-      final int endDisplayCol = activeColumnOrder.indexOf(_selectionEnd!.rawColumnIndex);
+      final int startDisplayCol = activeColumnOrder.indexOf(
+        _selectionStart!.rawColumnIndex,
+      );
+      final int endDisplayCol = activeColumnOrder.indexOf(
+        _selectionEnd!.rawColumnIndex,
+      );
       final int cols = (startDisplayCol - endDisplayCol).abs() + 1;
-      final int rows = (_selectionStart!.visibleRowIndex - _selectionEnd!.visibleRowIndex).abs() + 1;
+      final int rows =
+          (_selectionStart!.visibleRowIndex - _selectionEnd!.visibleRowIndex)
+              .abs() +
+          1;
       count = cols * rows;
     }
 
@@ -1528,7 +1753,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: math.max(10.0, MediaQuery.of(context).size.width - 230),
+                    width: math.max(
+                      10.0,
+                      MediaQuery.of(context).size.width - 230,
+                    ),
                     child: Text(
                       widget.fileName,
                       style: TextStyle(
@@ -1545,8 +1773,15 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                   Text(
                     _isLoading
                         ? AppStrings.get('csv_loading', widget.language)
-                        : AppStrings.get('csv_rowsCount', widget.language, args: ['${_visibleCsvData.length}']),
-                    style: TextStyle(color: widget.theme.textSecondary, fontSize: 11),
+                        : AppStrings.get(
+                            'csv_rowsCount',
+                            widget.language,
+                            args: ['${_visibleCsvData.length}'],
+                          ),
+                    style: TextStyle(
+                      color: widget.theme.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -1560,7 +1795,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                 duration: const Duration(milliseconds: 200),
                 opacity: _isSearchFieldVisible ? 1.0 : 0.0,
                 child: Container(
-                  width: math.max(10.0, MediaQuery.of(context).size.width - 230),
+                  width: math.max(
+                    10.0,
+                    MediaQuery.of(context).size.width - 230,
+                  ),
                   constraints: const BoxConstraints(maxWidth: 200),
                   height: 40,
                   decoration: BoxDecoration(
@@ -1571,7 +1809,11 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
-                      Icon(Icons.search, size: 18, color: widget.theme.textSecondary),
+                      Icon(
+                        Icons.search,
+                        size: 18,
+                        color: widget.theme.textSecondary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
@@ -1583,7 +1825,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                             fontFamily: 'monospace',
                           ),
                           decoration: InputDecoration(
-                            hintText: AppStrings.get('csv_searchHint', widget.language),
+                            hintText: AppStrings.get(
+                              'csv_searchHint',
+                              widget.language,
+                            ),
                             hintStyle: TextStyle(
                               color: widget.theme.textSecondary,
                               fontSize: 13,
@@ -1644,14 +1889,22 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
             Positioned(
               right: 132,
               child: IconButton(
-                icon: Icon(Icons.search, size: 24, color: widget.theme.textSecondary),
+                icon: Icon(
+                  Icons.search,
+                  size: 24,
+                  color: widget.theme.textSecondary,
+                ),
                 onPressed: _isLoading ? null : () => _toggleSearch(true),
               ),
             ),
           Positioned(
             right: 88,
             child: IconButton(
-              icon: Icon(Icons.save_outlined, size: 24, color: widget.theme.textSecondary),
+              icon: Icon(
+                Icons.save_outlined,
+                size: 24,
+                color: widget.theme.textSecondary,
+              ),
               onPressed: _isLoading ? null : _saveCsvToFile,
               tooltip: AppStrings.get('csv_saveTooltip', widget.language),
             ),
@@ -1659,7 +1912,11 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
           Positioned(
             right: 44,
             child: IconButton(
-              icon: Icon(Icons.view_column_rounded, size: 24, color: widget.theme.textSecondary),
+              icon: Icon(
+                Icons.view_column_rounded,
+                size: 24,
+                color: widget.theme.textSecondary,
+              ),
               onPressed: _isLoading ? null : _showColumnSettingsDialog,
             ),
           ),
@@ -1676,12 +1933,20 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
               child: _isSearchFieldVisible
                   ? IconButton(
                       key: const ValueKey('close_search_mode'),
-                      icon: Icon(Icons.clear, size: 24, color: widget.theme.textSecondary),
+                      icon: Icon(
+                        Icons.clear,
+                        size: 24,
+                        color: widget.theme.textSecondary,
+                      ),
                       onPressed: () => _toggleSearch(false),
                     )
                   : IconButton(
                       key: const ValueKey('close_screen_mode'),
-                      icon: Icon(Icons.close, size: 24, color: widget.theme.textPrimary),
+                      icon: Icon(
+                        Icons.close,
+                        size: 24,
+                        color: widget.theme.textPrimary,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
             ),
@@ -1696,7 +1961,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
       return const SizedBox();
     }
 
-    final activeColumnOrder = _columnOrder.where((c) => !_hiddenColumns.contains(c)).toList();
+    final activeColumnOrder = _columnOrder
+        .where((c) => !_hiddenColumns.contains(c))
+        .toList();
     final double totalWidth = _columnPositions.last + _columnWidths.last;
     final double totalHeight = _rowPositions.last + _rowHeights.last;
 
@@ -1715,7 +1982,9 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
         activeEditH = _rowHeights[_editingVisibleRowIndex!];
 
         final int rawRowIndex = _visibleToRawIndexMap[_editingVisibleRowIndex!];
-        if (displayIdx == 0 && _editingRawColumnIndex == 0 && _parentRowIndices.contains(rawRowIndex)) {
+        if (displayIdx == 0 &&
+            _editingRawColumnIndex == 0 &&
+            _parentRowIndices.contains(rawRowIndex)) {
           leftPadding = 32.0;
         }
       }
@@ -1792,7 +2061,10 @@ class _CsvEditorScreenState extends State<CsvEditorScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: widget.theme.surface,
-                                  border: Border.all(color: widget.theme.border, width: 1.0),
+                                  border: Border.all(
+                                    color: widget.theme.border,
+                                    width: 1.0,
+                                  ),
                                 ),
                                 padding: EdgeInsets.only(
                                   left: leftPadding,
@@ -1913,7 +2185,9 @@ class InfiniteTablePainter extends CustomPainter {
 
     while (index != -1) {
       if (index > start) {
-        spans.add(TextSpan(text: fullText.substring(start, index), style: baseStyle));
+        spans.add(
+          TextSpan(text: fullText.substring(start, index), style: baseStyle),
+        );
       }
       spans.add(
         TextSpan(
@@ -1938,7 +2212,10 @@ class InfiniteTablePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (csvData.isEmpty || rowPositions.isEmpty || columnPositions.isEmpty || columnOrder.isEmpty) {
+    if (csvData.isEmpty ||
+        rowPositions.isEmpty ||
+        columnPositions.isEmpty ||
+        columnOrder.isEmpty) {
       return;
     }
 
@@ -1953,7 +2230,8 @@ class InfiniteTablePainter extends CustomPainter {
     startRow = math.max(0, startRow - 2);
 
     int endRow = startRow;
-    while (endRow < csvData.length - 1 && rowPositions[endRow] < visibleTop + currentVisibleHeight) {
+    while (endRow < csvData.length - 1 &&
+        rowPositions[endRow] < visibleTop + currentVisibleHeight) {
       endRow++;
     }
     endRow = math.min(csvData.length - 1, endRow + 2);
@@ -1962,7 +2240,8 @@ class InfiniteTablePainter extends CustomPainter {
     startCol = math.max(0, startCol - 1);
 
     int endCol = startCol;
-    while (endCol < columnPositions.length - 1 && columnPositions[endCol] < visibleLeft + currentVisibleWidth) {
+    while (endCol < columnPositions.length - 1 &&
+        columnPositions[endCol] < visibleLeft + currentVisibleWidth) {
       endCol++;
     }
     endCol = math.min(columnPositions.length - 1, endCol + 1);
@@ -1973,12 +2252,18 @@ class InfiniteTablePainter extends CustomPainter {
       ..strokeWidth = 0.5;
     final paintHeaderBg = Paint()..color = theme.bg;
     final paintTypeRowBg = Paint()..color = theme.surface;
-    final paintBadgeBg = Paint()..color = theme.textPrimary.withValues(alpha: 0.05);
-    final paintArrow = Paint()..color = theme.textPrimary..style = PaintingStyle.fill;
-    final paintFocusedRowBg = Paint()..color = theme.textPrimary.withValues(alpha: 0.02);
-    final paintPlaceholderBg = Paint()..color = theme.textPrimary.withValues(alpha: 0.03);
+    final paintBadgeBg = Paint()
+      ..color = theme.textPrimary.withValues(alpha: 0.05);
+    final paintArrow = Paint()
+      ..color = theme.textPrimary
+      ..style = PaintingStyle.fill;
+    final paintFocusedRowBg = Paint()
+      ..color = theme.textPrimary.withValues(alpha: 0.02);
+    final paintPlaceholderBg = Paint()
+      ..color = theme.textPrimary.withValues(alpha: 0.03);
 
-    final paintSelectionBg = Paint()..color = theme.textPrimary.withValues(alpha: 0.08);
+    final paintSelectionBg = Paint()
+      ..color = theme.textPrimary.withValues(alpha: 0.08);
 
     int minSelectedDisplayCol = -1;
     int maxSelectedDisplayCol = -1;
@@ -1986,14 +2271,24 @@ class InfiniteTablePainter extends CustomPainter {
     int maxSelectedRow = -1;
 
     if (selectionStart != null && selectionEnd != null) {
-      final int startDisplayCol = columnOrder.indexOf(selectionStart!.rawColumnIndex);
-      final int endDisplayCol = columnOrder.indexOf(selectionEnd!.rawColumnIndex);
+      final int startDisplayCol = columnOrder.indexOf(
+        selectionStart!.rawColumnIndex,
+      );
+      final int endDisplayCol = columnOrder.indexOf(
+        selectionEnd!.rawColumnIndex,
+      );
 
       if (startDisplayCol != -1 && endDisplayCol != -1) {
         minSelectedDisplayCol = math.min(startDisplayCol, endDisplayCol);
         maxSelectedDisplayCol = math.max(startDisplayCol, endDisplayCol);
-        minSelectedRow = math.min(selectionStart!.visibleRowIndex, selectionEnd!.visibleRowIndex);
-        maxSelectedRow = math.max(selectionStart!.visibleRowIndex, selectionEnd!.visibleRowIndex);
+        minSelectedRow = math.min(
+          selectionStart!.visibleRowIndex,
+          selectionEnd!.visibleRowIndex,
+        );
+        maxSelectedRow = math.max(
+          selectionStart!.visibleRowIndex,
+          selectionEnd!.visibleRowIndex,
+        );
       }
     }
 
@@ -2011,12 +2306,19 @@ class InfiniteTablePainter extends CustomPainter {
 
       bool isRowFocused = false;
       if (searchController.hasResults && searchController.currentIndex != -1) {
-        if (searchController.results[searchController.currentIndex].visibleRowIndex == r) {
+        if (searchController
+                .results[searchController.currentIndex]
+                .visibleRowIndex ==
+            r) {
           isRowFocused = true;
         }
       }
 
-      for (int displayColIdx = startCol; displayColIdx <= endCol; displayColIdx++) {
+      for (
+        int displayColIdx = startCol;
+        displayColIdx <= endCol;
+        displayColIdx++
+      ) {
         if (displayColIdx >= columnPositions.length) {
           continue;
         }
@@ -2058,9 +2360,13 @@ class InfiniteTablePainter extends CustomPainter {
           continue;
         }
 
-        final bool isSelectedCell = !isHeader && !isTypeRow &&
-            r >= minSelectedRow && r <= maxSelectedRow &&
-            displayColIdx >= minSelectedDisplayCol && displayColIdx <= maxSelectedDisplayCol;
+        final bool isSelectedCell =
+            !isHeader &&
+            !isTypeRow &&
+            r >= minSelectedRow &&
+            r <= maxSelectedRow &&
+            displayColIdx >= minSelectedDisplayCol &&
+            displayColIdx <= maxSelectedDisplayCol;
 
         if (isHeader) {
           canvas.drawRect(rect, paintHeaderBg);
@@ -2083,7 +2389,11 @@ class InfiniteTablePainter extends CustomPainter {
           paintBorder,
         );
 
-        if (displayColIdx == 0 && rawColIdx == 0 && !isHeader && !isTypeRow && parentRowIndices.contains(originalRawIdx)) {
+        if (displayColIdx == 0 &&
+            rawColIdx == 0 &&
+            !isHeader &&
+            !isTypeRow &&
+            parentRowIndices.contains(originalRawIdx)) {
           final bool isCollapsed = collapsedRows[originalRawIdx] ?? false;
           final path = Path();
 
@@ -2103,13 +2413,19 @@ class InfiniteTablePainter extends CustomPainter {
           canvas.drawPath(path, paintArrow);
         }
 
-        final String rawCellText = rawColIdx < rowData.length ? rowData[rawColIdx] : '';
+        final String rawCellText = rawColIdx < rowData.length
+            ? rowData[rawColIdx]
+            : '';
         if (rawCellText.isEmpty) {
           continue;
         }
 
         bool isCurrentCellFocused = false;
-        if (isRowFocused && searchController.results[searchController.currentIndex].columnIndex == rawColIdx) {
+        if (isRowFocused &&
+            searchController
+                    .results[searchController.currentIndex]
+                    .columnIndex ==
+                rawColIdx) {
           isCurrentCellFocused = true;
         }
 
@@ -2121,7 +2437,12 @@ class InfiniteTablePainter extends CustomPainter {
             final double itemY = y + 8.0 + (idx * arrayItemHeight);
 
             final badgeRect = RRect.fromRectAndRadius(
-              Rect.fromLTWH(x + 8.0, itemY, currentColumnWidth - 16.0, arrayItemHeight - 4.0),
+              Rect.fromLTWH(
+                x + 8.0,
+                itemY,
+                currentColumnWidth - 16.0,
+                arrayItemHeight - 4.0,
+              ),
               const Radius.circular(4),
             );
             canvas.drawRRect(badgeRect, paintBadgeBg);
@@ -2165,11 +2486,18 @@ class InfiniteTablePainter extends CustomPainter {
             );
           }
         } else {
-          final textXOffset = (displayColIdx == 0 && rawColIdx == 0 && !isHeader && !isTypeRow &&
+          final textXOffset =
+              (displayColIdx == 0 &&
+                  rawColIdx == 0 &&
+                  !isHeader &&
+                  !isTypeRow &&
                   parentRowIndices.contains(originalRawIdx))
               ? 32.0
               : 12.0;
-          final double maxTextWidth = math.max(10.0, currentColumnWidth - textXOffset - 12.0);
+          final double maxTextWidth = math.max(
+            10.0,
+            currentColumnWidth - textXOffset - 12.0,
+          );
 
           final String cacheKey =
               "${rawCellText}_${isHeader}_${isTypeRow}_${searchController.currentQuery}_${isCurrentCellFocused}_$maxTextWidth";
@@ -2180,9 +2508,11 @@ class InfiniteTablePainter extends CustomPainter {
               color: isHeader
                   ? theme.textPrimary
                   : isTypeRow
-                      ? theme.textSecondary
-                      : theme.textPrimary,
-              fontWeight: (isHeader || isTypeRow) ? FontWeight.bold : FontWeight.normal,
+                  ? theme.textSecondary
+                  : theme.textPrimary,
+              fontWeight: (isHeader || isTypeRow)
+                  ? FontWeight.bold
+                  : FontWeight.normal,
               fontSize: isTypeRow ? 11 : 13,
               fontFamily: 'monospace',
             );
@@ -2212,27 +2542,44 @@ class InfiniteTablePainter extends CustomPainter {
         maxSelectedRow != -1) {
       final double areaLeft = columnPositions[minSelectedDisplayCol];
       final double areaTop = rowPositions[minSelectedRow];
-      final double areaRight = columnPositions[maxSelectedDisplayCol] + columnWidths[maxSelectedDisplayCol];
-      final double areaBottom = rowPositions[maxSelectedRow] + rowHeights[maxSelectedRow];
+      final double areaRight =
+          columnPositions[maxSelectedDisplayCol] +
+          columnWidths[maxSelectedDisplayCol];
+      final double areaBottom =
+          rowPositions[maxSelectedRow] + rowHeights[maxSelectedRow];
 
       final areaBorderPaint = Paint()
         ..color = theme.textPrimary.withValues(alpha: 0.35)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0;
 
-      canvas.drawRect(Rect.fromLTRB(areaLeft, areaTop, areaRight, areaBottom), areaBorderPaint);
+      canvas.drawRect(
+        Rect.fromLTRB(areaLeft, areaTop, areaRight, areaBottom),
+        areaBorderPaint,
+      );
     }
 
-    if (draggingDisplayColIndex != null && dragCanvasX != null && draggingDisplayColIndex! < columnOrder.length) {
+    if (draggingDisplayColIndex != null &&
+        dragCanvasX != null &&
+        draggingDisplayColIndex! < columnOrder.length) {
       final int rawColIdx = columnOrder[draggingDisplayColIndex!];
       final double currentColumnWidth = columnWidths[draggingDisplayColIndex!];
       final double x = dragCanvasX! - (currentColumnWidth / 2);
 
       final double startY = rowPositions[startRow];
-      final double totalDraggedHeight = (rowPositions[endRow] + rowHeights[endRow]) - startY;
+      final double totalDraggedHeight =
+          (rowPositions[endRow] + rowHeights[endRow]) - startY;
 
-      final floatRect = Rect.fromLTWH(x, startY, currentColumnWidth, totalDraggedHeight);
-      final floatRRect = RRect.fromRectAndRadius(floatRect, const Radius.circular(8));
+      final floatRect = Rect.fromLTWH(
+        x,
+        startY,
+        currentColumnWidth,
+        totalDraggedHeight,
+      );
+      final floatRRect = RRect.fromRectAndRadius(
+        floatRect,
+        const Radius.circular(8),
+      );
 
       final shadowPath = Path()..addRRect(floatRRect);
       canvas.drawShadow(shadowPath, Colors.black, 8.0, true);
@@ -2254,7 +2601,9 @@ class InfiniteTablePainter extends CustomPainter {
         final double y = rowPositions[r];
         final double currentHeight = rowHeights[r];
 
-        final String rawCellText = rawColIdx < rowData.length ? rowData[rawColIdx] : '';
+        final String rawCellText = rawColIdx < rowData.length
+            ? rowData[rawColIdx]
+            : '';
         if (rawCellText.isEmpty) {
           continue;
         }
@@ -2267,17 +2616,26 @@ class InfiniteTablePainter extends CustomPainter {
             color: isHeader
                 ? theme.textPrimary
                 : isTypeRow
-                    ? theme.textSecondary
-                    : theme.textPrimary,
-            fontWeight: (isHeader || isTypeRow) ? FontWeight.bold : FontWeight.normal,
+                ? theme.textSecondary
+                : theme.textPrimary,
+            fontWeight: (isHeader || isTypeRow)
+                ? FontWeight.bold
+                : FontWeight.normal,
             fontSize: isTypeRow ? 11 : 13,
             fontFamily: 'monospace',
           );
 
-          final textXOffset = (draggingDisplayColIndex == 0 && rawColIdx == 0 && !isHeader && !isTypeRow)
+          final textXOffset =
+              (draggingDisplayColIndex == 0 &&
+                  rawColIdx == 0 &&
+                  !isHeader &&
+                  !isTypeRow)
               ? 32.0
               : 12.0;
-          final double maxTextWidth = math.max(10.0, currentColumnWidth - textXOffset - 12.0);
+          final double maxTextWidth = math.max(
+            10.0,
+            currentColumnWidth - textXOffset - 12.0,
+          );
 
           final textPainter = TextPainter(
             text: TextSpan(text: rawCellText, style: baseStyle),
@@ -2287,7 +2645,10 @@ class InfiniteTablePainter extends CustomPainter {
           textPainter.layout(maxWidth: maxTextWidth);
           textPainter.paint(
             canvas,
-            Offset(x + textXOffset, y + (currentHeight - textPainter.height) / 2),
+            Offset(
+              x + textXOffset,
+              y + (currentHeight - textPainter.height) / 2,
+            ),
           );
         }
       }
@@ -2361,8 +2722,10 @@ class InfiniteTablePainter extends CustomPainter {
         oldDelegate.editingRawColumnIndex != editingRawColumnIndex ||
         oldDelegate.selectionStart != selectionStart ||
         oldDelegate.selectionEnd != selectionEnd ||
-        oldDelegate.searchController.currentIndex != searchController.currentIndex ||
-        oldDelegate.searchController.results.length != searchController.results.length;
+        oldDelegate.searchController.currentIndex !=
+            searchController.currentIndex ||
+        oldDelegate.searchController.results.length !=
+            searchController.results.length;
   }
 }
 
@@ -2438,14 +2801,18 @@ class _RowDiffViewWidgetState extends State<RowDiffViewWidget> {
               final isDifferent = oldStr != newStr;
 
               return Container(
-                color: isDifferent ? const Color(0xff3e1d1d) : Colors.transparent,
+                color: isDifferent
+                    ? const Color(0xff3e1d1d)
+                    : Colors.transparent,
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Text(
                     oldStr,
                     style: TextStyle(
-                      color: isDifferent ? const Color(0xffff8a80) : widget.theme.textSecondary,
+                      color: isDifferent
+                          ? const Color(0xffff8a80)
+                          : widget.theme.textSecondary,
                       fontSize: 12,
                       fontFamily: 'monospace',
                     ),
@@ -2466,14 +2833,18 @@ class _RowDiffViewWidgetState extends State<RowDiffViewWidget> {
               final isDifferent = oldStr != newStr;
 
               return Container(
-                color: isDifferent ? const Color(0xff1b3a20) : Colors.transparent,
+                color: isDifferent
+                    ? const Color(0xff1b3a20)
+                    : Colors.transparent,
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Text(
                     newStr,
                     style: TextStyle(
-                      color: isDifferent ? const Color(0xffb9f6ca) : widget.theme.textSecondary,
+                      color: isDifferent
+                          ? const Color(0xffb9f6ca)
+                          : widget.theme.textSecondary,
                       fontSize: 12,
                       fontFamily: 'monospace',
                     ),
