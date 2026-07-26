@@ -110,6 +110,7 @@ class _MainScreenState extends State<MainScreen>
           theme: _state.theme,
           language: _state.language,
           onProjectCreated: _loadProjects,
+          onProjectOpened: _navigateToProject,
         );
       },
       transitionBuilder: (context, anim1, anim2, child) {

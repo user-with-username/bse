@@ -13,12 +13,14 @@ class NewProjectDialog extends StatefulWidget {
   final AppTheme theme;
   final AppLanguage language;
   final VoidCallback onProjectCreated;
+  final Function(String) onProjectOpened;
 
   const NewProjectDialog({
     super.key,
     required this.theme,
     required this.language,
     required this.onProjectCreated,
+    required this.onProjectOpened,
   });
 
   @override
@@ -92,7 +94,7 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     setState(() => _isLoading = true);
 
     try {
-      // cringe goes here
+      // cringe
       final latestKeyword = AppStrings.get("latestVersion", widget.language);
       String versionToSave = _selectedVersion;
 
@@ -112,17 +114,13 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
       );
 
       if (!mounted) return;
-      widget.onProjectCreated();
+      
       Navigator.of(context).pop();
+      
+      widget.onProjectCreated();
+      
+      widget.onProjectOpened(name);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.get('projectCreated', widget.language, args: [name]),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
     } catch (e) {
       if (!mounted) return;
       setState(() {

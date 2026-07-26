@@ -28,12 +28,11 @@ abstract class AppStrings {
       'nameRequired': 'Введите название проекта',
       'descriptionRequired': 'Введите описание проекта',
       'creatingProject': 'Создание проекта...',
-      'projectCreated': 'Проект "{0}" создан',
       'latestVersion': 'Последняя',
       'closeProject': 'Закрыть проект',
       'filesCount': '{0} файлов',
       'noFilesFound': 'Нет файлов для отображения',
-      'selectApkHint': 'никогда не пишите на флаттере',
+      'selectApkHint': 'Нет интернета',
     },
     AppLanguage.en: {
       'appTitle': 'Brawl Stars Editor',
@@ -61,12 +60,11 @@ abstract class AppStrings {
       'nameRequired': 'Please enter a project name',
       'descriptionRequired': 'Please enter a project description',
       'creatingProject': 'Creating project...',
-      'projectCreated': 'Project "{0}" created',
       'latestVersion': 'Latest',
       'closeProject': 'Close project',
       'filesCount': '{0} files',
       'noFilesFound': 'No files to display',
-      'selectApkHint': 'Select an APK file to start',
+      'selectApkHint': 'Kinda you dont have an internet. Back online',
     },
   };
 

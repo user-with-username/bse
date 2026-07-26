@@ -114,17 +114,18 @@ class _ProjectScreenState extends State<ProjectScreen>
         backgroundColor: widget.theme.bg,
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 8),
                 ProjectScreenAppBar(
                   projectName: widget.projectName,
                   subtitle: infoSubtitle,
                   theme: widget.theme,
                   language: widget.language,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Expanded(
                   child: _isLoading
                       ? Center(
