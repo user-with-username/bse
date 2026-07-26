@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bse/core/storage/file_cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -45,6 +46,26 @@ class ApiClient {
     } catch (e) {
       debugPrint('Error fetching assets: $e');
       return [];
+    }
+  }
+
+  static Future<String?> downloadCsvFile(String filePath) async {
+    try {
+      final cached = await FileCache.get(filePath);
+      if (cached != null) return cached;
+
+      final url = Uri.parse(
+        '$_baseUrl/asset-request?type=downloadAssets&request=$filePath&index=0&size=30&compressed=false',
+      );
+      
+      final response = await http.get(url);
+      
+      if (response.statusCode != 200) return null;
+
+      return await FileCache.save(filePath, response.bodyBytes);
+      
+    } catch (_) {
+      return null;
     }
   }
 }

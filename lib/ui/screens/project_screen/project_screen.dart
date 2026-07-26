@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../features/project/models/file_node.dart';
 import '../../widgets/file_tile.dart';
 import 'project_screen_app_bar.dart';
+import '../csv_editor_screen.dart';
 
 class ProjectScreen extends StatefulWidget {
   final String projectName;
@@ -32,11 +33,12 @@ class _ProjectScreenState extends State<ProjectScreen>
   int _totalFiles = 0;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
+  bool _isDownloading = false;
 
   @override
   void initState() {
     super.initState();
-
+    
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -46,7 +48,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       curve: Curves.easeOutCubic,
     );
     _fadeController.forward();
-
+    
     _loadProjectAssets();
   }
 
@@ -100,6 +102,42 @@ class _ProjectScreenState extends State<ProjectScreen>
     return visible;
   }
 
+  Future<void> _handleFileTap(FileNode node) async {
+    if (node.isDirectory) {
+      _toggleFolder(node.fullPath);
+    } else if (node.name.endsWith('.csv')) {
+      if (_isDownloading) return;
+      
+      setState(() {
+        _isDownloading = true;
+      });
+      
+      try {
+        final filePath = await ApiClient.downloadCsvFile(node.fullPath);
+        if (filePath != null && mounted) {
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) => CsvEditorScreen(
+      fileName: node.name,
+      filePath: filePath,
+      theme: widget.theme,
+      language: widget.language,
+    ),
+  ),
+);        }
+      } catch (e) {
+        debugPrint('cannot download csv: $e');
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isDownloading = false;
+          });
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final visibleNodes = _getVisibleNodes();
@@ -135,37 +173,33 @@ class _ProjectScreenState extends State<ProjectScreen>
                           ),
                         )
                       : visibleNodes.isEmpty
-                      ? Center(
-                          child: Text(
-                            AppStrings.get('selectApkHint', widget.language),
-                            style: TextStyle(
-                              color: widget.theme.textSecondary,
-                              fontSize: 16,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: visibleNodes.length,
-                          itemBuilder: (context, index) {
-                            final node = visibleNodes[index];
-                            final isExpanded = _expandedPaths.contains(
-                              node.fullPath,
-                            );
+                          ? Center(
+                              child: Text(
+                                AppStrings.get('selectApkHint', widget.language),
+                                style: TextStyle(
+                                  color: widget.theme.textSecondary,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: visibleNodes.length,
+                              itemBuilder: (context, index) {
+                                final node = visibleNodes[index];
+                                final isExpanded = _expandedPaths.contains(
+                                  node.fullPath,
+                                );
 
-                            return FileTile(
-                              key: ValueKey(node.fullPath),
-                              node: node,
-                              isExpanded: isExpanded,
-                              theme: widget.theme,
-                              onTap: () {
-                                if (node.isDirectory) {
-                                  _toggleFolder(node.fullPath);
-                                } else {}
+                                return FileTile(
+                                  key: ValueKey(node.fullPath),
+                                  node: node,
+                                  isExpanded: isExpanded,
+                                  theme: widget.theme,
+                                  onTap: () => _handleFileTap(node),
+                                );
                               },
-                            );
-                          },
-                        ),
+                            ),
                 ),
               ],
             ),

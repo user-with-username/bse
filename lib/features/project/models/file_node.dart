@@ -1,5 +1,3 @@
-// lib/features/project/models/file_node.dart
-
 import 'package:flutter/foundation.dart';
 
 @immutable
