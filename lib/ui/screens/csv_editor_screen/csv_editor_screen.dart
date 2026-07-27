@@ -153,8 +153,10 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       }
       await targetFile.writeAsString(csvContent, flush: true);
     } catch (e) {
-      showEditorSnackBar('${_getString('csv_saveError', 'Save error')}: $e',
-          isError: true);
+      showEditorSnackBar(
+        '${_getString('csv_saveError', 'Save error')}: $e',
+        isError: true,
+      );
     }
   }
 
@@ -308,22 +310,18 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final start = _selection.start!;
     final end = _selection.end!;
 
-    final int minRow =
-        start.visibleRowIndex < end.visibleRowIndex
-            ? start.visibleRowIndex
-            : end.visibleRowIndex;
-    final int maxRow =
-        start.visibleRowIndex > end.visibleRowIndex
-            ? start.visibleRowIndex
-            : end.visibleRowIndex;
-    final int minCol =
-        start.rawColumnIndex < end.rawColumnIndex
-            ? start.rawColumnIndex
-            : end.rawColumnIndex;
-    final int maxCol =
-        start.rawColumnIndex > end.rawColumnIndex
-            ? start.rawColumnIndex
-            : end.rawColumnIndex;
+    final int minRow = start.visibleRowIndex < end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int maxRow = start.visibleRowIndex > end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int minCol = start.rawColumnIndex < end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
+    final int maxCol = start.rawColumnIndex > end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
 
     return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
   }
@@ -351,12 +349,12 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
     if (clickedVisibleRow < 0 ||
         clickedVisibleRow >= _layout.visibleData.length) {
-          return;
-        }
+      return;
+    }
     if (clickedDisplayColIdx < 0 ||
         clickedDisplayColIdx >= activeColumnOrder.length) {
-          return;
-        }
+      return;
+    }
 
     final int rawColIdx = activeColumnOrder[clickedDisplayColIdx];
 
@@ -502,18 +500,11 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.copy,
-                color: widget.theme.textSecondary,
-                size: 18,
-              ),
+              Icon(Icons.copy, color: widget.theme.textSecondary, size: 18),
               const SizedBox(width: 8),
               Text(
                 _getString('csv_copy', 'Copy'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -525,18 +516,11 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.paste,
-                color: widget.theme.textSecondary,
-                size: 18,
-              ),
+              Icon(Icons.paste, color: widget.theme.textSecondary, size: 18),
               const SizedBox(width: 8),
               Text(
                 _getString('csv_paste', 'Paste'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -556,10 +540,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
               const SizedBox(width: 8),
               Text(
                 _getString('csv_clearCells', 'Clear cells'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -741,15 +722,15 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           start.visibleRowIndex,
           start.rawColumnIndex,
         );
-        
+
         if (shouldShowMenu) {
-            if (mounted && _isLongPress) {
-              _showCellContextMenu(
-                details.globalPosition,
-                start.visibleRowIndex,
-                start.rawColumnIndex,
-              );
-            }
+          if (mounted && _isLongPress) {
+            _showCellContextMenu(
+              details.globalPosition,
+              start.visibleRowIndex,
+              start.rawColumnIndex,
+            );
+          }
         } else {
           _isLongPress = false;
         }
@@ -788,14 +769,18 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (data == null || data.text == null || data.text!.isEmpty) {
-      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      showEditorSnackBar(
+        _getString('csv_clipboardEmpty', 'Clipboard is empty'),
+      );
       return;
     }
 
     final String text = data.text!;
     final lines = text.split('\n').where((l) => l.isNotEmpty).toList();
     if (lines.isEmpty) {
-      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      showEditorSnackBar(
+        _getString('csv_clipboardEmpty', 'Clipboard is empty'),
+      );
       return;
     }
 
@@ -968,7 +953,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       fileName: widget.fileName,
       isLoading: isLoading,
       visibleRowCount: _layout.visibleData.length,
-      selectedCellCount: _selection.hasSelection &&
+      selectedCellCount:
+          _selection.hasSelection &&
               _selection.start != null &&
               _selection.end != null
           ? _selection.selectedCellCount(_columns.activeColumnOrder)
