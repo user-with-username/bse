@@ -11,7 +11,11 @@ class CsvSearchController extends ChangeNotifier {
   String get currentQuery => _currentQuery;
   bool get hasResults => _results.isNotEmpty;
 
-  void performSearch(String query, List<List<String>> visibleData, List<int> columnOrder) {
+  void performSearch(
+    String query,
+    List<List<String>> visibleData,
+    List<int> columnOrder,
+  ) {
     _results.clear();
     _currentQuery = query.trim().toLowerCase();
     _currentIndex = -1;
@@ -22,16 +26,22 @@ class CsvSearchController extends ChangeNotifier {
     }
 
     for (int r = 0; r < visibleData.length; r++) {
-      for (int displayColIdx = 0; displayColIdx < columnOrder.length; displayColIdx++) {
+      for (
+        int displayColIdx = 0;
+        displayColIdx < columnOrder.length;
+        displayColIdx++
+      ) {
         final rawColIdx = columnOrder[displayColIdx];
         if (rawColIdx < visibleData[r].length) {
           final cellText = visibleData[r][rawColIdx];
           if (cellText.toLowerCase().contains(_currentQuery)) {
-            _results.add(SearchResult(
-              visibleRowIndex: r,
-              columnIndex: rawColIdx,
-              text: cellText,
-            ));
+            _results.add(
+              SearchResult(
+                visibleRowIndex: r,
+                columnIndex: rawColIdx,
+                text: cellText,
+              ),
+            );
           }
         }
       }

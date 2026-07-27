@@ -30,8 +30,16 @@ class CsvEditorSelectionBar extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          AppStrings.get('csv_selected', language, args: ['$selectedCellCount']),
-          style: TextStyle(color: theme.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+          AppStrings.get(
+            'csv_selected',
+            language,
+            args: ['$selectedCellCount'],
+          ),
+          style: TextStyle(
+            color: theme.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const Spacer(),
         IconButton(

@@ -80,7 +80,10 @@ class CsvLayoutController {
     return maxLen;
   }
 
-  void _computeColumnGeometry(List<List<String>> filtered, List<int> activeColumnOrder) {
+  void _computeColumnGeometry(
+    List<List<String>> filtered,
+    List<int> activeColumnOrder,
+  ) {
     columnWidths.clear();
     columnPositions.clear();
 
@@ -103,20 +106,28 @@ class CsvLayoutController {
         } else {
           final isHeader = r == 0;
           final isTypeRow = r == 1;
-          final extraIndent = (rawColIdx == 0 && !isHeader && !isTypeRow) ? 32.0 : 24.0;
+          final extraIndent = (rawColIdx == 0 && !isHeader && !isTypeRow)
+              ? 32.0
+              : 24.0;
           final double estimatedWidth = cellText.length * 8.5 + extraIndent;
           if (estimatedWidth > maxCellWidth) maxCellWidth = estimatedWidth;
         }
       }
 
-      final double finalColWidth = maxCellWidth.clamp(minColumnWidth, maxColumnWidth);
+      final double finalColWidth = maxCellWidth.clamp(
+        minColumnWidth,
+        maxColumnWidth,
+      );
       columnWidths.add(finalColWidth);
       columnPositions.add(currentX);
       currentX += finalColWidth;
     }
   }
 
-  void _computeRowGeometry(List<List<String>> filtered, List<int> activeColumnOrder) {
+  void _computeRowGeometry(
+    List<List<String>> filtered,
+    List<int> activeColumnOrder,
+  ) {
     rowHeights.clear();
     rowPositions.clear();
     double currentY = 0.0;
@@ -130,7 +141,10 @@ class CsvLayoutController {
         continue;
       }
 
-      final double rowHeight = _computeRowHeight(filtered[r], activeColumnOrder);
+      final double rowHeight = _computeRowHeight(
+        filtered[r],
+        activeColumnOrder,
+      );
       rowHeights.add(rowHeight);
       currentY += rowHeight;
     }
@@ -139,7 +153,11 @@ class CsvLayoutController {
   double _computeRowHeight(List<String> row, List<int> activeColumnOrder) {
     double maxCellContentHeight = baseRowHeight;
 
-    for (int displayIdx = 0; displayIdx < activeColumnOrder.length; displayIdx++) {
+    for (
+      int displayIdx = 0;
+      displayIdx < activeColumnOrder.length;
+      displayIdx++
+    ) {
       final rawColIdx = activeColumnOrder[displayIdx];
       if (rawColIdx >= row.length) continue;
 
@@ -151,10 +169,14 @@ class CsvLayoutController {
       if (cellText.startsWith('ARRAY:')) {
         final count = cellText.substring(6).split('|').length;
         final double arrayHeight = (count * arrayItemHeight) + 16.0;
-        if (arrayHeight > maxCellContentHeight) maxCellContentHeight = arrayHeight;
+        if (arrayHeight > maxCellContentHeight)
+          maxCellContentHeight = arrayHeight;
       } else {
         final extraIndent = (displayIdx == 0 && rawColIdx == 0) ? 32.0 : 24.0;
-        final double maxTextWidth = math.max(10.0, availableColWidth - extraIndent);
+        final double maxTextWidth = math.max(
+          10.0,
+          availableColWidth - extraIndent,
+        );
 
         final int charCapacity = (maxTextWidth / 7.5).floor();
         if (charCapacity > 0 && cellText.length > charCapacity) {

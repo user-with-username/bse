@@ -21,7 +21,10 @@ class CsvRowSerializer {
     return maxCols;
   }
 
-  static List<List<String>> _expandArrayCells(List<List<String>> data, int maxCols) {
+  static List<List<String>> _expandArrayCells(
+    List<List<String>> data,
+    int maxCols,
+  ) {
     final List<List<String>> expandedMatrix = [];
     for (final row in data) {
       final List<String> expandedRow = [];

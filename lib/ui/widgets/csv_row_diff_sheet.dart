@@ -17,7 +17,9 @@ void showCsvRowDiffSheet({
 
   int compareRowIndex = clickedRowIndex > 2
       ? clickedRowIndex - 1
-      : (clickedRowIndex + 1 < visibleData.length ? clickedRowIndex + 1 : clickedRowIndex);
+      : (clickedRowIndex + 1 < visibleData.length
+            ? clickedRowIndex + 1
+            : clickedRowIndex);
 
   showModalBottomSheet(
     context: context,
@@ -36,9 +38,14 @@ void showCsvRowDiffSheet({
           final newBuffer = StringBuffer();
 
           for (final colIdx in activeColumnOrder) {
-            final colName = colIdx < headers.length && headers[colIdx].isNotEmpty
+            final colName =
+                colIdx < headers.length && headers[colIdx].isNotEmpty
                 ? headers[colIdx]
-                : AppStrings.get('csv_column', language, args: ['${colIdx + 1}']);
+                : AppStrings.get(
+                    'csv_column',
+                    language,
+                    args: ['${colIdx + 1}'],
+                  );
 
             final valOld = colIdx < compareRow.length ? compareRow[colIdx] : '';
             final valNew = colIdx < currentRow.length ? currentRow[colIdx] : '';
@@ -108,12 +115,24 @@ class _DiffSheetHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppStrings.get('csv_rowDiffTitle', language, args: ['${clickedRowIndex + 1}']),
-                style: TextStyle(color: theme.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
+                AppStrings.get(
+                  'csv_rowDiffTitle',
+                  language,
+                  args: ['${clickedRowIndex + 1}'],
+                ),
+                style: TextStyle(
+                  color: theme.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
-                AppStrings.get('csv_rowDiffCompare', language, args: ['${compareRowIndex + 1}']),
+                AppStrings.get(
+                  'csv_rowDiffCompare',
+                  language,
+                  args: ['${compareRowIndex + 1}'],
+                ),
                 style: TextStyle(color: theme.textSecondary, fontSize: 11),
               ),
             ],
@@ -127,7 +146,11 @@ class _DiffSheetHeader extends StatelessWidget {
                 return PopupMenuItem(
                   value: i,
                   child: Text(
-                    AppStrings.get('csv_row', language, args: ['${i + 1} (${visibleData[i].first})']),
+                    AppStrings.get(
+                      'csv_row',
+                      language,
+                      args: ['${i + 1} (${visibleData[i].first})'],
+                    ),
                     style: const TextStyle(fontSize: 12),
                   ),
                 );

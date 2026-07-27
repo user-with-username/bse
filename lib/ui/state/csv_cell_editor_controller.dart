@@ -7,7 +7,8 @@ class CsvCellEditorController {
   int? editingVisibleRowIndex;
   int? editingRawColumnIndex;
 
-  bool get isEditing => editingVisibleRowIndex != null && editingRawColumnIndex != null;
+  bool get isEditing =>
+      editingVisibleRowIndex != null && editingRawColumnIndex != null;
 
   void beginEditing({
     required int visibleRowIndex,

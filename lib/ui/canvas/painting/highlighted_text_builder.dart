@@ -22,12 +22,18 @@ class HighlightedTextBuilder {
     int start = 0;
     int index = lowerFullText.indexOf(query, start);
 
-    final Color highlightBg = isFocused ? focusedHighlightColor : unfocusedHighlightColor;
-    final Color highlightText = isFocused ? focusedTextColor : unfocusedTextColor;
+    final Color highlightBg = isFocused
+        ? focusedHighlightColor
+        : unfocusedHighlightColor;
+    final Color highlightText = isFocused
+        ? focusedTextColor
+        : unfocusedTextColor;
 
     while (index != -1) {
       if (index > start) {
-        spans.add(TextSpan(text: fullText.substring(start, index), style: baseStyle));
+        spans.add(
+          TextSpan(text: fullText.substring(start, index), style: baseStyle),
+        );
       }
       spans.add(
         TextSpan(

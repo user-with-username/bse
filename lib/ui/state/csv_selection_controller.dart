@@ -64,7 +64,9 @@ class CsvSelectionController {
       final List<String> rowLine = [];
       for (int c = cols.$1; c <= cols.$2; c++) {
         final rawCol = activeColumnOrder[c];
-        final val = rawCol < visibleData[r].length ? visibleData[r][rawCol] : '';
+        final val = rawCol < visibleData[r].length
+            ? visibleData[r][rawCol]
+            : '';
         rowLine.add(val.replaceAll('\n', ' '));
       }
       buffer.writeln(rowLine.join('\t'));
