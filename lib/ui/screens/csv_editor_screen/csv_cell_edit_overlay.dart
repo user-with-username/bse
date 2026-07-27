@@ -37,7 +37,12 @@ class CsvCellEditOverlay extends StatelessWidget {
           color: theme.surface,
           border: Border.all(color: theme.border, width: 1.0),
         ),
-        padding: EdgeInsets.only(left: leftPadding, right: 8.0, top: 4.0, bottom: 4.0),
+        padding: EdgeInsets.only(
+          left: leftPadding,
+          right: 8.0,
+          top: 4.0,
+          bottom: 4.0,
+        ),
         alignment: Alignment.centerLeft,
         child: TextField(
           controller: controller,
@@ -45,7 +50,11 @@ class CsvCellEditOverlay extends StatelessWidget {
           maxLines: null,
           cursorColor: theme.textSecondary,
           cursorWidth: 1.5,
-          style: TextStyle(color: theme.textPrimary, fontSize: 13, fontFamily: 'monospace'),
+          style: TextStyle(
+            color: theme.textPrimary,
+            fontSize: 13,
+            fontFamily: 'monospace',
+          ),
           decoration: const InputDecoration(
             border: InputBorder.none,
             isDense: true,

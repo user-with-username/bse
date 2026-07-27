@@ -89,7 +89,11 @@ class CsvEditorTopBar extends StatelessWidget {
           Positioned(
             right: 88,
             child: IconButton(
-              icon: Icon(Icons.save_outlined, size: 24, color: theme.textSecondary),
+              icon: Icon(
+                Icons.save_outlined,
+                size: 24,
+                color: theme.textSecondary,
+              ),
               onPressed: isLoading ? null : onSave,
               tooltip: AppStrings.get('csv_saveTooltip', language),
             ),
@@ -97,7 +101,11 @@ class CsvEditorTopBar extends StatelessWidget {
           Positioned(
             right: 44,
             child: IconButton(
-              icon: Icon(Icons.view_column_rounded, size: 24, color: theme.textSecondary),
+              icon: Icon(
+                Icons.view_column_rounded,
+                size: 24,
+                color: theme.textSecondary,
+              ),
               onPressed: isLoading ? null : onShowColumnSettings,
             ),
           ),
@@ -114,12 +122,20 @@ class CsvEditorTopBar extends StatelessWidget {
               child: isSearchFieldVisible
                   ? IconButton(
                       key: const ValueKey('close_search_mode'),
-                      icon: Icon(Icons.clear, size: 24, color: theme.textSecondary),
+                      icon: Icon(
+                        Icons.clear,
+                        size: 24,
+                        color: theme.textSecondary,
+                      ),
                       onPressed: () => onToggleSearch(false),
                     )
                   : IconButton(
                       key: const ValueKey('close_screen_mode'),
-                      icon: Icon(Icons.close, size: 24, color: theme.textPrimary),
+                      icon: Icon(
+                        Icons.close,
+                        size: 24,
+                        color: theme.textPrimary,
+                      ),
                       onPressed: onClose,
                     ),
             ),
@@ -169,7 +185,11 @@ class _TitleAndCount extends StatelessWidget {
         Text(
           isLoading
               ? AppStrings.get('csv_loading', language)
-              : AppStrings.get('csv_rowsCount', language, args: ['$visibleRowCount']),
+              : AppStrings.get(
+                  'csv_rowsCount',
+                  language,
+                  args: ['$visibleRowCount'],
+                ),
           style: TextStyle(color: theme.textSecondary, fontSize: 11),
         ),
       ],
@@ -214,7 +234,11 @@ class _SearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
-              style: TextStyle(color: theme.textPrimary, fontSize: 13, fontFamily: 'monospace'),
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontSize: 13,
+                fontFamily: 'monospace',
+              ),
               decoration: InputDecoration(
                 hintText: AppStrings.get('csv_searchHint', language),
                 hintStyle: TextStyle(color: theme.textSecondary, fontSize: 13),
@@ -228,16 +252,28 @@ class _SearchField extends StatelessWidget {
           if (searchController.hasResults) ...[
             Text(
               '${searchController.currentIndex + 1}/${searchController.results.length}',
-              style: TextStyle(color: theme.textSecondary, fontSize: 11, fontFamily: 'monospace'),
+              style: TextStyle(
+                color: theme.textSecondary,
+                fontSize: 11,
+                fontFamily: 'monospace',
+              ),
             ),
             IconButton(
-              icon: Icon(Icons.keyboard_arrow_up, color: theme.textSecondary, size: 20),
+              icon: Icon(
+                Icons.keyboard_arrow_up,
+                color: theme.textSecondary,
+                size: 20,
+              ),
               onPressed: searchController.previous,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
             IconButton(
-              icon: Icon(Icons.keyboard_arrow_down, color: theme.textSecondary, size: 20),
+              icon: Icon(
+                Icons.keyboard_arrow_down,
+                color: theme.textSecondary,
+                size: 20,
+              ),
               onPressed: searchController.next,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),

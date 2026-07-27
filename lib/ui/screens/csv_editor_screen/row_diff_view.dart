@@ -122,8 +122,12 @@ class _DiffColumn extends StatelessWidget {
         final isDifferent = oldStr != newStr;
         final text = isOldSide ? oldStr : newStr;
 
-        final Color diffBg = isOldSide ? const Color(0xff3e1d1d) : const Color(0xff1b3a20);
-        final Color diffText = isOldSide ? const Color(0xffff8a80) : const Color(0xffb9f6ca);
+        final Color diffBg = isOldSide
+            ? const Color(0xff3e1d1d)
+            : const Color(0xff1b3a20);
+        final Color diffText = isOldSide
+            ? const Color(0xffff8a80)
+            : const Color(0xffb9f6ca);
 
         return Container(
           color: isDifferent ? diffBg : Colors.transparent,

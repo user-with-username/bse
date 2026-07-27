@@ -47,7 +47,9 @@ abstract class BaseEditorState<E extends BaseEditor> extends State<E> {
             children: [
               const Icon(Icons.error_outline, color: Colors.red, size: 20),
               const SizedBox(width: 12),
-              Expanded(child: Text(message, style: const TextStyle(fontSize: 13))),
+              Expanded(
+                child: Text(message, style: const TextStyle(fontSize: 13)),
+              ),
             ],
           )
         : Text(message, style: const TextStyle(fontSize: 13));
@@ -61,7 +63,10 @@ abstract class BaseEditorState<E extends BaseEditor> extends State<E> {
         shape: isError
             ? RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
-                side: BorderSide(color: Colors.red.withValues(alpha: 0.3), width: 1),
+                side: BorderSide(
+                  color: Colors.red.withValues(alpha: 0.3),
+                  width: 1,
+                ),
               )
             : null,
       ),

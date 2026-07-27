@@ -61,9 +61,14 @@ class CsvColumnController {
 
     if (currentDisplayIdx > 0) {
       final double prevColBoundary =
-          columnPositions[currentDisplayIdx - 1] + (columnWidths[currentDisplayIdx - 1] * 0.35);
+          columnPositions[currentDisplayIdx - 1] +
+          (columnWidths[currentDisplayIdx - 1] * 0.35);
       if (currentCanvasX < prevColBoundary) {
-        _swapDisplayIndices(activeOrder, currentDisplayIdx, currentDisplayIdx - 1);
+        _swapDisplayIndices(
+          activeOrder,
+          currentDisplayIdx,
+          currentDisplayIdx - 1,
+        );
         draggingDisplayColIndex = currentDisplayIdx - 1;
         return true;
       }
@@ -71,9 +76,14 @@ class CsvColumnController {
 
     if (currentDisplayIdx < activeOrder.length - 1) {
       final double nextColBoundary =
-          columnPositions[currentDisplayIdx + 1] + (columnWidths[currentDisplayIdx + 1] * 0.65);
+          columnPositions[currentDisplayIdx + 1] +
+          (columnWidths[currentDisplayIdx + 1] * 0.65);
       if (currentCanvasX > nextColBoundary) {
-        _swapDisplayIndices(activeOrder, currentDisplayIdx, currentDisplayIdx + 1);
+        _swapDisplayIndices(
+          activeOrder,
+          currentDisplayIdx,
+          currentDisplayIdx + 1,
+        );
         draggingDisplayColIndex = currentDisplayIdx + 1;
         return true;
       }

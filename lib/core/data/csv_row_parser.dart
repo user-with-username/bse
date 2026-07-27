@@ -4,7 +4,9 @@ class CsvRowParser {
   const CsvRowParser._();
 
   static List<List<String>> parse(String content) {
-    final normalizedContent = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final normalizedContent = content
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n');
     final parsedRaw = const CsvToListConverter(
       shouldParseNumbers: false,
       allowInvalid: true,
@@ -37,10 +39,17 @@ class CsvRowParser {
       if (headerName.isNotEmpty) {
         int startIdx = i;
         int endIdx = i;
-        while (endIdx + 1 < headers.length && headers[endIdx + 1].trim().isEmpty) {
+        while (endIdx + 1 < headers.length &&
+            headers[endIdx + 1].trim().isEmpty) {
           endIdx++;
         }
-        groups.add(_ColumnGroup(start: startIdx, end: endIdx, isArray: endIdx > startIdx));
+        groups.add(
+          _ColumnGroup(
+            start: startIdx,
+            end: endIdx,
+            isArray: endIdx > startIdx,
+          ),
+        );
         i = endIdx + 1;
       } else {
         groups.add(_ColumnGroup(start: i, end: i, isArray: false));
@@ -50,7 +59,10 @@ class CsvRowParser {
     return groups;
   }
 
-  static List<String> _buildOptimizedRow(List<String> row, List<_ColumnGroup> groups) {
+  static List<String> _buildOptimizedRow(
+    List<String> row,
+    List<_ColumnGroup> groups,
+  ) {
     final List<String> optimizedRow = [];
     for (final group in groups) {
       if (group.isArray) {
@@ -77,5 +89,9 @@ class _ColumnGroup {
   final int end;
   final bool isArray;
 
-  const _ColumnGroup({required this.start, required this.end, required this.isArray});
+  const _ColumnGroup({
+    required this.start,
+    required this.end,
+    required this.isArray,
+  });
 }

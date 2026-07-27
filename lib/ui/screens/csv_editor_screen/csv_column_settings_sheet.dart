@@ -23,13 +23,20 @@ void showCsvColumnSettingsSheet({
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       AppStrings.get('csv_columnSettings', language),
-                      style: TextStyle(color: theme.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     TextButton(
                       onPressed: () {
@@ -55,9 +62,15 @@ void showCsvColumnSettingsSheet({
                   itemBuilder: (context, index) {
                     final rawColIdx = columns.columnOrder[index];
                     final isHidden = columns.hiddenColumns.contains(rawColIdx);
-                    final title = (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
+                    final title =
+                        (rawColIdx < headers.length &&
+                            headers[rawColIdx].isNotEmpty)
                         ? headers[rawColIdx]
-                        : AppStrings.get('csv_column', language, args: ['${rawColIdx + 1}']);
+                        : AppStrings.get(
+                            'csv_column',
+                            language,
+                            args: ['${rawColIdx + 1}'],
+                          );
 
                     return ListTile(
                       key: ValueKey('col_$rawColIdx'),
@@ -66,18 +79,30 @@ void showCsvColumnSettingsSheet({
                         activeColor: theme.textPrimary,
                         checkColor: theme.bg,
                         onChanged: (val) {
-                          setModalState(() => columns.toggleVisibility(rawColIdx, val == true));
+                          setModalState(
+                            () => columns.toggleVisibility(
+                              rawColIdx,
+                              val == true,
+                            ),
+                          );
                           onChanged();
                         },
                       ),
                       title: Text(
                         title,
                         style: TextStyle(
-                          color: isHidden ? theme.textSecondary : theme.textPrimary,
-                          decoration: isHidden ? TextDecoration.lineThrough : null,
+                          color: isHidden
+                              ? theme.textSecondary
+                              : theme.textPrimary,
+                          decoration: isHidden
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                       ),
-                      trailing: Icon(Icons.drag_handle, color: theme.textSecondary),
+                      trailing: Icon(
+                        Icons.drag_handle,
+                        color: theme.textSecondary,
+                      ),
                     );
                   },
                 ),

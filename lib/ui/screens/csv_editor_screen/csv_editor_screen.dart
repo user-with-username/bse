@@ -48,10 +48,12 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   final CsvSearchController _search = CsvSearchController();
   final CsvAutoScrollController _autoScroll = CsvAutoScrollController();
 
-  final TransformationController _transformationController = TransformationController();
+  final TransformationController _transformationController =
+      TransformationController();
   final Map<String, TextPainter> _textPainterCache = {};
 
-  final TextEditingController _searchTextFieldController = TextEditingController();
+  final TextEditingController _searchTextFieldController =
+      TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isSearchFieldVisible = false;
 
@@ -154,13 +156,21 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   void _updateVisibleData() {
     if (_rawCsvData.isEmpty) return;
 
-    _layout.recompute(rawData: _rawCsvData, columns: _columns, collapse: _collapse);
+    _layout.recompute(
+      rawData: _rawCsvData,
+      columns: _columns,
+      collapse: _collapse,
+    );
     _textPainterCache.clear();
 
     setState(() {});
 
     if (_searchTextFieldController.text.isNotEmpty) {
-      _search.performSearch(_searchTextFieldController.text, _layout.visibleData, _columns.activeColumnOrder);
+      _search.performSearch(
+        _searchTextFieldController.text,
+        _layout.visibleData,
+        _columns.activeColumnOrder,
+      );
     }
   }
 
@@ -172,7 +182,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   }
 
   void _scrollToSearchResult(SearchResult result) {
-    final displayColIndex = _columns.activeColumnOrder.indexOf(result.columnIndex);
+    final displayColIndex = _columns.activeColumnOrder.indexOf(
+      result.columnIndex,
+    );
     if (displayColIndex == -1) return;
 
     if (_layout.rowPositions.isEmpty ||
@@ -187,33 +199,57 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final double cellY = _layout.rowPositions[result.visibleRowIndex];
     final double cellHeight = _layout.rowHeights[result.visibleRowIndex];
 
-    final RenderBox? renderBox = _tableKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox =
+        _tableKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
     final double viewWidth = renderBox.size.width;
     final double viewHeight = renderBox.size.height;
-    final double currentScale = _transformationController.value.getMaxScaleOnAxis();
+    final double currentScale = _transformationController.value
+        .getMaxScaleOnAxis();
 
-    double targetX = -(cellX * currentScale) + (viewWidth / 2) - (cellWidth * currentScale / 2);
-    double targetY = -(cellY * currentScale) + (viewHeight / 2) - (cellHeight * currentScale / 2);
+    double targetX =
+        -(cellX * currentScale) +
+        (viewWidth / 2) -
+        (cellWidth * currentScale / 2);
+    double targetY =
+        -(cellY * currentScale) +
+        (viewHeight / 2) -
+        (cellHeight * currentScale / 2);
 
-    final double totalWidth = _layout.columnPositions.last + _layout.columnWidths.last;
-    final double totalHeight = _layout.rowPositions.last + _layout.rowHeights.last;
+    final double totalWidth =
+        _layout.columnPositions.last + _layout.columnWidths.last;
+    final double totalHeight =
+        _layout.rowPositions.last + _layout.rowHeights.last;
 
     final double minX = viewWidth - (totalWidth * currentScale);
     final double minY = viewHeight - (totalHeight * currentScale);
 
-    targetX = totalWidth * currentScale < viewWidth ? 0.0 : targetX.clamp(minX, 0.0);
-    targetY = totalHeight * currentScale < viewHeight ? 0.0 : targetY.clamp(minY, 0.0);
+    targetX = totalWidth * currentScale < viewWidth
+        ? 0.0
+        : targetX.clamp(minX, 0.0);
+    targetY = totalHeight * currentScale < viewHeight
+        ? 0.0
+        : targetY.clamp(minY, 0.0);
 
-    final Matrix4 translationMatrix = Matrix4.translationValues(targetX, targetY, 0.0);
-    final Matrix4 scaleMatrix = Matrix4.diagonal3Values(currentScale, currentScale, 1.0);
+    final Matrix4 translationMatrix = Matrix4.translationValues(
+      targetX,
+      targetY,
+      0.0,
+    );
+    final Matrix4 scaleMatrix = Matrix4.diagonal3Values(
+      currentScale,
+      currentScale,
+      1.0,
+    );
     _transformationController.value = translationMatrix * scaleMatrix;
   }
 
-  int _hitTestRow(double canvasY) => PositionIndex.locate(_layout.rowPositions, canvasY);
+  int _hitTestRow(double canvasY) =>
+      PositionIndex.locate(_layout.rowPositions, canvasY);
 
-  int _hitTestColumn(double canvasX) => PositionIndex.locate(_layout.columnPositions, canvasX);
+  int _hitTestColumn(double canvasX) =>
+      PositionIndex.locate(_layout.columnPositions, canvasX);
 
   void _commitCellEdit() {
     if (!_cellEditor.isEditing) return;
@@ -222,7 +258,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final int rawCol = _cellEditor.editingRawColumnIndex!;
     final int rawRow = _layout.visibleToRawIndexMap[visibleRow];
     final String newValue = _cellEditor.textController.text;
-    final String oldValue = rawCol < _rawCsvData[rawRow].length ? _rawCsvData[rawRow][rawCol] : '';
+    final String oldValue = rawCol < _rawCsvData[rawRow].length
+        ? _rawCsvData[rawRow][rawCol]
+        : '';
     final bool changed = oldValue != newValue;
 
     if (changed) {
@@ -247,7 +285,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   }
 
   void _handleTableTap(TapUpDetails details) {
-    if (_layout.visibleData.isEmpty || _layout.rowPositions.isEmpty || _layout.columnWidths.isEmpty) {
+    if (_layout.visibleData.isEmpty ||
+        _layout.rowPositions.isEmpty ||
+        _layout.columnWidths.isEmpty) {
       return;
     }
 
@@ -260,8 +300,12 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final int clickedDisplayColIdx = _hitTestColumn(canvas.dx);
     final activeColumnOrder = _columns.activeColumnOrder;
 
-    if (clickedVisibleRow < 0 || clickedVisibleRow >= _layout.visibleData.length) return;
-    if (clickedDisplayColIdx < 0 || clickedDisplayColIdx >= activeColumnOrder.length) return;
+    if (clickedVisibleRow < 0 ||
+        clickedVisibleRow >= _layout.visibleData.length)
+      return;
+    if (clickedDisplayColIdx < 0 ||
+        clickedDisplayColIdx >= activeColumnOrder.length)
+      return;
 
     final int rawColIdx = activeColumnOrder[clickedDisplayColIdx];
 
@@ -270,7 +314,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
 
     if (clickedDisplayColIdx == 0 && rawColIdx == 0 && clickedVisibleRow >= 2) {
-      final int originalRawIdx = _layout.visibleToRawIndexMap[clickedVisibleRow];
+      final int originalRawIdx =
+          _layout.visibleToRawIndexMap[clickedVisibleRow];
       if (_collapse.isParent(originalRawIdx)) {
         _collapse.toggle(originalRawIdx);
         _updateVisibleData();
@@ -280,13 +325,21 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
     if (clickedVisibleRow >= 2) {
       final int rawRowIndex = _layout.visibleToRawIndexMap[clickedVisibleRow];
-      final String currentValue =
-          rawColIdx < _rawCsvData[rawRowIndex].length ? _rawCsvData[rawRowIndex][rawColIdx] : '';
+      final String currentValue = rawColIdx < _rawCsvData[rawRowIndex].length
+          ? _rawCsvData[rawRowIndex][rawColIdx]
+          : '';
 
       final double cellX = _layout.columnPositions[clickedDisplayColIdx];
       final double textXOffset =
-          (clickedDisplayColIdx == 0 && rawColIdx == 0 && _collapse.isParent(rawRowIndex)) ? 32.0 : 12.0;
-      final double tapOffsetInCell = math.max(0.0, canvas.dx - cellX - textXOffset);
+          (clickedDisplayColIdx == 0 &&
+              rawColIdx == 0 &&
+              _collapse.isParent(rawRowIndex))
+          ? 32.0
+          : 12.0;
+      final double tapOffsetInCell = math.max(
+        0.0,
+        canvas.dx - cellX - textXOffset,
+      );
 
       int targetCursorOffset = (tapOffsetInCell / _approxCharWidth).round();
 
@@ -362,7 +415,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     int clickedRowIdx,
   ) {
     final headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : <String>[];
-    final colName = (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
+    final colName =
+        (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
         ? headers[rawColIdx]
         : tr('csv_column', args: ['${rawColIdx + 1}']);
 
@@ -380,16 +434,27 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           enabled: false,
           child: Text(
             '$colName (${tr('csv_row', args: ['${clickedRowIdx + 1}'])})',
-            style: TextStyle(color: widget.theme.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: widget.theme.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         PopupMenuItem(
           onTap: () => _openRowDiffDialog(clickedRowIdx),
           child: Row(
             children: [
-              Icon(Icons.difference_outlined, color: widget.theme.textSecondary, size: 18),
+              Icon(
+                Icons.difference_outlined,
+                color: widget.theme.textSecondary,
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Text(tr('csv_compareRow'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 13)),
+              Text(
+                tr('csv_compareRow'),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -400,9 +465,16 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           },
           child: Row(
             children: [
-              Icon(Icons.visibility_off_outlined, color: widget.theme.textSecondary, size: 18),
+              Icon(
+                Icons.visibility_off_outlined,
+                color: widget.theme.textSecondary,
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Text(tr('csv_hideColumn'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 13)),
+              Text(
+                tr('csv_hideColumn'),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -411,7 +483,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   }
 
   void _updateSelectionFromGlobalPosition(Offset globalPosition) {
-    final RenderBox? renderBox = _tableKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox =
+        _tableKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
     final Offset localPos = renderBox.globalToLocal(globalPosition);
@@ -433,10 +506,14 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final int hoverDisplayColIdx = _hitTestColumn(canvas.dx);
     final activeColumnOrder = _columns.activeColumnOrder;
 
-    if (hoverDisplayColIdx >= 0 && hoverDisplayColIdx < activeColumnOrder.length) {
+    if (hoverDisplayColIdx >= 0 &&
+        hoverDisplayColIdx < activeColumnOrder.length) {
       final rawColIdx = activeColumnOrder[hoverDisplayColIdx];
-      if (_selection.end?.visibleRowIndex != hoverRowIdx || _selection.end?.rawColumnIndex != rawColIdx) {
-        setState(() => _selection.updateEnd(CellPosition(hoverRowIdx, rawColIdx)));
+      if (_selection.end?.visibleRowIndex != hoverRowIdx ||
+          _selection.end?.rawColumnIndex != rawColIdx) {
+        setState(
+          () => _selection.updateEnd(CellPosition(hoverRowIdx, rawColIdx)),
+        );
       }
     }
   }
@@ -475,12 +552,19 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   }
 
   Future<void> _copySelectedAreaToClipboard() async {
-    await _selection.copyToClipboard(_layout.visibleData, _columns.activeColumnOrder);
+    await _selection.copyToClipboard(
+      _layout.visibleData,
+      _columns.activeColumnOrder,
+    );
     showEditorSnackBar(tr('csv_copied'));
   }
 
   void _clearSelectedArea() {
-    _selection.clearSelectedCells(_rawCsvData, _layout.visibleToRawIndexMap, _columns.activeColumnOrder);
+    _selection.clearSelectedCells(
+      _rawCsvData,
+      _layout.visibleToRawIndexMap,
+      _columns.activeColumnOrder,
+    );
     _updateVisibleData();
     showEditorSnackBar(tr('csv_cleared'));
   }
@@ -493,7 +577,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
     setState(() => _isSearchFieldVisible = show);
     if (show) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _searchFocusNode.requestFocus());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _searchFocusNode.requestFocus(),
+      );
     } else {
       _searchFocusNode.unfocus();
       _searchTextFieldController.clear();
@@ -549,7 +635,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
                     color: widget.theme.bg,
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
                     alignment: Alignment.center,
-                    child: _selection.hasSelection ? _buildSelectionBar() : _buildTopBar(),
+                    child: _selection.hasSelection
+                        ? _buildSelectionBar()
+                        : _buildTopBar(),
                   ),
                 ),
               ),
@@ -563,7 +651,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   Widget _buildBody() {
     if (isLoading) {
-      return Center(child: CircularProgressIndicator(color: widget.theme.textSecondary));
+      return Center(
+        child: CircularProgressIndicator(color: widget.theme.textSecondary),
+      );
     }
     if (errorMessage != null) {
       return Center(
@@ -575,14 +665,21 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       );
     }
     if (_layout.visibleData.isEmpty) {
-      return Center(child: Text(tr('csv_noData'), style: TextStyle(color: widget.theme.textSecondary)));
+      return Center(
+        child: Text(
+          tr('csv_noData'),
+          style: TextStyle(color: widget.theme.textSecondary),
+        ),
+      );
     }
     return _buildTable();
   }
 
   Widget _buildSelectionBar() {
     return CsvEditorSelectionBar(
-      selectedCellCount: _selection.selectedCellCount(_columns.activeColumnOrder),
+      selectedCellCount: _selection.selectedCellCount(
+        _columns.activeColumnOrder,
+      ),
       theme: widget.theme,
       language: widget.language,
       onClearSelection: () => setState(_selection.clear),
@@ -602,8 +699,11 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       searchController: _search,
       theme: widget.theme,
       language: widget.language,
-      onSearchChanged: (value) =>
-          _search.performSearch(value, _layout.visibleData, _columns.activeColumnOrder),
+      onSearchChanged: (value) => _search.performSearch(
+        value,
+        _layout.visibleData,
+        _columns.activeColumnOrder,
+      ),
       onToggleSearch: _toggleSearch,
       onSave: save,
       onShowColumnSettings: () {

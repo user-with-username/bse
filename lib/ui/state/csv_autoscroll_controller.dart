@@ -37,7 +37,8 @@ class CsvAutoScrollController {
         return;
       }
 
-      final RenderBox? renderBox = viewportKey.currentContext?.findRenderObject() as RenderBox?;
+      final RenderBox? renderBox =
+          viewportKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null) return;
 
       final Offset localPos = renderBox.globalToLocal(_lastGlobalPosition!);
@@ -68,7 +69,11 @@ class CsvAutoScrollController {
     });
   }
 
-  (double, double, bool) _computeEdgeVelocity(Offset localPos, double width, double height) {
+  (double, double, bool) _computeEdgeVelocity(
+    Offset localPos,
+    double width,
+    double height,
+  ) {
     double targetDx = 0.0;
     double targetDy = 0.0;
     bool isBeyondEdge = false;
@@ -77,7 +82,8 @@ class CsvAutoScrollController {
       targetDy = _maxSpeed * (1.0 - (localPos.dy / _edgeZone));
       isBeyondEdge = true;
     } else if (localPos.dy > height - _edgeZone) {
-      final double bottomDepth = (localPos.dy - (height - _edgeZone)) / _edgeZone;
+      final double bottomDepth =
+          (localPos.dy - (height - _edgeZone)) / _edgeZone;
       targetDy = -_maxSpeed * bottomDepth.clamp(0.0, 1.0);
       isBeyondEdge = true;
     }
@@ -94,7 +100,7 @@ class CsvAutoScrollController {
     return (targetDx, targetDy, isBeyondEdge);
   }
 
-void _applyScrollStep({
+  void _applyScrollStep({
     required TransformationController transformationController,
     required double stepX,
     required double stepY,
@@ -111,19 +117,30 @@ void _applyScrollStep({
     final double scale = matrix.getMaxScaleOnAxis();
 
     final double totalWidth =
-        (columnPositions.isNotEmpty ? columnPositions.last + columnWidths.last : viewportWidth) * scale;
+        (columnPositions.isNotEmpty
+            ? columnPositions.last + columnWidths.last
+            : viewportWidth) *
+        scale;
     final double totalHeight =
-        (rowPositions.isNotEmpty ? rowPositions.last + rowHeights.last : viewportHeight) * scale;
+        (rowPositions.isNotEmpty
+            ? rowPositions.last + rowHeights.last
+            : viewportHeight) *
+        scale;
 
     final double minX = viewportWidth - totalWidth;
     final double minY = viewportHeight - totalHeight;
 
-    final double newX = totalWidth < viewportWidth ? 0.0 : (currentX + stepX).clamp(minX, 0.0);
-    final double newY = totalHeight < viewportHeight ? 0.0 : (currentY + stepY).clamp(minY, 0.0);
+    final double newX = totalWidth < viewportWidth
+        ? 0.0
+        : (currentX + stepX).clamp(minX, 0.0);
+    final double newY = totalHeight < viewportHeight
+        ? 0.0
+        : (currentY + stepY).clamp(minY, 0.0);
 
-transformationController.value = Matrix4.identity()
+    transformationController.value = Matrix4.identity()
       ..scaleByDouble(scale, scale, 1.0, 1.0)
-      ..translateByDouble(newX / scale, newY / scale, 0.0, 1.0);  }
+      ..translateByDouble(newX / scale, newY / scale, 0.0, 1.0);
+  }
 
   void stop() {
     _timer?.cancel();
