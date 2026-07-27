@@ -53,7 +53,6 @@ abstract class AppStrings {
       'csv_columnSettings': 'Настройка колонок',
       'csv_showAll': 'Показать все',
       'csv_rowCountShort': 'Строк: {0}',
-
     },
     AppLanguage.en: {
       'appTitle': 'Brawl Stars Editor',

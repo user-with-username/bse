@@ -8,7 +8,7 @@ class FileCache {
       final cacheDir = await getApplicationDocumentsDirectory();
       final fullPath = path.join(cacheDir.path, 'cache', filePath);
       final file = File(fullPath);
-      
+
       if (await file.exists()) {
         return fullPath;
       }
@@ -21,15 +21,15 @@ class FileCache {
   static Future<String> save(String filePath, List<int> bytes) async {
     final cacheDir = await getApplicationDocumentsDirectory();
     final cachePath = path.join(cacheDir.path, 'cache');
-    
+
     await Directory(cachePath).create(recursive: true);
-    
+
     final fileDir = path.dirname(path.join(cachePath, filePath));
     await Directory(fileDir).create(recursive: true);
-    
+
     final fullPath = path.join(cachePath, filePath);
     await File(fullPath).writeAsBytes(bytes);
-    
+
     return fullPath;
   }
 

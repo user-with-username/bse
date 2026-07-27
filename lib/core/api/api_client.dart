@@ -57,13 +57,12 @@ class ApiClient {
       final url = Uri.parse(
         '$_baseUrl/asset-request?type=downloadAssets&request=$filePath&index=0&size=30&compressed=false',
       );
-      
+
       final response = await http.get(url);
-      
+
       if (response.statusCode != 200) return null;
 
       return await FileCache.save(filePath, response.bodyBytes);
-      
     } catch (_) {
       return null;
     }

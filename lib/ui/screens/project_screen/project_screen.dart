@@ -38,7 +38,7 @@ class _ProjectScreenState extends State<ProjectScreen>
   @override
   void initState() {
     super.initState();
-    
+
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -48,7 +48,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       curve: Curves.easeOutCubic,
     );
     _fadeController.forward();
-    
+
     _loadProjectAssets();
   }
 
@@ -107,25 +107,26 @@ class _ProjectScreenState extends State<ProjectScreen>
       _toggleFolder(node.fullPath);
     } else if (node.name.endsWith('.csv')) {
       if (_isDownloading) return;
-      
+
       setState(() {
         _isDownloading = true;
       });
-      
+
       try {
         final filePath = await ApiClient.downloadCsvFile(node.fullPath);
         if (filePath != null && mounted) {
-Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) => CsvEditorScreen(
-      fileName: node.name,
-      filePath: filePath,
-      theme: widget.theme,
-      language: widget.language,
-    ),
-  ),
-);        }
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CsvEditorScreen(
+                fileName: node.name,
+                filePath: filePath,
+                theme: widget.theme,
+                language: widget.language,
+              ),
+            ),
+          );
+        }
       } catch (e) {
         debugPrint('cannot download csv: $e');
       } finally {
@@ -173,33 +174,33 @@ Navigator.push(
                           ),
                         )
                       : visibleNodes.isEmpty
-                          ? Center(
-                              child: Text(
-                                AppStrings.get('selectApkHint', widget.language),
-                                style: TextStyle(
-                                  color: widget.theme.textSecondary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              physics: const BouncingScrollPhysics(),
-                              itemCount: visibleNodes.length,
-                              itemBuilder: (context, index) {
-                                final node = visibleNodes[index];
-                                final isExpanded = _expandedPaths.contains(
-                                  node.fullPath,
-                                );
-
-                                return FileTile(
-                                  key: ValueKey(node.fullPath),
-                                  node: node,
-                                  isExpanded: isExpanded,
-                                  theme: widget.theme,
-                                  onTap: () => _handleFileTap(node),
-                                );
-                              },
+                      ? Center(
+                          child: Text(
+                            AppStrings.get('selectApkHint', widget.language),
+                            style: TextStyle(
+                              color: widget.theme.textSecondary,
+                              fontSize: 16,
                             ),
+                          ),
+                        )
+                      : ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: visibleNodes.length,
+                          itemBuilder: (context, index) {
+                            final node = visibleNodes[index];
+                            final isExpanded = _expandedPaths.contains(
+                              node.fullPath,
+                            );
+
+                            return FileTile(
+                              key: ValueKey(node.fullPath),
+                              node: node,
+                              isExpanded: isExpanded,
+                              theme: widget.theme,
+                              onTap: () => _handleFileTap(node),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
