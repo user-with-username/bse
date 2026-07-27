@@ -8,6 +8,7 @@ class CsvEditorTopBar extends StatelessWidget {
   final String fileName;
   final bool isLoading;
   final int visibleRowCount;
+  final int selectedCellCount;
   final bool isSearchFieldVisible;
   final TextEditingController searchTextController;
   final FocusNode searchFocusNode;
@@ -26,6 +27,7 @@ class CsvEditorTopBar extends StatelessWidget {
     required this.fileName,
     required this.isLoading,
     required this.visibleRowCount,
+    required this.selectedCellCount,
     required this.isSearchFieldVisible,
     required this.searchTextController,
     required this.searchFocusNode,
@@ -55,6 +57,7 @@ class CsvEditorTopBar extends StatelessWidget {
                 fileName: fileName,
                 isLoading: isLoading,
                 visibleRowCount: visibleRowCount,
+                selectedCellCount: selectedCellCount,
                 theme: theme,
                 language: language,
               ),
@@ -150,6 +153,7 @@ class _TitleAndCount extends StatelessWidget {
   final String fileName;
   final bool isLoading;
   final int visibleRowCount;
+  final int selectedCellCount;
   final AppTheme theme;
   final AppLanguage language;
 
@@ -157,6 +161,7 @@ class _TitleAndCount extends StatelessWidget {
     required this.fileName,
     required this.isLoading,
     required this.visibleRowCount,
+    required this.selectedCellCount,
     required this.theme,
     required this.language,
   });
@@ -182,15 +187,43 @@ class _TitleAndCount extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          isLoading
-              ? AppStrings.get('csv_loading', language)
-              : AppStrings.get(
-                  'csv_rowsCount',
-                  language,
-                  args: ['$visibleRowCount'],
+        Row(
+          children: [
+            Text(
+              isLoading
+                  ? AppStrings.get('csv_loading', language)
+                  : AppStrings.get(
+                      'csv_rowsCount',
+                      language,
+                      args: ['$visibleRowCount'],
+                    ),
+              style: TextStyle(color: theme.textSecondary, fontSize: 11),
+            ),
+            if (selectedCellCount > 0) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: 3,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: theme.textSecondary,
+                  shape: BoxShape.circle,
                 ),
-          style: TextStyle(color: theme.textSecondary, fontSize: 11),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                AppStrings.get(
+                  'csv_selected',
+                  language,
+                  args: ['$selectedCellCount'],
+                ),
+                style: TextStyle(
+                  color: theme.textPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );

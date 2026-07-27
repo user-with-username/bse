@@ -169,8 +169,9 @@ class CsvLayoutController {
       if (cellText.startsWith('ARRAY:')) {
         final count = cellText.substring(6).split('|').length;
         final double arrayHeight = (count * arrayItemHeight) + 16.0;
-        if (arrayHeight > maxCellContentHeight)
+        if (arrayHeight > maxCellContentHeight) {
           maxCellContentHeight = arrayHeight;
+        }
       } else {
         final extraIndent = (displayIdx == 0 && rawColIdx == 0) ? 32.0 : 24.0;
         final double maxTextWidth = math.max(

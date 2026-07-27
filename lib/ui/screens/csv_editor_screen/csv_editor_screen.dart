@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'package:bse/core/constants/strings.dart';
 import 'package:bse/core/data/csv_row_parser.dart';
 import 'package:bse/core/data/csv_row_serializer.dart';
 import 'package:bse/core/editor/base_editor.dart';
@@ -15,12 +16,12 @@ import 'package:bse/ui/state/csv_search_controller.dart';
 import 'package:bse/ui/state/csv_selection_controller.dart';
 import 'package:bse/ui/state/position_index.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_column_settings_sheet.dart';
-import 'package:bse/ui/screens/csv_editor_screen/csv_editor_selection_bar.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_editor_table.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_editor_top_bar.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_row_diff_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CsvEditorScreen extends BaseEditor {
   const CsvEditorScreen({
@@ -60,6 +61,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   bool _isScrolling = false;
   Timer? _scrollTimer;
   bool _isHeaderVisible = true;
+
+  bool _isLongPress = false;
+  bool _wasDragged = false;
 
   static const double _approxCharWidth = 7.8;
 
@@ -137,7 +141,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
 
     if (_rawCsvData.isEmpty) {
-      showEditorSnackBar(tr('csv_noData'));
+      showEditorSnackBar(_getString('csv_noData', 'No data'));
       return;
     }
 
@@ -149,7 +153,17 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       }
       await targetFile.writeAsString(csvContent, flush: true);
     } catch (e) {
-      showEditorSnackBar('${tr('csv_saveError')}: $e', isError: true);
+      showEditorSnackBar('${_getString('csv_saveError', 'Save error')}: $e',
+          isError: true);
+    }
+  }
+
+  String _getString(String key, String defaultValue) {
+    try {
+      final result = AppStrings.get(key, widget.language);
+      return result;
+    } catch (e) {
+      return defaultValue;
     }
   }
 
@@ -284,6 +298,36 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     );
   }
 
+  bool _isCellInsideSelection(int row, int col) {
+    if (!_selection.hasSelection ||
+        _selection.start == null ||
+        _selection.end == null) {
+      return false;
+    }
+
+    final start = _selection.start!;
+    final end = _selection.end!;
+
+    final int minRow =
+        start.visibleRowIndex < end.visibleRowIndex
+            ? start.visibleRowIndex
+            : end.visibleRowIndex;
+    final int maxRow =
+        start.visibleRowIndex > end.visibleRowIndex
+            ? start.visibleRowIndex
+            : end.visibleRowIndex;
+    final int minCol =
+        start.rawColumnIndex < end.rawColumnIndex
+            ? start.rawColumnIndex
+            : end.rawColumnIndex;
+    final int maxCol =
+        start.rawColumnIndex > end.rawColumnIndex
+            ? start.rawColumnIndex
+            : end.rawColumnIndex;
+
+    return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
+  }
+
   void _handleTableTap(TapUpDetails details) {
     if (_layout.visibleData.isEmpty ||
         _layout.rowPositions.isEmpty ||
@@ -295,17 +339,24 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       _commitCellEdit();
     }
 
+    if (_isLongPress) {
+      _isLongPress = false;
+      return;
+    }
+
     final canvas = _canvasPositionOf(details.localPosition);
     final int clickedVisibleRow = _hitTestRow(canvas.dy);
     final int clickedDisplayColIdx = _hitTestColumn(canvas.dx);
     final activeColumnOrder = _columns.activeColumnOrder;
 
     if (clickedVisibleRow < 0 ||
-        clickedVisibleRow >= _layout.visibleData.length)
-      return;
+        clickedVisibleRow >= _layout.visibleData.length) {
+          return;
+        }
     if (clickedDisplayColIdx < 0 ||
-        clickedDisplayColIdx >= activeColumnOrder.length)
-      return;
+        clickedDisplayColIdx >= activeColumnOrder.length) {
+          return;
+        }
 
     final int rawColIdx = activeColumnOrder[clickedDisplayColIdx];
 
@@ -388,10 +439,25 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
 
     if (clickedRowIdx >= 2) {
-      setState(() {
-        _selection.begin(CellPosition(clickedRowIdx, rawColIdx));
-        _cellEditor.stopEditing();
-      });
+      _isLongPress = true;
+      _wasDragged = false;
+
+      final CellPosition clickedPos = CellPosition(clickedRowIdx, rawColIdx);
+
+      final bool isInsideSelection = _isCellInsideSelection(
+        clickedRowIdx,
+        rawColIdx,
+      );
+
+      if (isInsideSelection && _selection.hasSelection) {
+        return;
+      } else {
+        setState(() {
+          _selection.begin(clickedPos);
+          _cellEditor.stopEditing();
+        });
+      }
+
       _autoScroll.start(
         globalPosition: details.globalPosition,
         viewportKey: _tableKey,
@@ -409,6 +475,125 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     _showColumnHeaderMenu(details.globalPosition, rawColIdx, clickedRowIdx);
   }
 
+  void _showCellContextMenu(Offset globalPosition, int rowIndex, int colIndex) {
+    int cellCount = 0;
+    if (_selection.hasSelection &&
+        _selection.start != null &&
+        _selection.end != null) {
+      cellCount = _selection.selectedCellCount(_columns.activeColumnOrder);
+    }
+
+    final isSingleCell = cellCount == 1;
+
+    showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        globalPosition.dx,
+        globalPosition.dy,
+        globalPosition.dx + 1,
+        globalPosition.dy + 1,
+      ),
+      color: widget.theme.surface,
+      items: [
+        PopupMenuItem(
+          onTap: () {
+            _isLongPress = false;
+            _copySelectedAreaToClipboard();
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.copy,
+                color: widget.theme.textSecondary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _getString('csv_copy', 'Copy'),
+                style: TextStyle(
+                  color: widget.theme.textPrimary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          onTap: () {
+            _isLongPress = false;
+            _pasteFromClipboard();
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.paste,
+                color: widget.theme.textSecondary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _getString('csv_paste', 'Paste'),
+                style: TextStyle(
+                  color: widget.theme.textPrimary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          onTap: () {
+            _isLongPress = false;
+            _clearSelectedArea();
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.delete_outline,
+                color: widget.theme.textSecondary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _getString('csv_clearCells', 'Clear cells'),
+                style: TextStyle(
+                  color: widget.theme.textPrimary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (isSingleCell)
+          PopupMenuItem(
+            onTap: () {
+              _isLongPress = false;
+              _openRowDiffDialog(rowIndex);
+            },
+            child: Row(
+              children: [
+                Icon(
+                  Icons.difference_outlined,
+                  color: widget.theme.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _getString('csv_compareRow', 'Compare rows'),
+                  style: TextStyle(
+                    color: widget.theme.textPrimary,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ).then((_) {
+      _isLongPress = false;
+    });
+  }
+
   void _showColumnHeaderMenu(
     Offset globalPosition,
     int rawColIdx,
@@ -418,7 +603,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final colName =
         (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
         ? headers[rawColIdx]
-        : tr('csv_column', args: ['${rawColIdx + 1}']);
+        : '${_getString('csv_column', 'Column')} ${rawColIdx + 1}';
 
     showMenu(
       context: context,
@@ -433,7 +618,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
         PopupMenuItem(
           enabled: false,
           child: Text(
-            '$colName (${tr('csv_row', args: ['${clickedRowIdx + 1}'])})',
+            '$colName (${_getString('csv_row', 'Row')} ${clickedRowIdx + 1})',
             style: TextStyle(
               color: widget.theme.textSecondary,
               fontSize: 12,
@@ -452,7 +637,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                tr('csv_compareRow'),
+                _getString('csv_compareRow', 'Compare rows'),
                 style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
@@ -472,7 +657,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                tr('csv_hideColumn'),
+                _getString('csv_hideColumn', 'Hide column'),
                 style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
@@ -511,6 +696,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       final rawColIdx = activeColumnOrder[hoverDisplayColIdx];
       if (_selection.end?.visibleRowIndex != hoverRowIdx ||
           _selection.end?.rawColumnIndex != rawColIdx) {
+        _wasDragged = true;
         setState(
           () => _selection.updateEnd(CellPosition(hoverRowIdx, rawColIdx)),
         );
@@ -520,6 +706,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   void _handleLongPressMoveUpdate(LongPressMoveUpdateDetails details) {
     if (_selection.isSelectingArea && _selection.start != null) {
+      _wasDragged = true;
       _autoScroll.updateLastPosition(details.globalPosition);
       _updateSelectionFromGlobalPosition(details.globalPosition);
       return;
@@ -546,27 +733,130 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     if (_selection.isSelectingArea) {
       setState(_selection.endDrag);
     }
+
+    if (_isLongPress && !_wasDragged && _selection.hasSelection) {
+      if (_selection.start != null && _selection.end != null) {
+        final start = _selection.start!;
+        final bool shouldShowMenu = _isCellInsideSelection(
+          start.visibleRowIndex,
+          start.rawColumnIndex,
+        );
+        
+        if (shouldShowMenu) {
+            if (mounted && _isLongPress) {
+              _showCellContextMenu(
+                details.globalPosition,
+                start.visibleRowIndex,
+                start.rawColumnIndex,
+              );
+            }
+        } else {
+          _isLongPress = false;
+        }
+      } else {
+        _isLongPress = false;
+      }
+    } else {
+      _isLongPress = false;
+    }
+
     if (_columns.isDragging) {
       setState(_columns.endDrag);
     }
   }
 
   Future<void> _copySelectedAreaToClipboard() async {
+    if (!_selection.hasSelection || _selection.start == null) {
+      showEditorSnackBar(_getString('csv_noSelection', 'No selection'));
+      return;
+    }
+
     await _selection.copyToClipboard(
       _layout.visibleData,
       _columns.activeColumnOrder,
     );
-    showEditorSnackBar(tr('csv_copied'));
+    showEditorSnackBar(_getString('csv_copied', 'Copied'));
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    if (!_selection.hasSelection ||
+        _selection.start == null ||
+        _selection.end == null) {
+      showEditorSnackBar(_getString('csv_noSelection', 'No selection'));
+      return;
+    }
+
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data == null || data.text == null || data.text!.isEmpty) {
+      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      return;
+    }
+
+    final String text = data.text!;
+    final lines = text.split('\n').where((l) => l.isNotEmpty).toList();
+    if (lines.isEmpty) {
+      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      return;
+    }
+
+    String delimiter = '\t';
+    if (!lines.any((l) => l.contains('\t'))) {
+      delimiter = ',';
+    }
+
+    final List<List<String>> pasteData = [];
+    for (var line in lines) {
+      final cells = line.split(delimiter).map((s) => s.trim()).toList();
+      pasteData.add(cells);
+    }
+
+    final start = _selection.start!;
+    final end = _selection.end!;
+    int minRow = start.visibleRowIndex < end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    int maxRow = start.visibleRowIndex > end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    int minCol = start.rawColumnIndex < end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
+    int maxCol = start.rawColumnIndex > end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
+
+    int selectedRows = maxRow - minRow + 1;
+    int selectedCols = maxCol - minCol + 1;
+
+    for (int r = 0; r < pasteData.length && r < selectedRows; r++) {
+      for (int c = 0; c < pasteData[r].length && c < selectedCols; c++) {
+        int rawRow = _layout.visibleToRawIndexMap[minRow + r];
+        int rawCol = minCol + c;
+        String val = pasteData[r][c];
+        while (_rawCsvData[rawRow].length <= rawCol) {
+          _rawCsvData[rawRow].add('');
+        }
+        _rawCsvData[rawRow][rawCol] = val;
+      }
+    }
+
+    _updateVisibleData();
+    showEditorSnackBar(_getString('csv_pasted', 'Pasted'));
   }
 
   void _clearSelectedArea() {
+    if (!_selection.hasSelection || _selection.start == null) {
+      showEditorSnackBar(_getString('csv_noSelection', 'No selection'));
+      return;
+    }
+
     _selection.clearSelectedCells(
       _rawCsvData,
       _layout.visibleToRawIndexMap,
       _columns.activeColumnOrder,
     );
     _updateVisibleData();
-    showEditorSnackBar(tr('csv_cleared'));
+    showEditorSnackBar(_getString('csv_cleared', 'Cleared'));
   }
 
   void _toggleSearch(bool show) {
@@ -605,7 +895,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   void _onInteractionEnd() {
     _scrollTimer?.cancel();
-    _scrollTimer = Timer(const Duration(milliseconds: 300), () {
+    _scrollTimer = Timer(const Duration(milliseconds: 100), () {
       if (mounted) {
         setState(() {
           _isScrolling = false;
@@ -635,9 +925,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
                     color: widget.theme.bg,
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
                     alignment: Alignment.center,
-                    child: _selection.hasSelection
-                        ? _buildSelectionBar()
-                        : _buildTopBar(),
+                    child: _buildTopBar(),
                   ),
                 ),
               ),
@@ -658,7 +946,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     if (errorMessage != null) {
       return Center(
         child: Text(
-          '${tr('csv_error')}:\n$errorMessage',
+          '${_getString('csv_error', 'Error')}:\n$errorMessage',
           style: TextStyle(color: widget.theme.textSecondary),
           textAlign: TextAlign.center,
         ),
@@ -667,7 +955,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     if (_layout.visibleData.isEmpty) {
       return Center(
         child: Text(
-          tr('csv_noData'),
+          _getString('csv_noData', 'No data'),
           style: TextStyle(color: widget.theme.textSecondary),
         ),
       );
@@ -675,24 +963,16 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     return _buildTable();
   }
 
-  Widget _buildSelectionBar() {
-    return CsvEditorSelectionBar(
-      selectedCellCount: _selection.selectedCellCount(
-        _columns.activeColumnOrder,
-      ),
-      theme: widget.theme,
-      language: widget.language,
-      onClearSelection: () => setState(_selection.clear),
-      onCopy: _copySelectedAreaToClipboard,
-      onClearCells: _clearSelectedArea,
-    );
-  }
-
   Widget _buildTopBar() {
     return CsvEditorTopBar(
       fileName: widget.fileName,
       isLoading: isLoading,
       visibleRowCount: _layout.visibleData.length,
+      selectedCellCount: _selection.hasSelection &&
+              _selection.start != null &&
+              _selection.end != null
+          ? _selection.selectedCellCount(_columns.activeColumnOrder)
+          : 0,
       isSearchFieldVisible: _isSearchFieldVisible,
       searchTextController: _searchTextFieldController,
       searchFocusNode: _searchFocusNode,
