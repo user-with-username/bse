@@ -10,6 +10,7 @@ import '../csv_editor_screen/csv_editor_screen.dart';
 class ProjectScreen extends StatefulWidget {
   final String projectName;
   final String projectVersion;
+  final String projectDir;
   final AppTheme theme;
   final AppLanguage language;
 
@@ -17,6 +18,7 @@ class ProjectScreen extends StatefulWidget {
     super.key,
     required this.projectName,
     required this.projectVersion,
+    required this.projectDir,
     required this.theme,
     required this.language,
   });
@@ -121,6 +123,8 @@ class _ProjectScreenState extends State<ProjectScreen>
               builder: (context) => CsvEditorScreen(
                 fileName: node.name,
                 filePath: filePath,
+                fullPath: node.fullPath,
+                projectDir: widget.projectDir,
                 theme: widget.theme,
                 language: widget.language,
               ),

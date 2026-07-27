@@ -63,6 +63,19 @@ class WorkspaceManager {
     await SettingsStorage.clearWorkspacePath();
   }
 
+  static Future<String?> getProjectPath(String projectName) async {
+    final workspace = workspacePath;
+    if (workspace == null || workspace.isEmpty) return null;
+
+    final projectPath = p.join(workspace, projectName);
+    final projectDir = Directory(projectPath);
+
+    if (await projectDir.exists()) {
+      return projectPath;
+    }
+    return null;
+  }
+
   static Future<void> createProject(
     String name, {
     String? description,

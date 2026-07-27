@@ -24,12 +24,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class CsvEditorScreen extends BaseEditor {
+  final String projectDir;
+  final String fullPath;
+
   const CsvEditorScreen({
     super.key,
     required super.fileName,
     required super.filePath,
     required super.theme,
     required super.language,
+    required this.projectDir,
+    required this.fullPath,
   });
 
   @override
@@ -134,29 +139,34 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     _rawCsvData[rawRow][target.rawColumnIndex] = value;
   }
 
-  @override
-  Future<void> save() async {
-    if (_cellEditor.isEditing) {
-      _commitCellEdit();
-    }
-
-    if (_rawCsvData.isEmpty) {
-      showEditorSnackBar(_getString('csv_noData', 'No data'));
-      return;
-    }
-
-    try {
-      final csvContent = CsvRowSerializer.toCsvString(_rawCsvData);
-      final targetFile = File(widget.filePath);
-      if (!await targetFile.parent.exists()) {
-        await targetFile.parent.create(recursive: true);
-      }
-      await targetFile.writeAsString(csvContent, flush: true);
-    } catch (e) {
-      showEditorSnackBar('${_getString('csv_saveError', 'Save error')}: $e',
-          isError: true);
-    }
+@override
+Future<void> save() async {
+  if (_cellEditor.isEditing) {
+    _commitCellEdit();
   }
+
+  if (_rawCsvData.isEmpty) {
+    showEditorSnackBar(_getString('csv_noData', 'No data'));
+    return;
+  }
+
+  try {
+    final csvContent = CsvRowSerializer.toCsvString(_rawCsvData);
+
+    final saveDir = Directory(widget.projectDir);
+    if (!await saveDir.exists()) {
+      await saveDir.create(recursive: true);
+    }
+
+    final targetFile = File('${saveDir.path}/${widget.fullPath}');
+    await targetFile.parent.create(recursive: true);
+
+    await targetFile.writeAsString(csvContent, flush: true);
+
+  } catch (e) {
+    showEditorSnackBar('oooooooooops: $e');
+  }
+}
 
   String _getString(String key, String defaultValue) {
     try {

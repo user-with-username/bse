@@ -171,8 +171,11 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-  void _navigateToProject(String name) {
+  void _navigateToProject(String name) async {
+    final projectDir = await WorkspaceManager.getProjectPath(name);
     final version = WorkspaceManager.getProjectVersion(name);
+
+    if (!mounted) return;
 
     Navigator.of(context).push(
       PageRouteBuilder(
@@ -181,6 +184,7 @@ class _MainScreenState extends State<MainScreen>
         pageBuilder: (context, animation, secondaryAnimation) => ProjectScreen(
           projectName: name,
           projectVersion: version,
+          projectDir: projectDir ?? '',
           theme: _state.theme,
           language: _state.language,
         ),
