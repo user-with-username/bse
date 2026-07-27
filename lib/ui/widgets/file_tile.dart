@@ -1,6 +1,6 @@
+import 'package:bse/core/models/file_node.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../features/project/models/file_node.dart';
 
 class FileTile extends StatelessWidget {
   final FileNode node;

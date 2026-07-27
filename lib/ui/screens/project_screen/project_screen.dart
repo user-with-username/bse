@@ -1,8 +1,8 @@
+import '../../../core/models/file_node.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../features/project/models/file_node.dart';
 import '../../widgets/file_tile.dart';
 import 'project_screen_app_bar.dart';
 import '../csv_editor_screen.dart';
