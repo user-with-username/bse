@@ -5,7 +5,7 @@ import '../../../../core/constants/strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../widgets/file_tile.dart';
 import 'project_screen_app_bar.dart';
-import '../csv_editor_screen.dart';
+import '../csv_editor_screen/csv_editor_screen.dart';
 
 class ProjectScreen extends StatefulWidget {
   final String projectName;

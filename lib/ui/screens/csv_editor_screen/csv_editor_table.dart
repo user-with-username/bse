@@ -1,9 +1,9 @@
 import 'package:bse/core/models/cell_position.dart';
 import 'package:bse/ui/canvas/painting/infinite_table_painter.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/constants/strings.dart';
-import '../state/csv_search_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/strings.dart';
+import '../../state/csv_search_controller.dart';
 import 'csv_cell_edit_overlay.dart';
 
 class CsvActiveEdit {

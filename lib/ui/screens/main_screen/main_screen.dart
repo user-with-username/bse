@@ -8,7 +8,7 @@ import '../../canvas/app_painter.dart';
 import '../../widgets/settings_dialog.dart';
 import '../../widgets/new_project_dialog/new_project_dialog.dart';
 
-import 'main_state.dart';
+import '../../state/main_state.dart';
 import 'canvas_layout.dart';
 import 'clicks_layer.dart';
 

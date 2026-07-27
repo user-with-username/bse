@@ -14,11 +14,11 @@ import 'package:bse/ui/state/csv_layout_controller.dart';
 import 'package:bse/ui/state/csv_search_controller.dart';
 import 'package:bse/ui/state/csv_selection_controller.dart';
 import 'package:bse/ui/state/position_index.dart';
-import 'package:bse/ui/widgets/csv_column_settings_sheet.dart';
-import 'package:bse/ui/widgets/csv_editor_selection_bar.dart';
-import 'package:bse/ui/widgets/csv_editor_table.dart';
-import 'package:bse/ui/widgets/csv_editor_top_bar.dart';
-import 'package:bse/ui/widgets/csv_row_diff_sheet.dart';
+import 'package:bse/ui/screens/csv_editor_screen/csv_column_settings_sheet.dart';
+import 'package:bse/ui/screens/csv_editor_screen/csv_editor_selection_bar.dart';
+import 'package:bse/ui/screens/csv_editor_screen/csv_editor_table.dart';
+import 'package:bse/ui/screens/csv_editor_screen/csv_editor_top_bar.dart';
+import 'package:bse/ui/screens/csv_editor_screen/csv_row_diff_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
