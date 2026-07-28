@@ -70,7 +70,7 @@ class WorkspaceManager {
   static Future<String?> getProjectPath(String projectName) async {
     final uri = workspacePath;
     if (uri == null || uri.isEmpty) return null;
-    
+
     return await _findProjectFolderByTitle(projectName);
   }
 
@@ -80,7 +80,7 @@ class WorkspaceManager {
 
     try {
       final entries = await _saf.list(uri);
-      
+
       for (final entry in entries) {
         if (entry.isDir == true) {
           final contentUri = '$uri%2F${entry.name}%2Fcontent.json';
@@ -121,7 +121,7 @@ class WorkspaceManager {
 
     final modId = const Uuid().v4();
     final folderName = modId;
-    
+
     final projectDir = await _saf.mkdirp(uri, [folderName]);
 
     final content = _buildMinimalContentJson(
