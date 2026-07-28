@@ -49,7 +49,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   List<List<String>> _rawCsvData = [];
   List<List<String>> _originalCsvData = [];
   CsvDelta _existingDelta = CsvDelta();
-  
+
   final Map<int, String> _rowNameMap = {};
   final Map<int, String> _colNameMap = {};
 
@@ -116,17 +116,19 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       }
 
       final rawContent = await file.readAsString();
-      
+
       try {
         final rawResult = await compute(CsvRowParser.parse, rawContent);
         final List<List<String>> parsed = (rawResult as List)
             .map((row) => (row as List).map((cell) => cell.toString()).toList())
             .toList();
-        
+
         if (parsed.isNotEmpty && parsed[0].isNotEmpty) {
           _rawCsvData = parsed;
-          _originalCsvData = parsed.map((row) => List<String>.from(row)).toList();
-          
+          _originalCsvData = parsed
+              .map((row) => List<String>.from(row))
+              .toList();
+
           _buildMappingFromCsv();
         }
       } catch (e) {
@@ -153,17 +155,17 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   void _buildMappingFromCsv() {
     if (_rawCsvData.isEmpty) return;
-    
+
     _rowNameMap.clear();
     _colNameMap.clear();
-    
+
     final headers = _rawCsvData[0];
     for (int i = 0; i < headers.length; i++) {
       if (headers[i].isNotEmpty) {
         _colNameMap[i] = headers[i];
       }
     }
-    
+
     for (int i = 1; i < _rawCsvData.length; i++) {
       final row = _rawCsvData[i];
       if (row.isNotEmpty && row[0].isNotEmpty) {
@@ -176,12 +178,18 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final tableName = p.basenameWithoutExtension(widget.fullPath);
     _existingDelta = await _contentManager.loadDelta(tableName);
 
-    final headers = _rawCsvData.isNotEmpty 
-        ? List<String>.from(_rawCsvData.first) 
+    final headers = _rawCsvData.isNotEmpty
+        ? List<String>.from(_rawCsvData.first)
         : [];
-    _existingDelta.applyToData(_rawCsvData, headers.map((h) => h.toString()).toList(), _rowNameMap);
-    
-    _originalCsvData = _rawCsvData.map((row) => List<String>.from(row)).toList();
+    _existingDelta.applyToData(
+      _rawCsvData,
+      headers.map((h) => h.toString()).toList(),
+      _rowNameMap,
+    );
+
+    _originalCsvData = _rawCsvData
+        .map((row) => List<String>.from(row))
+        .toList();
   }
 
   @override
@@ -196,7 +204,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       _rawCsvData[rawRow].add('');
     }
     _rawCsvData[rawRow][target.rawColumnIndex] = value;
-    
+
     _updateVisibleData();
   }
 
@@ -214,7 +222,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     await _saveCsv();
     await _updateDeltaInContentJson();
 
-    _originalCsvData = _rawCsvData.map((row) => List<String>.from(row)).toList();
+    _originalCsvData = _rawCsvData
+        .map((row) => List<String>.from(row))
+        .toList();
     showEditorSnackBar(_getString('csv_deltaSaved', 'Saved'));
   }
 
@@ -229,10 +239,10 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   Future<void> _updateDeltaInContentJson() async {
     final tableName = p.basenameWithoutExtension(widget.fullPath);
-    final headers = _rawCsvData.isNotEmpty 
-        ? List<String>.from(_rawCsvData.first) 
+    final headers = _rawCsvData.isNotEmpty
+        ? List<String>.from(_rawCsvData.first)
         : [];
-        
+
     _existingDelta = await _contentManager.computeAndSaveDelta(
       tableName,
       _rawCsvData,
@@ -392,22 +402,18 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     final start = _selection.start!;
     final end = _selection.end!;
 
-    final int minRow =
-        start.visibleRowIndex < end.visibleRowIndex
-            ? start.visibleRowIndex
-            : end.visibleRowIndex;
-    final int maxRow =
-        start.visibleRowIndex > end.visibleRowIndex
-            ? start.visibleRowIndex
-            : end.visibleRowIndex;
-    final int minCol =
-        start.rawColumnIndex < end.rawColumnIndex
-            ? start.rawColumnIndex
-            : end.rawColumnIndex;
-    final int maxCol =
-        start.rawColumnIndex > end.rawColumnIndex
-            ? start.rawColumnIndex
-            : end.rawColumnIndex;
+    final int minRow = start.visibleRowIndex < end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int maxRow = start.visibleRowIndex > end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int minCol = start.rawColumnIndex < end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
+    final int maxCol = start.rawColumnIndex > end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
 
     return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
   }
@@ -494,8 +500,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   }
 
   void _openRowDiffDialog(int clickedRowIndex) {
-    final headers = _rawCsvData.isNotEmpty 
-        ? List<String>.from(_rawCsvData.first) 
+    final headers = _rawCsvData.isNotEmpty
+        ? List<String>.from(_rawCsvData.first)
         : <String>[];
     showCsvRowDiffSheet(
       context: context,
@@ -588,18 +594,11 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.copy,
-                color: widget.theme.textSecondary,
-                size: 18,
-              ),
+              Icon(Icons.copy, color: widget.theme.textSecondary, size: 18),
               const SizedBox(width: 8),
               Text(
                 _getString('csv_copy', 'Copy'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -611,18 +610,11 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.paste,
-                color: widget.theme.textSecondary,
-                size: 18,
-              ),
+              Icon(Icons.paste, color: widget.theme.textSecondary, size: 18),
               const SizedBox(width: 8),
               Text(
                 _getString('csv_paste', 'Paste'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -642,10 +634,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
               const SizedBox(width: 8),
               Text(
                 _getString('csv_clearCells', 'Clear cells'),
-                style: TextStyle(
-                  color: widget.theme.textPrimary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
               ),
             ],
           ),
@@ -685,8 +674,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     int rawColIdx,
     int clickedRowIdx,
   ) {
-    final List<String> headers = _rawCsvData.isNotEmpty 
-        ? List<String>.from(_rawCsvData.first) 
+    final List<String> headers = _rawCsvData.isNotEmpty
+        ? List<String>.from(_rawCsvData.first)
         : <String>[];
     final colName = rawColIdx < headers.length && headers[rawColIdx].isNotEmpty
         ? headers[rawColIdx]
@@ -875,14 +864,18 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (data == null || data.text == null || data.text!.isEmpty) {
-      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      showEditorSnackBar(
+        _getString('csv_clipboardEmpty', 'Clipboard is empty'),
+      );
       return;
     }
 
     final String text = data.text!;
     final lines = text.split('\n').where((l) => l.isNotEmpty).toList();
     if (lines.isEmpty) {
-      showEditorSnackBar(_getString('csv_clipboardEmpty', 'Clipboard is empty'));
+      showEditorSnackBar(
+        _getString('csv_clipboardEmpty', 'Clipboard is empty'),
+      );
       return;
     }
 
@@ -1055,7 +1048,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       fileName: widget.fileName,
       isLoading: isLoading,
       visibleRowCount: _layout.visibleData.length,
-      selectedCellCount: _selection.hasSelection &&
+      selectedCellCount:
+          _selection.hasSelection &&
               _selection.start != null &&
               _selection.end != null
           ? _selection.selectedCellCount(_columns.activeColumnOrder)
@@ -1074,8 +1068,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       onToggleSearch: _toggleSearch,
       onSave: save,
       onShowColumnSettings: () {
-        final List<String> headers = _rawCsvData.isNotEmpty 
-            ? List<String>.from(_rawCsvData.first) 
+        final List<String> headers = _rawCsvData.isNotEmpty
+            ? List<String>.from(_rawCsvData.first)
             : <String>[];
         showCsvColumnSettingsSheet(
           context: context,
