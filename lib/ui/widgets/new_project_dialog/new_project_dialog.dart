@@ -3,6 +3,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/storage/workspace_manager.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/version_utils.dart';
 
 import 'custom_text_field.dart';
 import 'dialog_header.dart';
@@ -94,7 +95,6 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
     setState(() => _isLoading = true);
 
     try {
-      // cringe
       final latestKeyword = AppStrings.get("latestVersion", widget.language);
       String versionToSave = _selectedVersion;
 
@@ -107,10 +107,12 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
             : 'unknow version';
       }
 
+      final truncatedVersion = VersionUtils.truncateToMajor(versionToSave);
+
       await WorkspaceManager.createProject(
         name,
         description: description,
-        gameVersion: versionToSave,
+        gameVersion: truncatedVersion,
       );
 
       if (!mounted) return;

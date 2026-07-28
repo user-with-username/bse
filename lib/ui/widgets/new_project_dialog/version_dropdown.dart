@@ -44,7 +44,6 @@ class VersionDropdownState extends State<VersionDropdown> {
     }
   }
 
-  /// Публичный метод для закрытия списков из внешних виджетов
   void closeDropdown() {
     if (_isOpen) setState(() => _isOpen = false);
   }
