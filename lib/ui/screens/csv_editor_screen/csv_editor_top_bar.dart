@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -230,7 +231,7 @@ class _TitleAndCount extends StatelessWidget {
   }
 }
 
-class _SearchField extends StatelessWidget {
+class _SearchField extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final CsvSearchController searchController;
@@ -248,68 +249,122 @@ class _SearchField extends StatelessWidget {
   });
 
   @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  Timer? _debounce;
+  static const int minSearchLength = 2;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      // Only trigger search if length >= minSearchLength or empty
+      if (value.length >= minSearchLength || value.isEmpty) {
+        widget.onChanged(value);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 400;
+
     return Container(
-      width: math.max(10.0, MediaQuery.of(context).size.width - 230),
+      width: math.max(10.0, screenWidth - 230),
       constraints: const BoxConstraints(maxWidth: 200),
       height: 40,
       decoration: BoxDecoration(
-        color: theme.surface,
+        color: widget.theme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.border),
+        border: Border.all(color: widget.theme.border),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
-          Icon(Icons.search, size: 18, color: theme.textSecondary),
+          Icon(
+            Icons.search,
+            size: isSmallScreen ? 16 : 18,
+            color: widget.theme.textSecondary,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
-              controller: controller,
-              focusNode: focusNode,
+              controller: widget.controller,
+              focusNode: widget.focusNode,
               style: TextStyle(
-                color: theme.textPrimary,
-                fontSize: 13,
+                color: widget.theme.textPrimary,
+                fontSize: isSmallScreen ? 12 : 13,
                 fontFamily: 'monospace',
               ),
               decoration: InputDecoration(
-                hintText: AppStrings.get('csv_searchHint', language),
-                hintStyle: TextStyle(color: theme.textSecondary, fontSize: 13),
+                hintText: isSmallScreen
+                    ? ''
+                    : AppStrings.get('csv_searchHint', widget.language),
+                hintStyle: TextStyle(
+                  color: widget.theme.textSecondary,
+                  fontSize: 13,
+                ),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
-              onChanged: onChanged,
+              onChanged: _onSearchChanged,
             ),
           ),
-          if (searchController.hasResults) ...[
-            Text(
-              '${searchController.currentIndex + 1}/${searchController.results.length}',
-              style: TextStyle(
-                color: theme.textSecondary,
-                fontSize: 11,
-                fontFamily: 'monospace',
-              ),
-            ),
-            IconButton(
-              icon: Icon(
-                Icons.keyboard_arrow_up,
-                color: theme.textSecondary,
-                size: 20,
-              ),
-              onPressed: searchController.previous,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            IconButton(
-              icon: Icon(
-                Icons.keyboard_arrow_down,
-                color: theme.textSecondary,
-                size: 20,
-              ),
-              onPressed: searchController.next,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
+          // Показываем результаты только если есть результаты И длина запроса >= минимальной
+          if (widget.searchController.hasResults && 
+              widget.controller.text.length >= minSearchLength) ...[
+            const SizedBox(width: 4),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!isSmallScreen)
+                  Text(
+                    '${widget.searchController.currentIndex + 1}/${widget.searchController.results.length}',
+                    style: TextStyle(
+                      color: widget.theme.textSecondary,
+                      fontSize: 10,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                IconButton(
+                  icon: Icon(
+                    Icons.keyboard_arrow_up,
+                    color: widget.theme.textSecondary,
+                    size: isSmallScreen ? 18 : 20,
+                  ),
+                  onPressed: widget.searchController.previous,
+                  padding: const EdgeInsets.all(2),
+                  constraints: const BoxConstraints(
+                    minWidth: 20,
+                    minHeight: 20,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.keyboard_arrow_down,
+                    color: widget.theme.textSecondary,
+                    size: isSmallScreen ? 18 : 20,
+                  ),
+                  onPressed: widget.searchController.next,
+                  padding: const EdgeInsets.all(2),
+                  constraints: const BoxConstraints(
+                    minWidth: 20,
+                    minHeight: 20,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
             ),
           ],
         ],

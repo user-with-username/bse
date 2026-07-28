@@ -3,10 +3,11 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:bse/core/constants/strings.dart';
 import 'package:bse/core/data/csv_row_parser.dart';
-import 'package:bse/core/data/csv_row_serializer.dart';
 import 'package:bse/core/editor/base_editor.dart';
 import 'package:bse/core/models/cell_position.dart';
+import 'package:bse/core/models/csv_delta.dart';
 import 'package:bse/core/models/search_result.dart';
+import 'package:bse/core/storage/content_json_manager.dart';
 import 'package:bse/ui/state/csv_autoscroll_controller.dart';
 import 'package:bse/ui/state/csv_cell_editor_controller.dart';
 import 'package:bse/ui/state/csv_collapse_controller.dart';
@@ -22,6 +23,7 @@ import 'package:bse/ui/screens/csv_editor_screen/csv_row_diff_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 
 class CsvEditorScreen extends BaseEditor {
   final String projectDir;
@@ -45,6 +47,13 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   final GlobalKey _tableKey = GlobalKey();
 
   List<List<String>> _rawCsvData = [];
+  List<List<String>> _originalCsvData = [];
+  CsvDelta _existingDelta = CsvDelta();
+  
+  final Map<int, String> _rowNameMap = {};
+  final Map<int, String> _colNameMap = {};
+
+  late ContentJsonManager _contentManager;
 
   final CsvColumnController _columns = CsvColumnController();
   final CsvCollapseController _collapse = CsvCollapseController();
@@ -75,6 +84,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   @override
   void initState() {
     super.initState();
+    _contentManager = ContentJsonManager(widget.projectDir);
     _search.addListener(_onSearchChanged);
     _cellEditor.focusNode.addListener(() {
       if (!_cellEditor.focusNode.hasFocus) {
@@ -106,9 +116,25 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       }
 
       final rawContent = await file.readAsString();
-      final parsed = await compute(CsvRowParser.parse, rawContent);
+      
+      try {
+        final rawResult = await compute(CsvRowParser.parse, rawContent);
+        final List<List<String>> parsed = (rawResult as List)
+            .map((row) => (row as List).map((cell) => cell.toString()).toList())
+            .toList();
+        
+        if (parsed.isNotEmpty && parsed[0].isNotEmpty) {
+          _rawCsvData = parsed;
+          _originalCsvData = parsed.map((row) => List<String>.from(row)).toList();
+          
+          _buildMappingFromCsv();
+        }
+      } catch (e) {
+        throw Exception('Failed to parse CSV file: $e');
+      }
 
-      _rawCsvData = parsed;
+      await _loadAndApplyDelta();
+
       _collapse.recomputeParents(_rawCsvData);
       _updateVisibleData();
 
@@ -125,6 +151,39 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
   }
 
+  void _buildMappingFromCsv() {
+    if (_rawCsvData.isEmpty) return;
+    
+    _rowNameMap.clear();
+    _colNameMap.clear();
+    
+    final headers = _rawCsvData[0];
+    for (int i = 0; i < headers.length; i++) {
+      if (headers[i].isNotEmpty) {
+        _colNameMap[i] = headers[i];
+      }
+    }
+    
+    for (int i = 1; i < _rawCsvData.length; i++) {
+      final row = _rawCsvData[i];
+      if (row.isNotEmpty && row[0].isNotEmpty) {
+        _rowNameMap[i - 1] = row[0];
+      }
+    }
+  }
+
+  Future<void> _loadAndApplyDelta() async {
+    final tableName = p.basenameWithoutExtension(widget.fullPath);
+    _existingDelta = await _contentManager.loadDelta(tableName);
+
+    final headers = _rawCsvData.isNotEmpty 
+        ? List<String>.from(_rawCsvData.first) 
+        : [];
+    _existingDelta.applyToData(_rawCsvData, headers.map((h) => h.toString()).toList(), _rowNameMap);
+    
+    _originalCsvData = _rawCsvData.map((row) => List<String>.from(row)).toList();
+  }
+
   @override
   void edit(EditIntent intent) {
     final target = intent.target;
@@ -137,36 +196,51 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       _rawCsvData[rawRow].add('');
     }
     _rawCsvData[rawRow][target.rawColumnIndex] = value;
+    
+    _updateVisibleData();
   }
 
-@override
-Future<void> save() async {
-  if (_cellEditor.isEditing) {
-    _commitCellEdit();
-  }
-
-  if (_rawCsvData.isEmpty) {
-    showEditorSnackBar(_getString('csv_noData', 'No data'));
-    return;
-  }
-
-  try {
-    final csvContent = CsvRowSerializer.toCsvString(_rawCsvData);
-
-    final saveDir = Directory(widget.projectDir);
-    if (!await saveDir.exists()) {
-      await saveDir.create(recursive: true);
+  @override
+  Future<void> save() async {
+    if (_cellEditor.isEditing) {
+      _commitCellEdit();
     }
 
-    final targetFile = File('${saveDir.path}/${widget.fullPath}');
-    await targetFile.parent.create(recursive: true);
+    if (_rawCsvData.isEmpty) {
+      showEditorSnackBar(_getString('csv_noData', 'No data'));
+      return;
+    }
 
-    await targetFile.writeAsString(csvContent, flush: true);
+    await _saveCsv();
+    await _updateDeltaInContentJson();
 
-  } catch (e) {
-    showEditorSnackBar('oooooooooops: $e');
+    _originalCsvData = _rawCsvData.map((row) => List<String>.from(row)).toList();
+    showEditorSnackBar(_getString('csv_deltaSaved', 'Saved'));
   }
-}
+
+  Future<void> _saveCsv() async {
+    final StringBuffer sb = StringBuffer();
+    for (var row in _rawCsvData) {
+      sb.writeln(row.join(','));
+    }
+    final csvFile = File(widget.filePath);
+    await csvFile.writeAsString(sb.toString());
+  }
+
+  Future<void> _updateDeltaInContentJson() async {
+    final tableName = p.basenameWithoutExtension(widget.fullPath);
+    final headers = _rawCsvData.isNotEmpty 
+        ? List<String>.from(_rawCsvData.first) 
+        : [];
+        
+    _existingDelta = await _contentManager.computeAndSaveDelta(
+      tableName,
+      _rawCsvData,
+      _originalCsvData,
+      headers.map((h) => h.toString()).toList(),
+      _rowNameMap,
+    );
+  }
 
   String _getString(String key, String defaultValue) {
     try {
@@ -361,12 +435,12 @@ Future<void> save() async {
 
     if (clickedVisibleRow < 0 ||
         clickedVisibleRow >= _layout.visibleData.length) {
-          return;
-        }
+      return;
+    }
     if (clickedDisplayColIdx < 0 ||
         clickedDisplayColIdx >= activeColumnOrder.length) {
-          return;
-        }
+      return;
+    }
 
     final int rawColIdx = activeColumnOrder[clickedDisplayColIdx];
 
@@ -420,7 +494,9 @@ Future<void> save() async {
   }
 
   void _openRowDiffDialog(int clickedRowIndex) {
-    final headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : <String>[];
+    final headers = _rawCsvData.isNotEmpty 
+        ? List<String>.from(_rawCsvData.first) 
+        : <String>[];
     showCsvRowDiffSheet(
       context: context,
       clickedRowIndex: clickedRowIndex,
@@ -609,9 +685,10 @@ Future<void> save() async {
     int rawColIdx,
     int clickedRowIdx,
   ) {
-    final headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : <String>[];
-    final colName =
-        (rawColIdx < headers.length && headers[rawColIdx].isNotEmpty)
+    final List<String> headers = _rawCsvData.isNotEmpty 
+        ? List<String>.from(_rawCsvData.first) 
+        : <String>[];
+    final colName = rawColIdx < headers.length && headers[rawColIdx].isNotEmpty
         ? headers[rawColIdx]
         : '${_getString('csv_column', 'Column')} ${rawColIdx + 1}';
 
@@ -751,15 +828,15 @@ Future<void> save() async {
           start.visibleRowIndex,
           start.rawColumnIndex,
         );
-        
+
         if (shouldShowMenu) {
-            if (mounted && _isLongPress) {
-              _showCellContextMenu(
-                details.globalPosition,
-                start.visibleRowIndex,
-                start.rawColumnIndex,
-              );
-            }
+          if (mounted && _isLongPress) {
+            _showCellContextMenu(
+              details.globalPosition,
+              start.visibleRowIndex,
+              start.rawColumnIndex,
+            );
+          }
         } else {
           _isLongPress = false;
         }
@@ -997,7 +1074,9 @@ Future<void> save() async {
       onToggleSearch: _toggleSearch,
       onSave: save,
       onShowColumnSettings: () {
-        final headers = _rawCsvData.isNotEmpty ? _rawCsvData.first : <String>[];
+        final List<String> headers = _rawCsvData.isNotEmpty 
+            ? List<String>.from(_rawCsvData.first) 
+            : <String>[];
         showCsvColumnSettingsSheet(
           context: context,
           columns: _columns,
