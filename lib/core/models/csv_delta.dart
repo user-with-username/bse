@@ -113,8 +113,7 @@ class CsvDelta {
             : '';
 
         if (currentValue != originalValue) {
-          delta._changes
-              .putIfAbsent(rowName, () => {})[colName] = currentValue;
+          delta._changes.putIfAbsent(rowName, () => {})[colName] = currentValue;
         }
       }
     }
