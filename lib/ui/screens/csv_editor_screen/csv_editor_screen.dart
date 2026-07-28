@@ -225,7 +225,6 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     _originalCsvData = _rawCsvData
         .map((row) => List<String>.from(row))
         .toList();
-    showEditorSnackBar(_getString('csv_deltaSaved', 'Saved'));
   }
 
   Future<void> _saveCsv() async {
