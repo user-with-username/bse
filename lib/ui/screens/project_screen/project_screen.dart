@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/storage/content_json_manager.dart';
 import '../../widgets/file_tile.dart';
 import 'project_screen_app_bar.dart';
 import '../csv_editor_screen/csv_editor_screen.dart';
@@ -36,10 +37,14 @@ class _ProjectScreenState extends State<ProjectScreen>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
   bool _isDownloading = false;
+  String _displayName = '';
+  late ContentJsonManager _contentManager;
 
   @override
   void initState() {
     super.initState();
+
+    _contentManager = ContentJsonManager(widget.projectDir);
 
     _fadeController = AnimationController(
       vsync: this,
@@ -51,6 +56,7 @@ class _ProjectScreenState extends State<ProjectScreen>
     );
     _fadeController.forward();
 
+    _loadProjectInfo();
     _loadProjectAssets();
   }
 
@@ -58,6 +64,19 @@ class _ProjectScreenState extends State<ProjectScreen>
   void dispose() {
     _fadeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadProjectInfo() async {
+    try {
+      final title = await _contentManager.getTitle();
+      setState(() {
+        _displayName = title;
+      });
+    } catch (e) {
+      setState(() {
+        _displayName = widget.projectName;
+      });
+    }
   }
 
   Future<void> _loadProjectAssets() async {
@@ -151,6 +170,8 @@ class _ProjectScreenState extends State<ProjectScreen>
         ? '...'
         : '${widget.projectVersion} | ${_formatCount(_totalFiles)} files';
 
+    final displayName = _displayName.isNotEmpty ? _displayName : widget.projectName;
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Scaffold(
@@ -163,7 +184,7 @@ class _ProjectScreenState extends State<ProjectScreen>
               children: [
                 const SizedBox(height: 8),
                 ProjectScreenAppBar(
-                  projectName: widget.projectName,
+                  projectName: displayName,
                   subtitle: infoSubtitle,
                   theme: widget.theme,
                   language: widget.language,

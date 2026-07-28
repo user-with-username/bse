@@ -1,35 +1,54 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:path/path.dart' as p;
+import 'package:flutter/foundation.dart';
+import 'package:saf/saf.dart';
 import '../models/csv_delta.dart';
 
 class ContentJsonManager {
   final String projectPath;
+  final Saf _saf = Saf();
 
   ContentJsonManager(this.projectPath);
 
-  String get contentFilePath => p.join(projectPath, 'content.json');
+  String get contentFilePath => '$projectPath%2Fcontent.json';
 
   Future<Map<String, dynamic>> _readContent() async {
-    final file = File(contentFilePath);
-    if (!await file.exists()) {
-      return {};
-    }
-    final content = await file.readAsString();
     try {
+      final exists = await _saf.exists(contentFilePath);
+      if (!exists) {
+        return {};
+      }
+      final bytes = await _saf.readFileBytes(contentFilePath);
+      final content = utf8.decode(bytes);
       return jsonDecode(content) as Map<String, dynamic>;
-    } catch (_) {
+    } catch (e) {
       return {};
     }
   }
 
   Future<void> _writeContent(Map<String, dynamic> content) async {
-    final file = File(contentFilePath);
-    await file.create(recursive: true);
-    await file.writeAsString(
-      const JsonEncoder.withIndent('  ').convert(content),
-      flush: true,
+    final jsonString = const JsonEncoder.withIndent('  ').convert(content);
+    final bytes = Uint8List.fromList(utf8.encode(jsonString));
+    await _saf.writeFileBytes(
+      contentFilePath,
+      'content.json',
+      'application/json',
+      bytes,
     );
+  }
+
+  Future<String> getTitle() async {
+    final content = await _readContent();
+    final title = content['@title'];
+    if (title != null && title.toString().isNotEmpty) {
+      return title.toString();
+    }
+    return 'Unknown Project';
+  }
+
+  Future<void> setTitle(String title) async {
+    final content = await _readContent();
+    content['@title'] = title;
+    await _writeContent(content);
   }
 
   Future<CsvDelta> loadDelta(String tableName) async {

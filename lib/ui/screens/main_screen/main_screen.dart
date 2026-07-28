@@ -173,7 +173,7 @@ class _MainScreenState extends State<MainScreen>
 
   void _navigateToProject(String name) async {
     final projectDir = await WorkspaceManager.getProjectPath(name);
-    final version = WorkspaceManager.getProjectVersion(name);
+    final version = await WorkspaceManager.getProjectVersion(name);
 
     if (!mounted) return;
 
@@ -183,7 +183,7 @@ class _MainScreenState extends State<MainScreen>
         reverseTransitionDuration: const Duration(milliseconds: 350),
         pageBuilder: (context, animation, secondaryAnimation) => ProjectScreen(
           projectName: name,
-          projectVersion: version,
+          projectVersion: version ?? 'unknown version',
           projectDir: projectDir ?? '',
           theme: _state.theme,
           language: _state.language,
@@ -215,16 +215,15 @@ class _MainScreenState extends State<MainScreen>
             );
           }
 
-          final closeOffset =
-              Tween<Offset>(
-                begin: Offset.zero,
-                end: const Offset(0.3, -0.3),
-              ).animate(
-                CurvedAnimation(
-                  parent: secondaryAnimation,
-                  curve: Curves.easeInCubic,
-                ),
-              );
+          final closeOffset = Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(0.3, -0.3),
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeInCubic,
+            ),
+          );
 
           final closeScale = Tween<double>(begin: 1.0, end: 0.5).animate(
             CurvedAnimation(
