@@ -21,12 +21,20 @@ dependencies:
   path: ^1.9.1
   http: ^1.6.0
   saf: ^2.1.0
-  
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.0
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/icon.png"
 
 flutter:
+  assets:
+    - shorebird.yaml
   uses-material-design: true

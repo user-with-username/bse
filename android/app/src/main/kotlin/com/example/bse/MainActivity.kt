@@ -1,4 +1,4 @@
-package com.example.bse
+package com.slop.bse
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
