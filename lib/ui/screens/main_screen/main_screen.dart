@@ -1,6 +1,5 @@
 import 'package:bse/ui/screens/project_screen/project_screen.dart';
 import 'package:flutter/material.dart';
-import '../../../core/constants/strings.dart';
 import '../../../core/storage/workspace_manager.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/circular_reveal_clipper.dart';
@@ -90,19 +89,6 @@ class _MainScreenState extends State<MainScreen>
 
       await _loadProjects();
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.get(
-              'workspaceSelected',
-              _state.language,
-              args: [newPath],
-            ),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
 
       _showCreateProjectDialog();
     } else {
@@ -209,7 +195,7 @@ class _MainScreenState extends State<MainScreen>
             animation: _dialogAnim,
             builder: (context, child) {
               return Container(
-                color: Colors.black.withOpacity(0.5 * _dialogAnim.value),
+                color: Colors.black.withValues(alpha: 0.5 * _dialogAnim.value),
                 child: child,
               );
             },

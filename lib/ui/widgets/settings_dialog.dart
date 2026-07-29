@@ -25,8 +25,6 @@ class SettingsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentPath = WorkspaceManager.workspacePath;
-
     return Center(
       child: Container(
         width: contentWidth > 380 ? 380 : contentWidth,
@@ -140,15 +138,6 @@ class SettingsDialog extends StatelessWidget {
               title: Text(
                 AppStrings.get('workspaceLabel', language),
                 style: TextStyle(color: theme.textPrimary),
-              ),
-              subtitle: Text(
-                currentPath ?? AppStrings.get('defaultPath', language),
-                style: TextStyle(
-                  color: theme.textSecondary,
-                  fontSize: 12,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               trailing: GestureDetector(
                 onTap: () async {
