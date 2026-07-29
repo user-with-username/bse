@@ -84,77 +84,77 @@ class ClicksLayer extends StatelessWidget {
                     ),
                   )
                 : projects.isEmpty
-                    ? Center(
-                        child: Text(
-                          AppStrings.get('noProjectsFound', language),
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'monospace',
-                            color: theme.textSecondary,
-                          ),
+                ? Center(
+                    child: Text(
+                      AppStrings.get('noProjectsFound', language),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'monospace',
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.only(
+                      left: 24,
+                      right: 24,
+                      bottom: 24,
+                    ),
+                    itemCount: projects.length,
+                    physics: const BouncingScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final project = projects[index];
+                      return Container(
+                        height: 54,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: theme.surface,
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(
-                          left: 24,
-                          right: 24,
-                          bottom: 24,
-                        ),
-                        itemCount: projects.length,
-                        physics: const BouncingScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final project = projects[index];
-                          return Container(
-                            height: 54,
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: theme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () => onProjectTap(project),
-                                splashColor: Colors.transparent,
-                                highlightColor: Colors.transparent,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => onProjectTap(project),
+                            splashColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.folder_outlined,
+                                    size: 24,
+                                    color: theme.textSecondary,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.folder_outlined,
-                                        size: 24,
-                                        color: theme.textSecondary,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      project,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'monospace',
+                                        color: theme.textPrimary,
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          project,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w500,
-                                            fontFamily: 'monospace',
-                                            color: theme.textPrimary,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.chevron_right_rounded,
-                                        size: 24,
-                                        color: theme.textSecondary,
-                                      ),
-                                    ],
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 24,
+                                    color: theme.textSecondary,
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
       ],
     );
