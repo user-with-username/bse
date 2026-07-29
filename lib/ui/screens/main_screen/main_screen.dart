@@ -134,7 +134,7 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-Widget _buildView(AppTheme theme) {
+  Widget _buildView(AppTheme theme) {
     final size = MediaQuery.of(context).size;
     final padding = MediaQuery.of(context).padding;
 
@@ -190,6 +190,7 @@ Widget _buildView(AppTheme theme) {
       ),
     );
   }
+
   void _navigateToProject(String name) async {
     final projectDir = await WorkspaceManager.getProjectPath(name);
     final version = await WorkspaceManager.getProjectVersion(name);

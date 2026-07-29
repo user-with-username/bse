@@ -6,10 +6,7 @@ class CanvasLayoutResult {
   final List<UiComponent> components;
   final double firstProjectY;
 
-  CanvasLayoutResult({
-    required this.components,
-    required this.firstProjectY,
-  });
+  CanvasLayoutResult({required this.components, required this.firstProjectY});
 }
 
 class CanvasLayout {
