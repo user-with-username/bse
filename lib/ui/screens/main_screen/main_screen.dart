@@ -215,15 +215,16 @@ class _MainScreenState extends State<MainScreen>
             );
           }
 
-          final closeOffset = Tween<Offset>(
-            begin: Offset.zero,
-            end: const Offset(0.3, -0.3),
-          ).animate(
-            CurvedAnimation(
-              parent: secondaryAnimation,
-              curve: Curves.easeInCubic,
-            ),
-          );
+          final closeOffset =
+              Tween<Offset>(
+                begin: Offset.zero,
+                end: const Offset(0.3, -0.3),
+              ).animate(
+                CurvedAnimation(
+                  parent: secondaryAnimation,
+                  curve: Curves.easeInCubic,
+                ),
+              );
 
           final closeScale = Tween<double>(begin: 1.0, end: 0.5).animate(
             CurvedAnimation(

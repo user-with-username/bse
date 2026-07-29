@@ -175,7 +175,9 @@ class _ProjectScreenState extends State<ProjectScreen>
         ? '...'
         : '$versionDisplay | ${_formatCount(_totalFiles)} files';
 
-    final displayName = _displayName.isNotEmpty ? _displayName : widget.projectName;
+    final displayName = _displayName.isNotEmpty
+        ? _displayName
+        : widget.projectName;
 
     return FadeTransition(
       opacity: _fadeAnimation,
