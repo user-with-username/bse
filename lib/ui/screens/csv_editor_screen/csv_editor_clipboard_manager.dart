@@ -28,7 +28,9 @@ class CsvClipboardManager {
   }
 
   Future<void> pasteFromClipboard() async {
-    if (!selection.hasSelection || selection.start == null || selection.end == null) {
+    if (!selection.hasSelection ||
+        selection.start == null ||
+        selection.end == null) {
       return;
     }
 

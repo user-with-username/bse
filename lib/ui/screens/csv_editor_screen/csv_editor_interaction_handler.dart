@@ -21,8 +21,10 @@ class CsvInteractionHandler {
   final TransformationController transformationController;
   final GlobalKey tableKey;
 
-  final void Function(Offset globalPosition, int rowIndex, int colIndex) showCellContextMenu;
-  final void Function(Offset globalPosition, int rawColIdx, int clickedRowIdx) showColumnHeaderMenu;
+  final void Function(Offset globalPosition, int rowIndex, int colIndex)
+  showCellContextMenu;
+  final void Function(Offset globalPosition, int rawColIdx, int clickedRowIdx)
+  showColumnHeaderMenu;
   final void Function(int clickedRowIndex) openRowDiffDialog;
 
   bool _isLongPress = false;
@@ -62,15 +64,25 @@ class CsvInteractionHandler {
       PositionIndex.locate(layout.columnPositions, canvasX);
 
   bool _isCellInsideSelection(int row, int col) {
-    if (!selection.hasSelection || selection.start == null || selection.end == null) {
+    if (!selection.hasSelection ||
+        selection.start == null ||
+        selection.end == null) {
       return false;
     }
     final start = selection.start!;
     final end = selection.end!;
-    final int minRow = start.visibleRowIndex < end.visibleRowIndex ? start.visibleRowIndex : end.visibleRowIndex;
-    final int maxRow = start.visibleRowIndex > end.visibleRowIndex ? start.visibleRowIndex : end.visibleRowIndex;
-    final int minCol = start.rawColumnIndex < end.rawColumnIndex ? start.rawColumnIndex : end.rawColumnIndex;
-    final int maxCol = start.rawColumnIndex > end.rawColumnIndex ? start.rawColumnIndex : end.rawColumnIndex;
+    final int minRow = start.visibleRowIndex < end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int maxRow = start.visibleRowIndex > end.visibleRowIndex
+        ? start.visibleRowIndex
+        : end.visibleRowIndex;
+    final int minCol = start.rawColumnIndex < end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
+    final int maxCol = start.rawColumnIndex > end.rawColumnIndex
+        ? start.rawColumnIndex
+        : end.rawColumnIndex;
     return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
   }
 
@@ -121,7 +133,8 @@ class CsvInteractionHandler {
 
     if (clickedVisibleRow >= 2) {
       final int rawRowIndex = layout.visibleToRawIndexMap[clickedVisibleRow];
-      final String currentValue = rawColIdx < dataManager.rawCsvData[rawRowIndex].length
+      final String currentValue =
+          rawColIdx < dataManager.rawCsvData[rawRowIndex].length
           ? dataManager.rawCsvData[rawRowIndex][rawColIdx]
           : '';
 
