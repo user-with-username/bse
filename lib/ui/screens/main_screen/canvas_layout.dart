@@ -6,10 +6,7 @@ class CanvasLayoutResult {
   final List<UiComponent> components;
   final double listTopY;
 
-  CanvasLayoutResult({
-    required this.components,
-    required this.listTopY,
-  });
+  CanvasLayoutResult({required this.components, required this.listTopY});
 }
 
 class CanvasLayout {
@@ -65,9 +62,6 @@ class CanvasLayout {
       y += 32;
     }
 
-    return CanvasLayoutResult(
-      components: components,
-      listTopY: y,
-    );
+    return CanvasLayoutResult(components: components, listTopY: y);
   }
 }
