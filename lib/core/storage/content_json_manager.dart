@@ -19,7 +19,7 @@ class ContentJsonManager {
     required String modId,
   }) async {
     final saf = Saf();
-    
+
     final content = _buildMinimalContentJson(
       name: name,
       description: description,

@@ -170,7 +170,9 @@ class _ProjectScreenState extends State<ProjectScreen>
   Widget build(BuildContext context) {
     final visibleNodes = _getVisibleNodes();
 
-    final versionDisplay = _gameVersion.isNotEmpty ? _gameVersion : widget.projectVersion;
+    final versionDisplay = _gameVersion.isNotEmpty
+        ? _gameVersion
+        : widget.projectVersion;
     final infoSubtitle = _isLoading
         ? '...'
         : '$versionDisplay | ${_formatCount(_totalFiles)} files';
