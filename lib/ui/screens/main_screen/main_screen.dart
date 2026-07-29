@@ -23,18 +23,13 @@ class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   final _state = MainState();
   late AnimationController _anim;
-  late final ScrollController _scrollController;
 
   List<String> _projects = [];
   bool _isLoading = false;
-  double _scrollOffset = 0.0;
 
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
-    _scrollController.addListener(_onScroll);
-
     _anim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -50,18 +45,8 @@ class _MainScreenState extends State<MainScreen>
     _loadProjects();
   }
 
-  void _onScroll() {
-    if (_scrollController.hasClients) {
-      setState(() {
-        _scrollOffset = _scrollController.offset;
-      });
-    }
-  }
-
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
     _anim.dispose();
     super.dispose();
   }
@@ -134,7 +119,7 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-Widget _buildView(AppTheme theme) {
+  Widget _buildView(AppTheme theme) {
     final size = MediaQuery.of(context).size;
     final padding = MediaQuery.of(context).padding;
 
@@ -143,9 +128,7 @@ Widget _buildView(AppTheme theme) {
       padding: padding,
       language: _state.language,
       workspacePath: WorkspaceManager.workspacePath,
-      projects: _projects,
       isLoading: _isLoading,
-      scrollOffset: _scrollOffset,
     );
 
     return Scaffold(
@@ -157,7 +140,6 @@ Widget _buildView(AppTheme theme) {
             painter: AppPainter(
               theme: theme,
               components: layoutResult.components,
-              firstProjectY: layoutResult.firstProjectY,
             ),
           ),
           AnimatedSwitcher(
@@ -190,6 +172,7 @@ Widget _buildView(AppTheme theme) {
       ),
     );
   }
+
   void _navigateToProject(String name) async {
     final projectDir = await WorkspaceManager.getProjectPath(name);
     final version = await WorkspaceManager.getProjectVersion(name);
@@ -208,60 +191,14 @@ Widget _buildView(AppTheme theme) {
           language: _state.language,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final begin = Offset(1.0, -1.0);
-          final end = Offset.zero;
-
-          final offsetAnimation = Tween<Offset>(begin: begin, end: end).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-          );
-
-          final scaleAnimation = Tween<double>(begin: 0.3, end: 1.0).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-          );
-
-          final fadeAnimation = Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-
-          if (secondaryAnimation.status == AnimationStatus.forward) {
-            return SlideTransition(
-              position: offsetAnimation,
-              child: ScaleTransition(
-                scale: scaleAnimation,
-                child: FadeTransition(opacity: fadeAnimation, child: child),
-              ),
-            );
-          }
-
-          final closeOffset =
-              Tween<Offset>(
-                begin: Offset.zero,
-                end: const Offset(0.3, -0.3),
-              ).animate(
-                CurvedAnimation(
-                  parent: secondaryAnimation,
-                  curve: Curves.easeInCubic,
-                ),
-              );
-
-          final closeScale = Tween<double>(begin: 1.0, end: 0.5).animate(
-            CurvedAnimation(
-              parent: secondaryAnimation,
-              curve: Curves.easeInCubic,
-            ),
-          );
-
-          final closeFade = Tween<double>(begin: 1.0, end: 0.0).animate(
-            CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeIn),
-          );
-
           return SlideTransition(
-            position: closeOffset,
-            child: ScaleTransition(
-              scale: closeScale,
-              child: FadeTransition(opacity: closeFade, child: child),
+            position: Tween<Offset>(
+              begin: const Offset(1.0, 0.0),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
             ),
+            child: child,
           );
         },
       ),
@@ -274,6 +211,14 @@ Widget _buildView(AppTheme theme) {
     final width = MediaQuery.of(context).size.width - 48;
     final path = WorkspaceManager.workspacePath;
     final hasWorkspace = path != null && path.isNotEmpty;
+
+    final layoutResult = CanvasLayout.build(
+      size: MediaQuery.of(context).size,
+      padding: padding,
+      language: _state.language,
+      workspacePath: WorkspaceManager.workspacePath,
+      isLoading: _isLoading,
+    );
 
     return Scaffold(
       body: Stack(
@@ -299,12 +244,15 @@ Widget _buildView(AppTheme theme) {
             ClicksLayer(
               padding: padding,
               width: width,
+              theme: _state.theme,
               projects: _projects,
               hasWorkspace: hasWorkspace,
+              isLoading: _isLoading,
+              listTopY: layoutResult.listTopY,
               onSettingsTap: () => setState(() => _state.isDialogOpen = true),
               onNewProjectTap: _onNewProject,
               onProjectTap: _navigateToProject,
-              scrollController: _scrollController,
+              language: _state.language,
             ),
         ],
       ),

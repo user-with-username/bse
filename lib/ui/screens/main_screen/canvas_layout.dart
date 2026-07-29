@@ -4,11 +4,11 @@ import '../../canvas/ui_components/ui_components.dart';
 
 class CanvasLayoutResult {
   final List<UiComponent> components;
-  final double firstProjectY;
+  final double listTopY;
 
   CanvasLayoutResult({
     required this.components,
-    required this.firstProjectY,
+    required this.listTopY,
   });
 }
 
@@ -18,9 +18,7 @@ class CanvasLayout {
     required EdgeInsets padding,
     required AppLanguage language,
     required String? workspacePath,
-    required List<String> projects,
     required bool isLoading,
-    double scrollOffset = 0.0,
   }) {
     final width = size.width - 48;
     final components = <UiComponent>[
@@ -53,6 +51,7 @@ class CanvasLayout {
           isSecondary: true,
         ),
       );
+      y += 30;
     } else {
       y += 25;
       components.add(
@@ -66,58 +65,9 @@ class CanvasLayout {
       y += 32;
     }
 
-    final firstProjectY = y;
-
-    if (isLoading) {
-      _addCenterText(components, 'Загрузка...', size);
-    } else if (projects.isEmpty && hasWorkspace) {
-      _addCenterText(
-        components,
-        AppStrings.get('noProjectsFound', language),
-        size,
-      );
-    } else {
-      for (int i = 0; i < projects.length; i++) {
-        final itemY = firstProjectY + (i * 66) - scrollOffset;
-
-        if (itemY + 54 > firstProjectY && itemY < size.height) {
-          components.add(
-            ProjectTileComponent(
-              position: Offset(24, itemY),
-              size: Size(width, 54),
-              titleText: projects[i],
-            ),
-          );
-        }
-      }
-    }
-
     return CanvasLayoutResult(
       components: components,
-      firstProjectY: firstProjectY,
-    );
-  }
-
-  static void _addCenterText(List<UiComponent> list, String text, Size size) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(fontSize: 16, fontFamily: 'monospace'),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    list.add(
-      BaseText(
-        position: Offset(
-          (size.width - painter.width) / 2,
-          (size.height - painter.height) / 2,
-        ),
-        text: text,
-        fontSize: 16,
-        fontWeight: FontWeight.normal,
-        isSecondary: true,
-      ),
+      listTopY: y,
     );
   }
 }
