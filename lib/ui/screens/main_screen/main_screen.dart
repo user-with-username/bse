@@ -18,8 +18,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen>
-    with TickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   final _state = MainState();
   late AnimationController _anim;
   late AnimationController _dialogAnim;
@@ -129,12 +128,12 @@ class _MainScreenState extends State<MainScreen>
   }
 
   CanvasLayoutResult _getLayoutResult(Size size, EdgeInsets padding) {
-    if (_cachedLayoutResult != null && 
-        _cachedSize == size && 
+    if (_cachedLayoutResult != null &&
+        _cachedSize == size &&
         _cachedPadding == padding) {
       return _cachedLayoutResult!;
     }
-    
+
     _cachedSize = size;
     _cachedPadding = padding;
     _cachedLayoutResult = CanvasLayout.build(
@@ -150,7 +149,7 @@ class _MainScreenState extends State<MainScreen>
   Widget _buildContent(AppTheme theme) {
     final size = MediaQuery.of(context).size;
     final padding = MediaQuery.of(context).padding;
-    
+
     final layoutResult = _getLayoutResult(size, padding);
 
     return CustomPaint(
@@ -207,8 +206,7 @@ class _MainScreenState extends State<MainScreen>
                 contentWidth: size.width - 48,
                 onClose: () => _toggleDialog(false),
                 onThemeToggle: _onThemeTap,
-                onLanguageToggle: () =>
-                    setState(() => _state.switchLanguage()),
+                onLanguageToggle: () => setState(() => _state.switchLanguage()),
                 onWorkspaceChanged: _loadProjects,
               ),
             ),
