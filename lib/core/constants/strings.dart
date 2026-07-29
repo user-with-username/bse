@@ -76,7 +76,7 @@ abstract class AppStrings {
       'change': 'Change',
       'loading': 'Loading...',
       'selectWorkspace': 'Select Workspace',
-      'noWorkspaceHint': 'Select a workspace folder to start',
+      'noWorkspaceHint': 'Select a workspace',
       'noProjectsFound': 'No projects in workspace',
       'workspaceSelected': 'Workspace selected: {0}',
       'projectName': 'Mod Name',
