@@ -49,10 +49,7 @@ class SettingsDialog extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onClose,
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: theme.textPrimary,
-                  ),
+                  icon: Icon(Icons.close_rounded, color: theme.textPrimary),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -61,10 +58,7 @@ class SettingsDialog extends StatelessWidget {
             const Divider(height: 20),
 
             ListTile(
-              leading: Icon(
-                Icons.palette_outlined,
-                color: theme.textSecondary,
-              ),
+              leading: Icon(Icons.palette_outlined, color: theme.textSecondary),
               title: Text(
                 AppStrings.get('themeLabel', language),
                 style: TextStyle(color: theme.textPrimary),
@@ -96,10 +90,7 @@ class SettingsDialog extends StatelessWidget {
             ),
 
             ListTile(
-              leading: Icon(
-                Icons.language_rounded,
-                color: theme.textSecondary,
-              ),
+              leading: Icon(Icons.language_rounded, color: theme.textSecondary),
               title: Text(
                 AppStrings.get('languageLabel', language),
                 style: TextStyle(color: theme.textPrimary),
