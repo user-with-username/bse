@@ -20,19 +20,29 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _state = MainState();
   late AnimationController _anim;
+  late AnimationController _dialogAnim;
 
   List<String> _projects = [];
   bool _isLoading = false;
+
+  CanvasLayoutResult? _cachedLayoutResult;
+  Size? _cachedSize;
+  EdgeInsets? _cachedPadding;
 
   @override
   void initState() {
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 400),
+    );
+
+    _dialogAnim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
     );
 
     _anim.addStatusListener((status) {
@@ -48,6 +58,7 @@ class _MainScreenState extends State<MainScreen>
   @override
   void dispose() {
     _anim.dispose();
+    _dialogAnim.dispose();
     super.dispose();
   }
 
@@ -59,6 +70,7 @@ class _MainScreenState extends State<MainScreen>
     setState(() {
       _projects = items;
       _isLoading = false;
+      _cachedLayoutResult = null;
     });
   }
 
@@ -119,57 +131,103 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-  Widget _buildView(AppTheme theme) {
-    final size = MediaQuery.of(context).size;
-    final padding = MediaQuery.of(context).padding;
+  void _toggleDialog(bool open) {
+    setState(() {
+      _state.isDialogOpen = open;
+    });
+    if (open) {
+      _dialogAnim.forward(from: 0.0);
+    } else {
+      _dialogAnim.reverse(from: 1.0);
+    }
+  }
 
-    final layoutResult = CanvasLayout.build(
+  CanvasLayoutResult _getLayoutResult(Size size, EdgeInsets padding) {
+    if (_cachedLayoutResult != null && 
+        _cachedSize == size && 
+        _cachedPadding == padding) {
+      return _cachedLayoutResult!;
+    }
+    
+    _cachedSize = size;
+    _cachedPadding = padding;
+    _cachedLayoutResult = CanvasLayout.build(
       size: size,
       padding: padding,
       language: _state.language,
       workspacePath: WorkspaceManager.workspacePath,
       isLoading: _isLoading,
     );
+    return _cachedLayoutResult!;
+  }
 
-    return Scaffold(
-      backgroundColor: theme.bg,
-      body: Stack(
-        children: [
-          CustomPaint(
-            size: Size.infinite,
-            painter: AppPainter(
-              theme: theme,
-              components: layoutResult.components,
-            ),
-          ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            reverseDuration: const Duration(milliseconds: 200),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1.0).animate(animation),
+  Widget _buildContent(AppTheme theme) {
+    final size = MediaQuery.of(context).size;
+    final padding = MediaQuery.of(context).padding;
+    
+    final layoutResult = _getLayoutResult(size, padding);
+
+    return CustomPaint(
+      size: Size.infinite,
+      painter: AppPainter(
+        theme: theme,
+        components: layoutResult.components,
+        firstProjectY: layoutResult.listTopY,
+      ),
+    );
+  }
+
+  Widget _buildFullContent(AppTheme theme) {
+    final size = MediaQuery.of(context).size;
+    final padding = MediaQuery.of(context).padding;
+    final width = size.width - 48;
+    final path = WorkspaceManager.workspacePath;
+    final hasWorkspace = path != null && path.isNotEmpty;
+
+    final layoutResult = _getLayoutResult(size, padding);
+
+    return Stack(
+      children: [
+        _buildContent(theme),
+
+        ClicksLayer(
+          padding: padding,
+          width: width,
+          theme: theme,
+          projects: _projects,
+          hasWorkspace: hasWorkspace,
+          isLoading: _isLoading,
+          listTopY: layoutResult.listTopY,
+          onSettingsTap: () => _toggleDialog(true),
+          onNewProjectTap: _onNewProject,
+          onProjectTap: _navigateToProject,
+          language: _state.language,
+        ),
+
+        if (_state.isDialogOpen)
+          AnimatedBuilder(
+            animation: _dialogAnim,
+            builder: (context, child) {
+              return Container(
+                color: Colors.black.withOpacity(0.5 * _dialogAnim.value),
                 child: child,
+              );
+            },
+            child: Center(
+              child: SettingsDialog(
+                key: const ValueKey('settings_dialog'),
+                theme: theme,
+                language: _state.language,
+                contentWidth: size.width - 48,
+                onClose: () => _toggleDialog(false),
+                onThemeToggle: _onThemeTap,
+                onLanguageToggle: () =>
+                    setState(() => _state.switchLanguage()),
+                onWorkspaceChanged: _loadProjects,
               ),
             ),
-            child: _state.isDialogOpen
-                ? SettingsDialog(
-                    key: const ValueKey('dialog_open'),
-                    theme: theme,
-                    language: _state.language,
-                    contentWidth: size.width - 48,
-                    onClose: () => setState(() => _state.isDialogOpen = false),
-                    onThemeToggle: _onThemeTap,
-                    onLanguageToggle: () =>
-                        setState(() => _state.switchLanguage()),
-                    onWorkspaceChanged: _loadProjects,
-                  )
-                : const SizedBox.shrink(key: ValueKey('dialog_closed')),
           ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -207,52 +265,29 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.of(context).padding;
-    final width = MediaQuery.of(context).size.width - 48;
-    final path = WorkspaceManager.workspacePath;
-    final hasWorkspace = path != null && path.isNotEmpty;
-
-    final layoutResult = CanvasLayout.build(
-      size: MediaQuery.of(context).size,
-      padding: padding,
-      language: _state.language,
-      workspacePath: WorkspaceManager.workspacePath,
-      isLoading: _isLoading,
-    );
-
     return Scaffold(
+      backgroundColor: _state.theme.bg,
       body: Stack(
         children: [
-          _buildView(_state.theme),
+          _buildFullContent(_state.theme),
+
           if (_state.isThemeChanging)
             AnimatedBuilder(
               animation: _anim,
               builder: (context, child) {
+                final fraction = CurvedAnimation(
+                  parent: _anim,
+                  curve: Curves.easeInOutCubic,
+                ).value;
+
                 return ClipPath(
                   clipper: CircularRevealClipper(
                     center: _state.touchPoint,
-                    fraction: CurvedAnimation(
-                      parent: _anim,
-                      curve: Curves.easeInOutCubic,
-                    ).value,
+                    fraction: fraction,
                   ),
-                  child: _buildView(_state.nextTheme),
+                  child: _buildFullContent(_state.nextTheme),
                 );
               },
-            ),
-          if (!_state.isDialogOpen)
-            ClicksLayer(
-              padding: padding,
-              width: width,
-              theme: _state.theme,
-              projects: _projects,
-              hasWorkspace: hasWorkspace,
-              isLoading: _isLoading,
-              listTopY: layoutResult.listTopY,
-              onSettingsTap: () => setState(() => _state.isDialogOpen = true),
-              onNewProjectTap: _onNewProject,
-              onProjectTap: _navigateToProject,
-              language: _state.language,
             ),
         ],
       ),

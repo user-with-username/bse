@@ -27,166 +27,156 @@ class SettingsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentPath = WorkspaceManager.workspacePath;
 
-    return GestureDetector(
-      onTap: onClose,
-      behavior: HitTestBehavior.opaque,
+    return Center(
       child: Container(
-        color: Colors.black54,
-        child: Center(
-          child: GestureDetector(
-            onTap: () {},
-            child: Container(
-              width: contentWidth > 380 ? 380 : contentWidth,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: theme.surface,
-                borderRadius: BorderRadius.circular(16),
+        width: contentWidth > 380 ? 380 : contentWidth,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: theme.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  AppStrings.get('settingsTitle', language),
+                  style: TextStyle(
+                    color: theme.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  onPressed: onClose,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    color: theme.textPrimary,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+            const Divider(height: 20),
+
+            ListTile(
+              leading: Icon(
+                Icons.palette_outlined,
+                color: theme.textSecondary,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppStrings.get('settingsTitle', language),
-                        style: TextStyle(
-                          color: theme.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: onClose,
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: theme.textPrimary,
-                        ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
+              title: Text(
+                AppStrings.get('themeLabel', language),
+                style: TextStyle(color: theme.textPrimary),
+              ),
+              trailing: GestureDetector(
+                onTapDown: onThemeToggle,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
                   ),
-                  const Divider(height: 20),
-
-                  ListTile(
-                    leading: Icon(
-                      Icons.palette_outlined,
-                      color: theme.textSecondary,
-                    ),
-                    title: Text(
-                      AppStrings.get('themeLabel', language),
-                      style: TextStyle(color: theme.textPrimary),
-                    ),
-                    trailing: GestureDetector(
-                      onTapDown: onThemeToggle,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: theme.border, width: 1.5),
-                          borderRadius: BorderRadius.circular(20),
-                          color: theme.surface,
-                        ),
-                        child: Text(
-                          theme == AppTheme.dark
-                              ? AppStrings.get('themeDark', language)
-                              : AppStrings.get('themeLight', language),
-                          style: TextStyle(
-                            color: theme.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.border, width: 1.5),
+                    borderRadius: BorderRadius.circular(20),
+                    color: theme.surface,
+                  ),
+                  child: Text(
+                    theme == AppTheme.dark
+                        ? AppStrings.get('themeDark', language)
+                        : AppStrings.get('themeLight', language),
+                    style: TextStyle(
+                      color: theme.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
                   ),
-
-                  ListTile(
-                    leading: Icon(
-                      Icons.language_rounded,
-                      color: theme.textSecondary,
-                    ),
-                    title: Text(
-                      AppStrings.get('languageLabel', language),
-                      style: TextStyle(color: theme.textPrimary),
-                    ),
-                    trailing: GestureDetector(
-                      onTap: onLanguageToggle,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: theme.border, width: 1.5),
-                          borderRadius: BorderRadius.circular(20),
-                          color: theme.surface,
-                        ),
-                        child: Text(
-                          language == AppLanguage.ru
-                              ? AppStrings.get('languageRu', language)
-                              : AppStrings.get('languageEn', language),
-                          style: TextStyle(
-                            color: theme.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  ListTile(
-                    leading: Icon(
-                      Icons.folder_open_rounded,
-                      color: theme.textSecondary,
-                    ),
-                    title: Text(
-                      AppStrings.get('workspaceLabel', language),
-                      style: TextStyle(color: theme.textPrimary),
-                    ),
-                    subtitle: Text(
-                      currentPath ?? AppStrings.get('defaultPath', language),
-                      style: TextStyle(
-                        color: theme.textSecondary,
-                        fontSize: 12,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: GestureDetector(
-                      onTap: () async {
-                        await WorkspaceManager.pickAndSaveWorkspace();
-                        onWorkspaceChanged();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: theme.border, width: 1.5),
-                          borderRadius: BorderRadius.circular(20),
-                          color: theme.surface,
-                        ),
-                        child: Text(
-                          AppStrings.get('change', language),
-                          style: TextStyle(
-                            color: theme.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+
+            ListTile(
+              leading: Icon(
+                Icons.language_rounded,
+                color: theme.textSecondary,
+              ),
+              title: Text(
+                AppStrings.get('languageLabel', language),
+                style: TextStyle(color: theme.textPrimary),
+              ),
+              trailing: GestureDetector(
+                onTap: onLanguageToggle,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.border, width: 1.5),
+                    borderRadius: BorderRadius.circular(20),
+                    color: theme.surface,
+                  ),
+                  child: Text(
+                    language == AppLanguage.ru
+                        ? AppStrings.get('languageRu', language)
+                        : AppStrings.get('languageEn', language),
+                    style: TextStyle(
+                      color: theme.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            ListTile(
+              leading: Icon(
+                Icons.folder_open_rounded,
+                color: theme.textSecondary,
+              ),
+              title: Text(
+                AppStrings.get('workspaceLabel', language),
+                style: TextStyle(color: theme.textPrimary),
+              ),
+              subtitle: Text(
+                currentPath ?? AppStrings.get('defaultPath', language),
+                style: TextStyle(
+                  color: theme.textSecondary,
+                  fontSize: 12,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: GestureDetector(
+                onTap: () async {
+                  await WorkspaceManager.pickAndSaveWorkspace();
+                  onWorkspaceChanged();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.border, width: 1.5),
+                    borderRadius: BorderRadius.circular(20),
+                    color: theme.surface,
+                  ),
+                  child: Text(
+                    AppStrings.get('change', language),
+                    style: TextStyle(
+                      color: theme.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
