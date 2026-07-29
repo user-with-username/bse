@@ -2,14 +2,25 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/strings.dart';
 import '../../canvas/ui_components/ui_components.dart';
 
+class CanvasLayoutResult {
+  final List<UiComponent> components;
+  final double firstProjectY;
+
+  CanvasLayoutResult({
+    required this.components,
+    required this.firstProjectY,
+  });
+}
+
 class CanvasLayout {
-  static List<UiComponent> build({
+  static CanvasLayoutResult build({
     required Size size,
     required EdgeInsets padding,
     required AppLanguage language,
     required String? workspacePath,
     required List<String> projects,
     required bool isLoading,
+    double scrollOffset = 0.0,
   }) {
     final width = size.width - 48;
     final components = <UiComponent>[
@@ -55,6 +66,8 @@ class CanvasLayout {
       y += 32;
     }
 
+    final firstProjectY = y;
+
     if (isLoading) {
       _addCenterText(components, 'Загрузка...', size);
     } else if (projects.isEmpty && hasWorkspace) {
@@ -65,17 +78,24 @@ class CanvasLayout {
       );
     } else {
       for (int i = 0; i < projects.length; i++) {
-        components.add(
-          ProjectTileComponent(
-            position: Offset(24, y + (i * 66)),
-            size: Size(width, 54),
-            titleText: projects[i],
-          ),
-        );
+        final itemY = firstProjectY + (i * 66) - scrollOffset;
+
+        if (itemY + 54 > firstProjectY && itemY < size.height) {
+          components.add(
+            ProjectTileComponent(
+              position: Offset(24, itemY),
+              size: Size(width, 54),
+              titleText: projects[i],
+            ),
+          );
+        }
       }
     }
 
-    return components;
+    return CanvasLayoutResult(
+      components: components,
+      firstProjectY: firstProjectY,
+    );
   }
 
   static void _addCenterText(List<UiComponent> list, String text, Size size) {

@@ -23,13 +23,18 @@ class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   final _state = MainState();
   late AnimationController _anim;
+  late final ScrollController _scrollController;
 
   List<String> _projects = [];
   bool _isLoading = false;
+  double _scrollOffset = 0.0;
 
   @override
   void initState() {
     super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+
     _anim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -45,8 +50,18 @@ class _MainScreenState extends State<MainScreen>
     _loadProjects();
   }
 
+  void _onScroll() {
+    if (_scrollController.hasClients) {
+      setState(() {
+        _scrollOffset = _scrollController.offset;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _anim.dispose();
     super.dispose();
   }
@@ -119,17 +134,18 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
-  Widget _buildView(AppTheme theme) {
+Widget _buildView(AppTheme theme) {
     final size = MediaQuery.of(context).size;
     final padding = MediaQuery.of(context).padding;
 
-    final components = CanvasLayout.build(
+    final layoutResult = CanvasLayout.build(
       size: size,
       padding: padding,
       language: _state.language,
       workspacePath: WorkspaceManager.workspacePath,
       projects: _projects,
       isLoading: _isLoading,
+      scrollOffset: _scrollOffset,
     );
 
     return Scaffold(
@@ -138,7 +154,11 @@ class _MainScreenState extends State<MainScreen>
         children: [
           CustomPaint(
             size: Size.infinite,
-            painter: AppPainter(theme: theme, components: components),
+            painter: AppPainter(
+              theme: theme,
+              components: layoutResult.components,
+              firstProjectY: layoutResult.firstProjectY,
+            ),
           ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
@@ -170,7 +190,6 @@ class _MainScreenState extends State<MainScreen>
       ),
     );
   }
-
   void _navigateToProject(String name) async {
     final projectDir = await WorkspaceManager.getProjectPath(name);
     final version = await WorkspaceManager.getProjectVersion(name);
@@ -285,6 +304,7 @@ class _MainScreenState extends State<MainScreen>
               onSettingsTap: () => setState(() => _state.isDialogOpen = true),
               onNewProjectTap: _onNewProject,
               onProjectTap: _navigateToProject,
+              scrollController: _scrollController,
             ),
         ],
       ),

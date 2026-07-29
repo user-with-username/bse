@@ -8,6 +8,7 @@ class ClicksLayer extends StatelessWidget {
   final VoidCallback onSettingsTap;
   final VoidCallback onNewProjectTap;
   final ValueChanged<String> onProjectTap;
+  final ScrollController scrollController;
 
   const ClicksLayer({
     super.key,
@@ -18,24 +19,23 @@ class ClicksLayer extends StatelessWidget {
     required this.onSettingsTap,
     required this.onNewProjectTap,
     required this.onProjectTap,
+    required this.scrollController,
   });
 
   @override
   Widget build(BuildContext context) {
     final topPadding = padding.top;
-
-    // y = topPadding + 72, height = 52
     final newProjectY = topPadding + 72;
-
-    // y += 60 → topPadding + 132
-    final yAfterNewProject = topPadding + 72 + 60; // = topPadding + 132
+    final yAfterNewProject = topPadding + 72 + 60;
 
     final firstProjectY = hasWorkspace
         ? yAfterNewProject + 25 + 32
         : yAfterNewProject;
 
+    final screenHeight = MediaQuery.of(context).size.height;
+    final maxListHeight = screenHeight - firstProjectY - 20;
+
     return Stack(
-      clipBehavior: Clip.none,
       children: [
         Positioned(
           top: topPadding + 8,
@@ -70,24 +70,35 @@ class ClicksLayer extends StatelessWidget {
         ),
 
         if (projects.isNotEmpty && hasWorkspace)
-          ...List.generate(projects.length, (i) {
-            final y = firstProjectY + (i * 66);
-            return Positioned(
-              top: y,
-              left: 24,
-              width: width,
-              height: 54,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => onProjectTap(projects[i]),
-                  splashColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                ),
+          Positioned(
+            top: firstProjectY,
+            left: 24,
+            width: width,
+            height: maxListHeight > 0 ? maxListHeight : 0,
+            child: SingleChildScrollView(
+              controller: scrollController,
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
               ),
-            );
-          }),
+              child: Column(
+                children: List.generate(projects.length, (i) {
+                  return Container(
+                    height: 54,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => onProjectTap(projects[i]),
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
       ],
     );
   }
