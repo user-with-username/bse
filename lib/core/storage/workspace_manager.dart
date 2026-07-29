@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:saf/saf.dart';
 import 'package:uuid/uuid.dart';
 import 'settings_storage.dart';
+import 'content_json_manager.dart';
 
 class WorkspaceManager {
   static final _saf = Saf();
@@ -124,21 +125,12 @@ class WorkspaceManager {
     
     final projectDir = await _saf.mkdirp(uri, [folderName]);
 
-    final content = _buildMinimalContentJson(
+    await ContentJsonManager.createMinimalContent(
+      projectDir.uri,
       name: name,
       description: description,
       gameVersion: gameVersion,
       modId: modId,
-    );
-
-    final jsonString = const JsonEncoder.withIndent('  ').convert(content);
-    final bytes = Uint8List.fromList(utf8.encode(jsonString));
-
-    await _saf.writeFileBytes(
-      projectDir.uri,
-      'content.json',
-      'application/json',
-      bytes,
     );
 
     if (gameVersion != null && gameVersion.isNotEmpty) {
@@ -168,19 +160,5 @@ class WorkspaceManager {
       debugPrint('Error reading mod content: $e');
       return null;
     }
-  }
-
-  static Map<String, dynamic> _buildMinimalContentJson({
-    required String name,
-    required dynamic description,
-    String? gameVersion,
-    required String modId,
-  }) {
-    return {
-      '@title': name,
-      '@description': description,
-      '@gv': int.tryParse(gameVersion?.replaceAll('.', '') ?? '0') ?? 0,
-      '@spec': 0,
-    };
   }
 }

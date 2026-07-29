@@ -38,6 +38,7 @@ class _ProjectScreenState extends State<ProjectScreen>
   late Animation<double> _fadeAnimation;
   bool _isDownloading = false;
   String _displayName = '';
+  String _gameVersion = '';
   late ContentJsonManager _contentManager;
 
   @override
@@ -69,12 +70,15 @@ class _ProjectScreenState extends State<ProjectScreen>
   Future<void> _loadProjectInfo() async {
     try {
       final title = await _contentManager.getTitle();
+      final version = await _contentManager.getGameVersion();
       setState(() {
         _displayName = title;
+        _gameVersion = version;
       });
     } catch (e) {
       setState(() {
         _displayName = widget.projectName;
+        _gameVersion = widget.projectVersion;
       });
     }
   }
@@ -166,9 +170,10 @@ class _ProjectScreenState extends State<ProjectScreen>
   Widget build(BuildContext context) {
     final visibleNodes = _getVisibleNodes();
 
+    final versionDisplay = _gameVersion.isNotEmpty ? _gameVersion : widget.projectVersion;
     final infoSubtitle = _isLoading
         ? '...'
-        : '${widget.projectVersion} | ${_formatCount(_totalFiles)} files';
+        : '$versionDisplay | ${_formatCount(_totalFiles)} files';
 
     final displayName = _displayName.isNotEmpty ? _displayName : widget.projectName;
 
