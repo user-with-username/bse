@@ -18,7 +18,7 @@ abstract class AppStrings {
       'change': 'Изменить',
       'loading': 'Загрузка...',
       'selectWorkspace': 'Выбрать воркспейс',
-      'noWorkspaceHint': 'Выберите воркспейс папку',
+      'noWorkspaceHint': 'Выберите воркспейс',
       'noProjectsFound': 'В воркспейсе нет проектов',
       'workspaceSelected': 'Воркспейс выбран: {0}',
       'projectName': 'Название мода',
