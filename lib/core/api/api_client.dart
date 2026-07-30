@@ -49,7 +49,7 @@ class ApiClient {
     }
   }
 
-  static Future<String?> downloadCsvFile(String filePath) async {
+  static Future<String?> downloadFile(String filePath) async {
     try {
       final cached = await FileCache.get(filePath);
       if (cached != null) return cached;

@@ -216,7 +216,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       });
 
       try {
-        final filePath = await ApiClient.downloadCsvFile(node.fullPath);
+        final filePath = await ApiClient.downloadFile(node.fullPath);
         if (filePath != null && mounted) {
           Navigator.push(
             context,
