@@ -56,10 +56,7 @@ class CsvEditorUIBuilder {
     }
     if (visibleData.isEmpty) {
       return Center(
-        child: Text(
-          'No data',
-          style: TextStyle(color: theme.textSecondary),
-        ),
+        child: Text('No data', style: TextStyle(color: theme.textSecondary)),
       );
     }
     return CsvEditorTable(

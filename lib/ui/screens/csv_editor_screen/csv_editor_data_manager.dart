@@ -103,9 +103,7 @@ class CsvDataManager {
       rowNameMap,
     );
 
-    originalCsvData = rawCsvData
-        .map((row) => List<String>.from(row))
-        .toList();
+    originalCsvData = rawCsvData.map((row) => List<String>.from(row)).toList();
   }
 
   void edit(int visibleRow, int rawColumn, String newValue) {
@@ -150,11 +148,7 @@ class CsvDataManager {
 
   void _updateVisibleData() {
     if (rawCsvData.isEmpty) return;
-    layout.recompute(
-      rawData: rawCsvData,
-      columns: columns,
-      collapse: collapse,
-    );
+    layout.recompute(rawData: rawCsvData, columns: columns, collapse: collapse);
     onDataChanged();
   }
 

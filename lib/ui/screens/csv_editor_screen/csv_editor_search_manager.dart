@@ -20,11 +20,16 @@ class CsvSearchManager {
   });
 
   void performSearch(String query, List<List<String>> visibleData) {
-    searchController.performSearch(query, visibleData, columns.activeColumnOrder);
+    searchController.performSearch(
+      query,
+      visibleData,
+      columns.activeColumnOrder,
+    );
   }
 
   void scrollToCurrentResult() {
-    if (!searchController.hasResults || searchController.currentIndex == -1) return;
+    if (!searchController.hasResults || searchController.currentIndex == -1)
+      return;
     final result = searchController.results[searchController.currentIndex];
     _scrollToSearchResult(result);
   }

@@ -48,14 +48,17 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
   final CsvCollapseController _collapse = CsvCollapseController();
   final CsvLayoutController _layout = CsvLayoutController();
   final CsvSelectionController _selection = CsvSelectionController();
-  final CsvCellEditorController _cellEditorController = CsvCellEditorController();
+  final CsvCellEditorController _cellEditorController =
+      CsvCellEditorController();
   final CsvSearchController _searchController = CsvSearchController();
   final CsvAutoScrollController _autoScroll = CsvAutoScrollController();
 
-  final TransformationController _transformationController = TransformationController();
+  final TransformationController _transformationController =
+      TransformationController();
   final Map<String, TextPainter> _textPainterCache = {};
 
-  final TextEditingController _searchTextFieldController = TextEditingController();
+  final TextEditingController _searchTextFieldController =
+      TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isSearchFieldVisible = false;
 
@@ -351,7 +354,11 @@ void _onSearchChanged() {
     });
   }
 
-  void _showColumnHeaderMenu(Offset globalPosition, int rawColIdx, int clickedRowIdx) {
+  void _showColumnHeaderMenu(
+    Offset globalPosition,
+    int rawColIdx,
+    int clickedRowIdx,
+  ) {
     final List<String> headers = _dataManagerInstance.rawCsvData.isNotEmpty
         ? List<String>.from(_dataManagerInstance.rawCsvData.first)
         : <String>[];
@@ -504,11 +511,15 @@ void _onSearchChanged() {
             AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               curve: Curves.fastOutSlowIn,
-              height: _headerVisibilityManagerInstance.isHeaderVisible ? 64.0 : 0.0,
+              height: _headerVisibilityManagerInstance.isHeaderVisible
+                  ? 64.0
+                  : 0.0,
               child: ClipRect(
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
-                  opacity: _headerVisibilityManagerInstance.isHeaderVisible ? 1.0 : 0.0,
+                  opacity: _headerVisibilityManagerInstance.isHeaderVisible
+                      ? 1.0
+                      : 0.0,
                   child: Container(
                     height: 64.0,
                     color: widget.theme.bg,
@@ -518,8 +529,13 @@ void _onSearchChanged() {
                       fileName: widget.fileName,
                       isLoading: isLoading,
                       visibleRowCount: _layout.visibleData.length,
-                      selectedCellCount: _selection.hasSelection && _selection.start != null && _selection.end != null
-                          ? _selection.selectedCellCount(_columns.activeColumnOrder)
+                      selectedCellCount:
+                          _selection.hasSelection &&
+                              _selection.start != null &&
+                              _selection.end != null
+                          ? _selection.selectedCellCount(
+                              _columns.activeColumnOrder,
+                            )
                           : 0,
                       isSearchFieldVisible: _isSearchFieldVisible,
                       searchTextController: _searchTextFieldController,
@@ -528,13 +544,19 @@ void _onSearchChanged() {
                       theme: widget.theme,
                       language: widget.language,
                       onSearchChanged: (value) {
-                        _searchManagerInstance.performSearch(value, _layout.visibleData);
+                        _searchManagerInstance.performSearch(
+                          value,
+                          _layout.visibleData,
+                        );
                       },
                       onToggleSearch: _toggleSearch,
                       onSave: save,
                       onShowColumnSettings: () {
-                        final List<String> headers = _dataManagerInstance.rawCsvData.isNotEmpty
-                            ? List<String>.from(_dataManagerInstance.rawCsvData.first)
+                        final List<String> headers =
+                            _dataManagerInstance.rawCsvData.isNotEmpty
+                            ? List<String>.from(
+                                _dataManagerInstance.rawCsvData.first,
+                              )
                             : <String>[];
                         showCsvColumnSettingsSheet(
                           context: context,
@@ -576,7 +598,8 @@ void _onSearchChanged() {
                 onInteractionUpdate: _onInteractionUpdate,
                 onInteractionEnd: _onInteractionEnd,
                 activeEdit: activeEdit,
-                cellEditTextController: _cellEditorManagerInstance.textController,
+                cellEditTextController:
+                    _cellEditorManagerInstance.textController,
                 cellEditFocusNode: _cellEditorManagerInstance.focusNode,
                 onCellEditSubmitted: _cellEditorManagerInstance.commitEditing,
               ),
