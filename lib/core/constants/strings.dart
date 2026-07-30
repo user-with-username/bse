@@ -59,6 +59,9 @@ abstract class AppStrings {
       'csv_noSelection': 'Нет выделения',
       'csv_saveError': 'Ошибка сохранения',
       'csv_saveTooltip': 'Сохранить',
+      'search': 'Поиск...',
+      'closeSearch': 'Закрыть поиск',
+      'noResults': 'Ничего не найдено',
     },
     AppLanguage.en: {
       'appTitle': 'Brawl Stars Editor',
@@ -117,6 +120,9 @@ abstract class AppStrings {
       'csv_noSelection': 'No selection',
       'csv_saveError': 'Save error',
       'csv_saveTooltip': 'Save',
+      'search': 'Search...',
+      'closeSearch': 'Close search',
+      'noResults': 'No results found',
     },
   };
 

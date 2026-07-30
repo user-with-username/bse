@@ -41,6 +41,11 @@ class _ProjectScreenState extends State<ProjectScreen>
   String _gameVersion = '';
   late ContentJsonManager _contentManager;
 
+  bool _isSearching = false;
+  String _searchQuery = '';
+  late TextEditingController _searchController;
+  late FocusNode _searchFocusNode;
+
   @override
   void initState() {
     super.initState();
@@ -57,6 +62,9 @@ class _ProjectScreenState extends State<ProjectScreen>
     );
     _fadeController.forward();
 
+    _searchController = TextEditingController();
+    _searchFocusNode = FocusNode();
+
     _loadProjectInfo();
     _loadProjectAssets();
   }
@@ -64,6 +72,8 @@ class _ProjectScreenState extends State<ProjectScreen>
   @override
   void dispose() {
     _fadeController.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -127,6 +137,74 @@ class _ProjectScreenState extends State<ProjectScreen>
     return visible;
   }
 
+  void _toggleSearch() {
+    setState(() {
+      _isSearching = !_isSearching;
+      if (!_isSearching) {
+        _searchQuery = '';
+        _searchController.clear();
+      } else {
+        _searchController.clear();
+        _searchQuery = '';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          FocusScope.of(context).requestFocus(_searchFocusNode);
+        });
+      }
+    });
+  }
+
+  void _updateSearch(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+  }
+
+  List<FileNode> _getAllFilesFlat() {
+    final List<FileNode> results = [];
+    void traverse(List<FileNode> nodes) {
+      for (final node in nodes) {
+        if (node.isFile) {
+          results.add(FileNode(
+            name: node.name,
+            fullPath: node.fullPath,
+            isDirectory: false,
+            children: const [],
+            depth: 0,
+          ));
+        }
+        if (node.isDirectory) {
+          traverse(node.children);
+        }
+      }
+    }
+    traverse(_rootNodes);
+    return results;
+  }
+
+  List<FileNode> _getSearchResults(String query) {
+    if (query.isEmpty) return [];
+    final List<FileNode> results = [];
+    final lowerQuery = query.toLowerCase();
+    void traverse(List<FileNode> nodes) {
+      for (final node in nodes) {
+        if (node.isFile && node.name.toLowerCase().contains(lowerQuery)) {
+          results.add(FileNode(
+            name: node.name,
+            fullPath: node.fullPath,
+            isDirectory: false,
+            children: const [],
+            depth: 0,
+          ));
+        }
+        if (node.isDirectory) {
+          traverse(node.children);
+        }
+      }
+    }
+    traverse(_rootNodes);
+    return results;
+  }
+
   Future<void> _handleFileTap(FileNode node) async {
     if (node.isDirectory) {
       _toggleFolder(node.fullPath);
@@ -168,7 +246,14 @@ class _ProjectScreenState extends State<ProjectScreen>
 
   @override
   Widget build(BuildContext context) {
-    final visibleNodes = _getVisibleNodes();
+    final List<FileNode> visibleNodes;
+    if (_isSearching) {
+      visibleNodes = _searchQuery.isEmpty
+          ? _getAllFilesFlat()
+          : _getSearchResults(_searchQuery);
+    } else {
+      visibleNodes = _getVisibleNodes();
+    }
 
     final versionDisplay = _gameVersion.isNotEmpty
         ? _gameVersion
@@ -197,6 +282,13 @@ class _ProjectScreenState extends State<ProjectScreen>
                   subtitle: infoSubtitle,
                   theme: widget.theme,
                   language: widget.language,
+                  isSearching: _isSearching,
+                  searchController: _searchController,
+                  searchFocusNode: _searchFocusNode,
+                  onSearchToggle: _toggleSearch,
+                  onSearchChanged: _updateSearch,
+                  onSearchClose: _toggleSearch,
+                  onClose: () => Navigator.of(context).maybePop(),
                 ),
                 const SizedBox(height: 12),
                 Expanded(
@@ -208,33 +300,35 @@ class _ProjectScreenState extends State<ProjectScreen>
                           ),
                         )
                       : visibleNodes.isEmpty
-                      ? Center(
-                          child: Text(
-                            AppStrings.get('selectApkHint', widget.language),
-                            style: TextStyle(
-                              color: widget.theme.textSecondary,
-                              fontSize: 16,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: visibleNodes.length,
-                          itemBuilder: (context, index) {
-                            final node = visibleNodes[index];
-                            final isExpanded = _expandedPaths.contains(
-                              node.fullPath,
-                            );
+                          ? Center(
+                              child: Text(
+                                _isSearching
+                                    ? AppStrings.get('noResults', widget.language)
+                                    : AppStrings.get('selectApkHint', widget.language),
+                                style: TextStyle(
+                                  color: widget.theme.textSecondary,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: visibleNodes.length,
+                              itemBuilder: (context, index) {
+                                final node = visibleNodes[index];
+                                final isExpanded = _expandedPaths.contains(
+                                  node.fullPath,
+                                );
 
-                            return FileTile(
-                              key: ValueKey(node.fullPath),
-                              node: node,
-                              isExpanded: isExpanded,
-                              theme: widget.theme,
-                              onTap: () => _handleFileTap(node),
-                            );
-                          },
-                        ),
+                                return FileTile(
+                                  key: ValueKey(node.fullPath),
+                                  node: node,
+                                  isExpanded: isExpanded,
+                                  theme: widget.theme,
+                                  onTap: () => _handleFileTap(node),
+                                );
+                              },
+                            ),
                 ),
               ],
             ),
