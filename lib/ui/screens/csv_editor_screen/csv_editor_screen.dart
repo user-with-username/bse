@@ -158,12 +158,14 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
   }
 
-  void _onSearchChanged() {
-    setState(() {});
+void _onSearchChanged() {
+  setState(() {});
+  WidgetsBinding.instance.addPostFrameCallback((_) {
     if (_searchController.hasResults && _searchController.currentIndex != -1) {
       _searchManagerInstance.scrollToCurrentResult();
     }
-  }
+  });
+}
 
   @override
   void dispose() {
@@ -212,11 +214,9 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       setState(() {});
     }
     if (_dataManagerInstance.rawCsvData.isEmpty) {
-      showEditorSnackBar(_getString('csv_noData', 'No data'));
       return;
     }
     await _dataManagerInstance.save();
-    showEditorSnackBar(_getString('csv_saved', 'Saved'));
   }
 
   String _getString(String key, String defaultValue) {
