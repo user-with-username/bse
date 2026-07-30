@@ -164,19 +164,22 @@ class _ProjectScreenState extends State<ProjectScreen>
     void traverse(List<FileNode> nodes) {
       for (final node in nodes) {
         if (node.isFile) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
+          results.add(
+            FileNode(
+              name: node.name,
+              fullPath: node.fullPath,
+              isDirectory: false,
+              children: const [],
+              depth: 0,
+            ),
+          );
         }
         if (node.isDirectory) {
           traverse(node.children);
         }
       }
     }
+
     traverse(_rootNodes);
     return results;
   }
@@ -188,19 +191,22 @@ class _ProjectScreenState extends State<ProjectScreen>
     void traverse(List<FileNode> nodes) {
       for (final node in nodes) {
         if (node.isFile && node.name.toLowerCase().contains(lowerQuery)) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
+          results.add(
+            FileNode(
+              name: node.name,
+              fullPath: node.fullPath,
+              isDirectory: false,
+              children: const [],
+              depth: 0,
+            ),
+          );
         }
         if (node.isDirectory) {
           traverse(node.children);
         }
       }
     }
+
     traverse(_rootNodes);
     return results;
   }
@@ -300,35 +306,38 @@ class _ProjectScreenState extends State<ProjectScreen>
                           ),
                         )
                       : visibleNodes.isEmpty
-                          ? Center(
-                              child: Text(
-                                _isSearching
-                                    ? AppStrings.get('noResults', widget.language)
-                                    : AppStrings.get('selectApkHint', widget.language),
-                                style: TextStyle(
-                                  color: widget.theme.textSecondary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              physics: const BouncingScrollPhysics(),
-                              itemCount: visibleNodes.length,
-                              itemBuilder: (context, index) {
-                                final node = visibleNodes[index];
-                                final isExpanded = _expandedPaths.contains(
-                                  node.fullPath,
-                                );
-
-                                return FileTile(
-                                  key: ValueKey(node.fullPath),
-                                  node: node,
-                                  isExpanded: isExpanded,
-                                  theme: widget.theme,
-                                  onTap: () => _handleFileTap(node),
-                                );
-                              },
+                      ? Center(
+                          child: Text(
+                            _isSearching
+                                ? AppStrings.get('noResults', widget.language)
+                                : AppStrings.get(
+                                    'selectApkHint',
+                                    widget.language,
+                                  ),
+                            style: TextStyle(
+                              color: widget.theme.textSecondary,
+                              fontSize: 16,
                             ),
+                          ),
+                        )
+                      : ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: visibleNodes.length,
+                          itemBuilder: (context, index) {
+                            final node = visibleNodes[index];
+                            final isExpanded = _expandedPaths.contains(
+                              node.fullPath,
+                            );
+
+                            return FileTile(
+                              key: ValueKey(node.fullPath),
+                              node: node,
+                              isExpanded: isExpanded,
+                              theme: widget.theme,
+                              onTap: () => _handleFileTap(node),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
