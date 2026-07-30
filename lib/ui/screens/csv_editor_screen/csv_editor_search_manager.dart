@@ -28,8 +28,9 @@ class CsvSearchManager {
   }
 
   void scrollToCurrentResult() {
-    if (!searchController.hasResults || searchController.currentIndex == -1)
+    if (!searchController.hasResults || searchController.currentIndex == -1) {
       return;
+    }
     final result = searchController.results[searchController.currentIndex];
     _scrollToSearchResult(result);
   }
