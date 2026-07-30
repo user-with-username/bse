@@ -1,3 +1,6 @@
+import 'package:bse/core/models/search_manager.dart';
+import 'package:bse/core/storage/file_tree_manager.dart';
+
 import '../../../core/models/file_node.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/api/api_client.dart';
@@ -30,25 +33,24 @@ class ProjectScreen extends StatefulWidget {
 
 class _ProjectScreenState extends State<ProjectScreen>
     with SingleTickerProviderStateMixin {
-  List<FileNode> _rootNodes = [];
-  final Set<String> _expandedPaths = {};
-  bool _isLoading = true;
-  int _totalFiles = 0;
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
-  bool _isDownloading = false;
+  late FileTreeManager _treeManager;
+  late SearchManager _searchManager;
+
   String _displayName = '';
   String _gameVersion = '';
-  late ContentJsonManager _contentManager;
 
-  bool _isSearching = false;
-  String _searchQuery = '';
-  late TextEditingController _searchController;
-  late FocusNode _searchFocusNode;
+  bool _isLoading = true;
+  bool _isDownloading = false;
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+  late ContentJsonManager _contentManager;
 
   @override
   void initState() {
     super.initState();
+
+    _treeManager = FileTreeManager();
+    _searchManager = SearchManager();
 
     _contentManager = ContentJsonManager(widget.projectDir);
 
@@ -62,9 +64,6 @@ class _ProjectScreenState extends State<ProjectScreen>
     );
     _fadeController.forward();
 
-    _searchController = TextEditingController();
-    _searchFocusNode = FocusNode();
-
     _loadProjectInfo();
     _loadProjectAssets();
   }
@@ -72,8 +71,7 @@ class _ProjectScreenState extends State<ProjectScreen>
   @override
   void dispose() {
     _fadeController.dispose();
-    _searchController.dispose();
-    _searchFocusNode.dispose();
+    _searchManager.dispose();
     super.dispose();
   }
 
@@ -95,115 +93,38 @@ class _ProjectScreenState extends State<ProjectScreen>
 
   Future<void> _loadProjectAssets() async {
     setState(() => _isLoading = true);
-    final rawPaths = await ApiClient.fetchProjectAssets();
+    await _treeManager.loadAssets();
     if (!mounted) return;
-
-    _totalFiles = rawPaths.length;
-    _rootNodes = FileNode.buildTree(rawPaths);
-
     setState(() => _isLoading = false);
   }
 
-  String _formatCount(int number) {
-    return number.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]} ',
-    );
-  }
+  String _formatCount(int number) => _treeManager.formatCount(number);
 
   void _toggleFolder(String fullPath) {
-    setState(() {
-      if (_expandedPaths.contains(fullPath)) {
-        _expandedPaths.remove(fullPath);
-      } else {
-        _expandedPaths.add(fullPath);
-      }
-    });
+    _treeManager.toggleFolder(fullPath);
+    setState(() {});
   }
 
-  List<FileNode> _getVisibleNodes() {
-    final List<FileNode> visible = [];
-
-    void traverse(List<FileNode> nodes) {
-      for (final node in nodes) {
-        visible.add(node);
-        if (node.isDirectory && _expandedPaths.contains(node.fullPath)) {
-          traverse(node.children);
-        }
-      }
-    }
-
-    traverse(_rootNodes);
-    return visible;
-  }
+  List<FileNode> _getVisibleNodes() => _treeManager.getVisibleNodes();
 
   void _toggleSearch() {
-    setState(() {
-      _isSearching = !_isSearching;
-      if (!_isSearching) {
-        _searchQuery = '';
-        _searchController.clear();
-      } else {
-        _searchController.clear();
-        _searchQuery = '';
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          FocusScope.of(context).requestFocus(_searchFocusNode);
-        });
-      }
-    });
+    _searchManager.toggleSearch();
+    if (_searchManager.isSearching) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        FocusScope.of(context).requestFocus(_searchManager.searchFocusNode);
+      });
+    }
+    setState(() {});
   }
 
   void _updateSearch(String value) {
-    setState(() {
-      _searchQuery = value;
-    });
+    _searchManager.updateSearch(value);
+    setState(() {});
   }
 
-  List<FileNode> _getAllFilesFlat() {
-    final List<FileNode> results = [];
-    void traverse(List<FileNode> nodes) {
-      for (final node in nodes) {
-        if (node.isFile) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
-        }
-        if (node.isDirectory) {
-          traverse(node.children);
-        }
-      }
-    }
-    traverse(_rootNodes);
-    return results;
-  }
-
-  List<FileNode> _getSearchResults(String query) {
-    if (query.isEmpty) return [];
-    final List<FileNode> results = [];
-    final lowerQuery = query.toLowerCase();
-    void traverse(List<FileNode> nodes) {
-      for (final node in nodes) {
-        if (node.isFile && node.name.toLowerCase().contains(lowerQuery)) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
-        }
-        if (node.isDirectory) {
-          traverse(node.children);
-        }
-      }
-    }
-    traverse(_rootNodes);
-    return results;
-  }
+  List<FileNode> _getAllFilesFlat() => _treeManager.getAllFilesFlat();
+  List<FileNode> _getSearchResults(String query) =>
+      _treeManager.getSearchResults(query);
 
   Future<void> _handleFileTap(FileNode node) async {
     if (node.isDirectory) {
@@ -247,10 +168,10 @@ class _ProjectScreenState extends State<ProjectScreen>
   @override
   Widget build(BuildContext context) {
     final List<FileNode> visibleNodes;
-    if (_isSearching) {
-      visibleNodes = _searchQuery.isEmpty
+    if (_searchManager.isSearching) {
+      visibleNodes = _searchManager.searchQuery.isEmpty
           ? _getAllFilesFlat()
-          : _getSearchResults(_searchQuery);
+          : _getSearchResults(_searchManager.searchQuery);
     } else {
       visibleNodes = _getVisibleNodes();
     }
@@ -260,7 +181,7 @@ class _ProjectScreenState extends State<ProjectScreen>
         : widget.projectVersion;
     final infoSubtitle = _isLoading
         ? '...'
-        : '$versionDisplay | ${_formatCount(_totalFiles)} files';
+        : '$versionDisplay | ${_formatCount(_treeManager.totalFiles)} files';
 
     final displayName = _displayName.isNotEmpty
         ? _displayName
@@ -282,9 +203,9 @@ class _ProjectScreenState extends State<ProjectScreen>
                   subtitle: infoSubtitle,
                   theme: widget.theme,
                   language: widget.language,
-                  isSearching: _isSearching,
-                  searchController: _searchController,
-                  searchFocusNode: _searchFocusNode,
+                  isSearching: _searchManager.isSearching,
+                  searchController: _searchManager.searchController,
+                  searchFocusNode: _searchManager.searchFocusNode,
                   onSearchToggle: _toggleSearch,
                   onSearchChanged: _updateSearch,
                   onSearchClose: _toggleSearch,
@@ -302,7 +223,7 @@ class _ProjectScreenState extends State<ProjectScreen>
                       : visibleNodes.isEmpty
                           ? Center(
                               child: Text(
-                                _isSearching
+                                _searchManager.isSearching
                                     ? AppStrings.get('noResults', widget.language)
                                     : AppStrings.get('selectApkHint', widget.language),
                                 style: TextStyle(
@@ -316,9 +237,8 @@ class _ProjectScreenState extends State<ProjectScreen>
                               itemCount: visibleNodes.length,
                               itemBuilder: (context, index) {
                                 final node = visibleNodes[index];
-                                final isExpanded = _expandedPaths.contains(
-                                  node.fullPath,
-                                );
+                                final isExpanded = _treeManager.expandedPaths
+                                    .contains(node.fullPath);
 
                                 return FileTile(
                                   key: ValueKey(node.fullPath),
