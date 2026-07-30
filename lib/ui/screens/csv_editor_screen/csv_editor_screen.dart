@@ -161,14 +161,15 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
   }
 
-void _onSearchChanged() {
-  setState(() {});
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (_searchController.hasResults && _searchController.currentIndex != -1) {
-      _searchManagerInstance.scrollToCurrentResult();
-    }
-  });
-}
+  void _onSearchChanged() {
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_searchController.hasResults &&
+          _searchController.currentIndex != -1) {
+        _searchManagerInstance.scrollToCurrentResult();
+      }
+    });
+  }
 
   @override
   void dispose() {
