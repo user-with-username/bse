@@ -222,34 +222,37 @@ class _ProjectScreenState extends State<ProjectScreen>
                           ),
                         )
                       : visibleNodes.isEmpty
-                          ? Center(
-                              child: Text(
-                                _searchManager.isSearching
-                                    ? AppStrings.get('noResults', widget.language)
-                                    : AppStrings.get('selectApkHint', widget.language),
-                                style: TextStyle(
-                                  color: widget.theme.textSecondary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              physics: const BouncingScrollPhysics(),
-                              itemCount: visibleNodes.length,
-                              itemBuilder: (context, index) {
-                                final node = visibleNodes[index];
-                                final isExpanded = _treeManager.expandedPaths
-                                    .contains(node.fullPath);
-
-                                return FileTile(
-                                  key: ValueKey(node.fullPath),
-                                  node: node,
-                                  isExpanded: isExpanded,
-                                  theme: widget.theme,
-                                  onTap: () => _handleFileTap(node),
-                                );
-                              },
+                      ? Center(
+                          child: Text(
+                            _searchManager.isSearching
+                                ? AppStrings.get('noResults', widget.language)
+                                : AppStrings.get(
+                                    'selectApkHint',
+                                    widget.language,
+                                  ),
+                            style: TextStyle(
+                              color: widget.theme.textSecondary,
+                              fontSize: 16,
                             ),
+                          ),
+                        )
+                      : ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: visibleNodes.length,
+                          itemBuilder: (context, index) {
+                            final node = visibleNodes[index];
+                            final isExpanded = _treeManager.expandedPaths
+                                .contains(node.fullPath);
+
+                            return FileTile(
+                              key: ValueKey(node.fullPath),
+                              node: node,
+                              isExpanded: isExpanded,
+                              theme: widget.theme,
+                              onTap: () => _handleFileTap(node),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),

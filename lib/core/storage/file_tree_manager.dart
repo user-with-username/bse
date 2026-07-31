@@ -41,19 +41,22 @@ class FileTreeManager {
     void traverse(List<FileNode> nodes) {
       for (final node in nodes) {
         if (node.isFile) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
+          results.add(
+            FileNode(
+              name: node.name,
+              fullPath: node.fullPath,
+              isDirectory: false,
+              children: const [],
+              depth: 0,
+            ),
+          );
         }
         if (node.isDirectory) {
           traverse(node.children);
         }
       }
     }
+
     traverse(rootNodes);
     return results;
   }
@@ -65,19 +68,22 @@ class FileTreeManager {
     void traverse(List<FileNode> nodes) {
       for (final node in nodes) {
         if (node.isFile && node.name.toLowerCase().contains(lowerQuery)) {
-          results.add(FileNode(
-            name: node.name,
-            fullPath: node.fullPath,
-            isDirectory: false,
-            children: const [],
-            depth: 0,
-          ));
+          results.add(
+            FileNode(
+              name: node.name,
+              fullPath: node.fullPath,
+              isDirectory: false,
+              children: const [],
+              depth: 0,
+            ),
+          );
         }
         if (node.isDirectory) {
           traverse(node.children);
         }
       }
     }
+
     traverse(rootNodes);
     return results;
   }
