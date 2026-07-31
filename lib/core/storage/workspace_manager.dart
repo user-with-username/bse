@@ -137,7 +137,9 @@ class WorkspaceManager {
     }
   }
 
-  static Future<Map<String, dynamic>?> readModContent(String projectName) async {
+  static Future<Map<String, dynamic>?> readModContent(
+    String projectName,
+  ) async {
     final projectPath = await getProjectPath(projectName);
 
     if (projectPath == null) {

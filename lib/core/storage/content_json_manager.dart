@@ -92,8 +92,8 @@ class ContentJsonManager {
       final versionStr = gv.toString();
 
       if (versionStr.length >= 3) {
-        return '${versionStr.substring(0,1)}.'
-            '${versionStr.substring(1,2)}.'
+        return '${versionStr.substring(0, 1)}.'
+            '${versionStr.substring(1, 2)}.'
             '${versionStr.substring(2)}';
       }
 
