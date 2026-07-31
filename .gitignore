@@ -49,3 +49,4 @@ android/app/build/
 android/.idea/
 android/captures/
 android/build/
+android/.kotlin/
