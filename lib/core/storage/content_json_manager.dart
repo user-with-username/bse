@@ -1,15 +1,14 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
-import 'package:saf/saf.dart';
+import 'dart:typed_data';
+
 import '../models/csv_delta.dart';
+import 'workspace_fs.dart';
 
 class ContentJsonManager {
   final String projectDirectoryUri;
-  final Saf _saf = Saf();
+  final WorkspaceFs _fs;
 
-  ContentJsonManager(this.projectDirectoryUri);
-
-  String get contentFilePath => '$projectDirectoryUri%2Fcontent.json';
+  ContentJsonManager(this.projectDirectoryUri, this._fs);
 
   static Future<void> createMinimalContent(
     String projectDirectoryUri, {
@@ -17,9 +16,8 @@ class ContentJsonManager {
     String? description,
     String? gameVersion,
     required String modId,
+    required WorkspaceFs fs,
   }) async {
-    final saf = Saf();
-
     final content = _buildMinimalContentJson(
       name: name,
       description: description,
@@ -28,19 +26,17 @@ class ContentJsonManager {
     );
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(content);
-    final bytes = Uint8List.fromList(utf8.encode(jsonString));
 
-    await saf.writeFileBytes(
+    await fs.write(
       projectDirectoryUri,
       'content.json',
-      'application/json',
-      bytes,
+      Uint8List.fromList(utf8.encode(jsonString)),
     );
   }
 
   static Map<String, dynamic> _buildMinimalContentJson({
     required String name,
-    required dynamic description,
+    dynamic description,
     String? gameVersion,
     required String modId,
   }) {
@@ -54,55 +50,56 @@ class ContentJsonManager {
 
   Future<Map<String, dynamic>> _readContent() async {
     try {
-      final exists = await _saf.exists(contentFilePath);
-      if (!exists) return {};
-      final bytes = await _saf.readFileBytes(contentFilePath);
-      final content = utf8.decode(bytes);
-      return jsonDecode(content) as Map<String, dynamic>;
-    } catch (e) {
+      final exists = await _fs.exists(projectDirectoryUri, 'content.json');
+
+      if (!exists) {
+        return {};
+      }
+
+      final bytes = await _fs.read(projectDirectoryUri, 'content.json');
+      return jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    } catch (_) {
       return {};
     }
   }
 
   Future<void> _writeContent(Map<String, dynamic> content) async {
     final jsonString = const JsonEncoder.withIndent('  ').convert(content);
-    final bytes = Uint8List.fromList(utf8.encode(jsonString));
 
-    final fileExists = await _saf.exists(contentFilePath);
-    if (fileExists) {
-      await _saf.delete(contentFilePath);
-    }
-
-    await _saf.writeFileBytes(
+    await _fs.write(
       projectDirectoryUri,
       'content.json',
-      'application/json',
-      bytes,
+      Uint8List.fromList(utf8.encode(jsonString)),
     );
   }
 
   Future<String> getTitle() async {
     final content = await _readContent();
     final title = content['@title'];
+
     if (title != null && title.toString().isNotEmpty) {
       return title.toString();
     }
+
     return 'Unknown Project';
   }
 
   Future<String> getGameVersion() async {
     final content = await _readContent();
     final gv = content['@gv'];
+
     if (gv != null) {
       final versionStr = gv.toString();
+
       if (versionStr.length >= 3) {
-        final major = versionStr.substring(0, 1);
-        final minor = versionStr.substring(1, 2);
-        final patch = versionStr.substring(2);
-        return '$major.$minor.$patch';
+        return '${versionStr.substring(0,1)}.'
+            '${versionStr.substring(1,2)}.'
+            '${versionStr.substring(2)}';
       }
+
       return versionStr;
     }
+
     return '0.0.0';
   }
 
@@ -120,19 +117,23 @@ class ContentJsonManager {
 
   Future<CsvDelta> loadDelta(String tableName) async {
     final content = await _readContent();
+
     if (content.containsKey(tableName)) {
       return CsvDelta.fromJson(content[tableName]);
     }
+
     return CsvDelta();
   }
 
   Future<void> saveDelta(String tableName, CsvDelta delta) async {
     final content = await _readContent();
+
     if (delta.isEmpty) {
       content.remove(tableName);
     } else {
       content[tableName] = delta.toJson();
     }
+
     await _writeContent(content);
   }
 
@@ -149,9 +150,12 @@ class ContentJsonManager {
       headers,
       rowNameMap,
     );
+
     final existing = await loadDelta(tableName);
     final merged = existing.merge(newDelta);
+
     await saveDelta(tableName, merged);
+
     return merged;
   }
 }

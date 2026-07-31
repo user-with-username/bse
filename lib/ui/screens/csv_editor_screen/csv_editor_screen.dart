@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:bse/core/constants/strings.dart';
 import 'package:bse/core/storage/content_json_manager.dart';
+import 'package:bse/core/storage/workspace_fs.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_editor_table.dart';
 import 'package:bse/ui/state/csv_autoscroll_controller.dart';
 import 'package:bse/ui/state/csv_cell_editor_controller.dart';
@@ -76,7 +77,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       columns: _columns,
       collapse: _collapse,
       layout: _layout,
-      contentManager: ContentJsonManager(widget.projectDir),
+      contentManager: ContentJsonManager(widget.projectDir, WorkspaceFs()),
       onDataChanged: _onDataChanged,
     );
     return _dataManager!;

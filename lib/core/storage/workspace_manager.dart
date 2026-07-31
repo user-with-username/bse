@@ -1,26 +1,28 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:saf/saf.dart';
 import 'package:uuid/uuid.dart';
+
 import 'settings_storage.dart';
 import 'content_json_manager.dart';
+import 'workspace_fs.dart';
 
 class WorkspaceManager {
-  static final _saf = Saf();
+  static final _fs = WorkspaceFs();
 
   static String? get workspacePath => SettingsStorage.workspacePath;
 
   static Future<String?> pickAndSaveWorkspace() async {
     try {
-      final directory = await _saf.pickDirectory();
-      if (directory != null) {
-        final uri = directory.uri;
+      final uri = await _fs.pickDirectory();
+
+      if (uri != null) {
         await SettingsStorage.saveWorkspacePath(uri);
         return uri;
       }
     } catch (e) {
       debugPrint('Error picking workspace: $e');
     }
+
     return null;
   }
 
@@ -28,86 +30,82 @@ class WorkspaceManager {
     if (workspacePath != null && workspacePath!.isNotEmpty) {
       return workspacePath;
     }
-    return await pickAndSaveWorkspace();
+
+    return pickAndSaveWorkspace();
   }
 
   static Future<List<String>> listProjects() async {
-    final uri = workspacePath;
-    if (uri == null || uri.isEmpty) return [];
+    final workspace = workspacePath;
+
+    if (workspace == null || workspace.isEmpty) {
+      return [];
+    }
 
     try {
-      final entries = await _saf.list(uri);
+      final entries = await _fs.list(workspace);
       final projects = <String>[];
 
       for (final entry in entries) {
-        if (entry.isDir == true) {
-          final contentUri = '$uri%2F${entry.name}%2Fcontent.json';
-          final exists = await _saf.exists(contentUri);
-          if (exists) {
-            try {
-              final bytes = await _saf.readFileBytes(contentUri);
-              final content = utf8.decode(bytes);
-              final jsonData = jsonDecode(content) as Map<String, dynamic>;
-              final projectName = jsonData['@title'] ?? entry.name;
-              projects.add(projectName);
-            } catch (e) {
-              projects.add(entry.name);
-            }
+        if (!entry.isDir) {
+          continue;
+        }
+
+        if (await _fs.exists(entry.uri, "content.json")) {
+          try {
+            final bytes = await _fs.read(entry.uri, "content.json");
+            final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+            projects.add(json['@title'] ?? entry.name);
+          } catch (_) {
+            projects.add(entry.name);
           }
         }
       }
 
       return projects;
     } catch (e) {
-      debugPrint('No projects found or error: $e');
+      debugPrint('List projects error: $e');
       return [];
     }
   }
 
-  static Future<void> clearWorkspace() async {
-    await SettingsStorage.clearWorkspacePath();
-  }
-
   static Future<String?> getProjectPath(String projectName) async {
-    final uri = workspacePath;
-    if (uri == null || uri.isEmpty) return null;
+    final workspace = workspacePath;
 
-    return await _findProjectFolderByTitle(projectName);
-  }
-
-  static Future<String?> _findProjectFolderByTitle(String projectTitle) async {
-    final uri = workspacePath;
-    if (uri == null || uri.isEmpty) return null;
-
-    try {
-      final entries = await _saf.list(uri);
-
-      for (final entry in entries) {
-        if (entry.isDir == true) {
-          final contentUri = '$uri%2F${entry.name}%2Fcontent.json';
-          final exists = await _saf.exists(contentUri);
-          if (exists) {
-            try {
-              final bytes = await _saf.readFileBytes(contentUri);
-              final content = utf8.decode(bytes);
-              final jsonData = jsonDecode(content) as Map<String, dynamic>;
-              if (jsonData['@title'] == projectTitle) {
-                return '$uri%2F${entry.name}';
-              }
-            } catch (e) {
-              continue;
-            }
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('Error finding project folder: $e');
+    if (workspace == null) {
+      return null;
     }
+
+    final entries = await _fs.list(workspace);
+
+    for (final entry in entries) {
+      if (!entry.isDir) {
+        continue;
+      }
+
+      if (!await _fs.exists(entry.uri, "content.json")) {
+        continue;
+      }
+
+      final bytes = await _fs.read(entry.uri, "content.json");
+      final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+
+      if (json['@title'] == projectName) {
+        return entry.uri;
+      }
+    }
+
     return null;
   }
 
   static Future<String?> getProjectVersion(String projectName) async {
-    return SettingsStorage.getProjectVersion(projectName);
+    final projectPath = await getProjectPath(projectName);
+    if (projectPath == null) return null;
+    final manager = ContentJsonManager(projectPath, _fs);
+    try {
+      return await manager.getGameVersion();
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<void> createProject(
@@ -115,49 +113,42 @@ class WorkspaceManager {
     String? description,
     String? gameVersion,
   }) async {
-    final uri = workspacePath;
-    if (uri == null || uri.isEmpty) {
+    final workspace = workspacePath;
+
+    if (workspace == null || workspace.isEmpty) {
       throw Exception('Workspace not selected');
     }
 
     final modId = const Uuid().v4();
-    final folderName = modId;
 
-    final projectDir = await _saf.mkdirp(uri, [folderName]);
+    final projectDir = await _fs.mkdir(workspace, modId);
 
     await ContentJsonManager.createMinimalContent(
-      projectDir.uri,
+      projectDir,
       name: name,
       description: description,
       gameVersion: gameVersion,
       modId: modId,
+      fs: _fs,
     );
 
     if (gameVersion != null && gameVersion.isNotEmpty) {
-      await SettingsStorage.saveProjectVersion(folderName, gameVersion);
+      await SettingsStorage.saveProjectVersion(modId, gameVersion);
     }
   }
 
-  static Future<Map<String, dynamic>?> readModContent(
-    String projectName,
-  ) async {
-    final uri = workspacePath;
-    if (uri == null || uri.isEmpty) return null;
+  static Future<Map<String, dynamic>?> readModContent(String projectName) async {
+    final projectPath = await getProjectPath(projectName);
 
-    final projectPath = await _findProjectFolderByTitle(projectName);
-    if (projectPath == null) return null;
-
-    final fileUri = '$projectPath%2Fcontent.json';
+    if (projectPath == null) {
+      return null;
+    }
 
     try {
-      final exists = await _saf.exists(fileUri);
-      if (!exists) return null;
-
-      final bytes = await _saf.readFileBytes(fileUri);
-      final content = utf8.decode(bytes);
-      return jsonDecode(content) as Map<String, dynamic>;
+      final bytes = await _fs.read(projectPath, "content.json");
+      return jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
     } catch (e) {
-      debugPrint('Error reading mod content: $e');
+      debugPrint('Error reading content: $e');
       return null;
     }
   }

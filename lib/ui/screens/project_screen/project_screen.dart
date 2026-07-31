@@ -1,5 +1,6 @@
 import 'package:bse/core/models/search_manager.dart';
 import 'package:bse/core/storage/file_tree_manager.dart';
+import 'package:bse/core/storage/workspace_fs.dart';
 
 import '../../../core/models/file_node.dart';
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class _ProjectScreenState extends State<ProjectScreen>
     _treeManager = FileTreeManager();
     _searchManager = SearchManager();
 
-    _contentManager = ContentJsonManager(widget.projectDir);
+    _contentManager = ContentJsonManager(widget.projectDir, WorkspaceFs());
 
     _fadeController = AnimationController(
       vsync: this,
