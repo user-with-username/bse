@@ -49,9 +49,16 @@ class ApiClient {
     }
   }
 
-  static Future<String?> downloadFile(String filePath) async {
+  static Future<String?> downloadFile(
+    String filePath, {
+    String? projectDir,
+  }) async {
     try {
-      final cached = await FileCache.get(filePath);
+      final cacheKey = projectDir != null 
+          ? '$projectDir/$filePath' 
+          : filePath;
+          
+      final cached = await FileCache.get(cacheKey);
       if (cached != null) return cached;
 
       final url = Uri.parse(
@@ -62,7 +69,7 @@ class ApiClient {
 
       if (response.statusCode != 200) return null;
 
-      return await FileCache.save(filePath, response.bodyBytes);
+      return await FileCache.save(cacheKey, response.bodyBytes);
     } catch (_) {
       return null;
     }

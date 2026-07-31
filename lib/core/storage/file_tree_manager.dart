@@ -2,13 +2,17 @@ import '../../../core/models/file_node.dart';
 import '../../../../core/api/api_client.dart';
 
 class FileTreeManager {
+  final String projectDir;
   List<FileNode> rootNodes = [];
   final Set<String> expandedPaths = {};
   int totalFiles = 0;
 
+  FileTreeManager(this.projectDir);
+
   Future<void> loadAssets() async {
     final rawPaths = await ApiClient.fetchProjectAssets();
     totalFiles = rawPaths.length;
+    
     rootNodes = FileNode.buildTree(rawPaths);
   }
 

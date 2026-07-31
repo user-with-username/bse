@@ -50,7 +50,7 @@ class _ProjectScreenState extends State<ProjectScreen>
   void initState() {
     super.initState();
 
-    _treeManager = FileTreeManager();
+    _treeManager = FileTreeManager(widget.projectDir);
     _searchManager = SearchManager();
 
     _contentManager = ContentJsonManager(widget.projectDir, WorkspaceFs());
@@ -138,7 +138,11 @@ class _ProjectScreenState extends State<ProjectScreen>
       });
 
       try {
-        final filePath = await ApiClient.downloadFile(node.fullPath);
+        final filePath = await ApiClient.downloadFile(
+          node.fullPath,
+          projectDir: widget.projectDir,
+        );
+        
         if (filePath != null && mounted) {
           Navigator.push(
             context,
