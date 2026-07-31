@@ -142,7 +142,7 @@ class _ProjectScreenState extends State<ProjectScreen>
           node.fullPath,
           projectDir: widget.projectDir,
         );
-        
+
         if (filePath != null && mounted) {
           Navigator.push(
             context,

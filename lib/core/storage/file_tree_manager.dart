@@ -12,7 +12,7 @@ class FileTreeManager {
   Future<void> loadAssets() async {
     final rawPaths = await ApiClient.fetchProjectAssets();
     totalFiles = rawPaths.length;
-    
+
     rootNodes = FileNode.buildTree(rawPaths);
   }
 

@@ -54,10 +54,8 @@ class ApiClient {
     String? projectDir,
   }) async {
     try {
-      final cacheKey = projectDir != null 
-          ? '$projectDir/$filePath' 
-          : filePath;
-          
+      final cacheKey = projectDir != null ? '$projectDir/$filePath' : filePath;
+
       final cached = await FileCache.get(cacheKey);
       if (cached != null) return cached;
 
