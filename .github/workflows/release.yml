@@ -108,12 +108,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: Release ${{ steps.version.outputs.version }}
-          body: |
-            Automated Android release.
-
-            Version: ${{ steps.version.outputs.version }}
-            Flutter: ${{ env.FLUTTER_VERSION }}
+          name: ${{ steps.version.outputs.version }}
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
