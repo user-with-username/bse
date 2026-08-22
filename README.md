@@ -7,6 +7,6 @@ This tool is intended for educational and private server use only. We do not con
 ## Contributing
 Idk, who is this crazy man who wanna to contribute. But if this guy exists — send pr, if everything is alright, i'll merge it
 
-# License
+## License
 
 MIT
