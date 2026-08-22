@@ -2,7 +2,6 @@ name: Release
 
 on:
   workflow_dispatch:
-
   push:
     branches:
       - main
@@ -24,42 +23,26 @@ jobs:
       PUB_CACHE: ${{ github.workspace }}/.pub-cache
 
     steps:
-      # ------------------------------------------------------------
-      # Checkout
-      # ------------------------------------------------------------
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # ------------------------------------------------------------
-      # Java
-      # ------------------------------------------------------------
-
-      - name: Setup Java
+      - name: Setup java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
 
-      # ------------------------------------------------------------
-      # Flutter
-      # ------------------------------------------------------------
-
-      - name: Setup Flutter
+      - name: Setup flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
-      # ------------------------------------------------------------
-      # Pub cache
-      # ------------------------------------------------------------
-
-      - name: Cache Pub
+      - name: Cache pub
         uses: actions/cache@v4
         with:
           path: ${{ env.PUB_CACHE }}
@@ -68,264 +51,72 @@ jobs:
             pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
             pub-${{ runner.os }}-
 
-      # ------------------------------------------------------------
-      # Shorebird
-      # ------------------------------------------------------------
-
       - name: Setup Shorebird
         uses: shorebirdtech/setup-shorebird@v1
         with:
           cache: true
 
-      # ------------------------------------------------------------
-      # Check environment
-      # ------------------------------------------------------------
-
-      - name: Check environment
-        run: |
-          set -eux
-
-          echo "========================================"
-          echo "Flutter"
-          echo "========================================"
-          flutter --version
-
-          echo "========================================"
-          echo "Dart"
-          echo "========================================"
-          dart --version
-
-          echo "========================================"
-          echo "Java"
-          echo "========================================"
-          java -version
-
-          echo "========================================"
-          echo "Shorebird"
-          echo "========================================"
-          which shorebird
-          shorebird --version
-
-          echo "========================================"
-          echo "Android"
-          echo "========================================"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-
-      # ------------------------------------------------------------
-      # Dependencies
-      # ------------------------------------------------------------
-
       - name: Flutter pub get
-        timeout-minutes: 15
-        run: |
-          set -eux
-          flutter pub get
-
-      # ------------------------------------------------------------
-      # Android toolchain
-      # ------------------------------------------------------------
-
-      - name: Flutter doctor
-        timeout-minutes: 10
-        run: |
-          flutter doctor -v
-
-      # ------------------------------------------------------------
-      # Bump version
-      #
-      # IMPORTANT:
-      # We do NOT push the version commit here.
-      # Pushing from the workflow would trigger another release workflow.
-      # ------------------------------------------------------------
+        run: flutter pub get
 
       - name: Bump version
-        id: bump
+        id: version
+        shell: bash
         run: |
-          set -eux
+          set -euo pipefail
 
-          CURRENT_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          current=$(awk '/^version:/ {print $2}' pubspec.yaml)
+          version=${current%%+*}
+          build=${current##*+}
 
-          VERSION_NUMBER="${CURRENT_VERSION%%+*}"
-
-          if [[ "$CURRENT_VERSION" == *"+"* ]]; then
-            BUILD="${CURRENT_VERSION##*+}"
-          else
-            BUILD="0"
+          if [[ "$current" != *"+"* ]]; then
+            build=0
           fi
 
-          MAJOR=$(echo "$VERSION_NUMBER" | cut -d. -f1)
-          MINOR=$(echo "$VERSION_NUMBER" | cut -d. -f2)
-          PATCH=$(echo "$VERSION_NUMBER" | cut -d. -f3)
+          new_build=$((build + 1))
+          new_version="${version}+${new_build}"
 
-          NEW_BUILD=$((BUILD + 1))
-          NEW_VERSION="$MAJOR.$MINOR.$PATCH+$NEW_BUILD"
+          sed -i "s/^version:.*/version: $new_version/" pubspec.yaml
 
-          echo "Current version: $CURRENT_VERSION"
-          echo "New version: $NEW_VERSION"
-
-          sed -i "s/^version:.*/version: $NEW_VERSION/" pubspec.yaml
-
-          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "version=$new_version" >> "$GITHUB_OUTPUT"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git add pubspec.yaml
+          git commit -m "chore: bump version to $new_version [skip ci]"
 
-          git commit \
-            -m "chore: bump version to $NEW_VERSION [skip ci]" \
-            || echo "Nothing to commit"
-
-      # ------------------------------------------------------------
-      # Heartbeat
-      #
-      # This runs in the background while Shorebird builds.
-      # If the runner is alive but Shorebird is silent,
-      # we'll see timestamps in the log.
-      # ------------------------------------------------------------
-
-      - name: Start build heartbeat
-        run: |
-          (
-            while true; do
-              echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Shorebird build still running..."
-              sleep 30
-            done
-          ) > "$RUNNER_TEMP/shorebird-heartbeat.log" 2>&1 &
-
-          echo $! > "$RUNNER_TEMP/shorebird-heartbeat.pid"
-
-      # ------------------------------------------------------------
-      # Shorebird release
-      #
-      # IMPORTANT:
-      # Do NOT pass --flutter-version here.
-      #
-      # Flutter has already been installed above.
-      # ------------------------------------------------------------
-
-      - name: Shorebird release Android
-        timeout-minutes: 100
+      - name: Release android
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_API_KEY }}
         run: |
-          set -euxo pipefail
-
-          echo "========================================"
-          echo "Starting Shorebird release"
-          echo "========================================"
-
-          date -u
-
-          flutter --version
-          shorebird --version
-
-          echo "========================================"
-          echo "Running Shorebird..."
-          echo "========================================"
-
+          set -euo pipefail
           shorebird release android \
             --artifact=apk \
             --verbose
 
-          EXIT_CODE=$?
-
-          echo "========================================"
-          echo "Shorebird finished"
-          echo "Exit code: $EXIT_CODE"
-          echo "========================================"
-
-          exit "$EXIT_CODE"
-
-      # ------------------------------------------------------------
-      # Stop heartbeat
-      # ------------------------------------------------------------
-
-      - name: Stop heartbeat
-        if: always()
+      - name: Verify apk exists
         run: |
-          if [ -f "$RUNNER_TEMP/shorebird-heartbeat.pid" ]; then
-            kill "$(cat "$RUNNER_TEMP/shorebird-heartbeat.pid")" || true
-          fi
+          set -euo pipefail
 
-          if [ -f "$RUNNER_TEMP/shorebird-heartbeat.log" ]; then
-            cat "$RUNNER_TEMP/shorebird-heartbeat.log"
-          fi
+          apk="build/app/outputs/flutter-apk/app-release.apk"
 
-      # ------------------------------------------------------------
-      # Verify APK
-      # ------------------------------------------------------------
+          test -f "$apk"
+          ls -lh "$apk"
 
-      - name: Verify APK
-        if: success()
-        run: |
-          set -eux
-
-          echo "Searching for APK..."
-
-          find . \
-            -type f \
-            -name "*.apk" \
-            -print
-
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK not found:"
-            echo "$APK"
-            exit 1
-          fi
-
-          echo "APK found:"
-          ls -lh "$APK"
-
-      # ------------------------------------------------------------
-      # Get release info
-      # ------------------------------------------------------------
-
-      - name: Get release info
-        if: success()
-        id: release_info
-        run: |
-          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
-
-          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
-
-          echo "Release version: $VERSION"
-
-      # ------------------------------------------------------------
-      # Create GitHub Release
-      # ------------------------------------------------------------
-
-      - name: Create GitHub Release
-        if: success()
+      - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.release_info.outputs.VERSION }}
-          name: Release ${{ steps.release_info.outputs.VERSION }}
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Release ${{ steps.version.outputs.version }}
           body: |
             Automated Android release.
 
-            Version: ${{ steps.release_info.outputs.VERSION }}
+            Version: ${{ steps.version.outputs.version }}
             Flutter: ${{ env.FLUTTER_VERSION }}
-          draft: false
-          prerelease: false
-          files: |
-            build/app/outputs/flutter-apk/app-release.apk
+          files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # ------------------------------------------------------------
-      # Push version bump AFTER successful release
-      #
-      # This is intentionally AFTER the build.
-      # The commit contains [skip ci], so it should not start another run.
-      # ------------------------------------------------------------
-
       - name: Push version bump
-        if: success()
-        run: |
-          set -eux
-
-          git push
+        run: git push
