@@ -9,6 +9,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
 
+    env:
+      FLUTTER_VERSION: "3.47.1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,19 +21,19 @@ jobs:
       - name: Setup java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
 
       - name: Setup flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.0'
-          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
 
       - name: Setup shorebird
         run: |
           curl -fsSL https://raw.githubusercontent.com/shorebirdtech/shorebird/main/install.sh | bash
-          echo "$HOME/.shorebird/bin" >> $GITHUB_PATH
+          echo "$HOME/.shorebird/bin" >> "$GITHUB_PATH"
 
       - name: Setup android sdk
         run: |
@@ -40,13 +43,16 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/android-sdk/cmdline-tools"
 
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q commandlinetools-linux-11076708_latest.zip -d /tmp/android-cmdline-tools
+
+          unzip -q commandlinetools-linux-11076708_latest.zip \
+            -d /tmp/android-cmdline-tools
 
           mv /tmp/android-cmdline-tools/cmdline-tools \
-             "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest"
+            "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest"
 
           echo "ANDROID_HOME=$GITHUB_WORKSPACE/android-sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$GITHUB_WORKSPACE/android-sdk" >> "$GITHUB_ENV"
+
           echo "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$GITHUB_WORKSPACE/android-sdk/platform-tools" >> "$GITHUB_PATH"
 
@@ -57,42 +63,59 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "ndk;26.3.11579264"
-            
+
       - name: Get dependencies
         run: flutter pub get
 
       - name: Bump version
         id: bump
         run: |
-          CURRENT_VERSION=$(grep 'version:' pubspec.yaml | awk '{print $2}')
-          MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
-          MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
-          PATCH=$(echo $CURRENT_VERSION | cut -d. -f3 | cut -d+ -f1)
-          BUILD=$(echo $CURRENT_VERSION | cut -d+ -f2)
+          CURRENT_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+
+          VERSION_NUMBER="${CURRENT_VERSION%%+*}"
+
+          if [[ "$CURRENT_VERSION" == *"+"* ]]; then
+            BUILD="${CURRENT_VERSION##*+}"
+          else
+            BUILD="0"
+          fi
+
+          MAJOR=$(echo "$VERSION_NUMBER" | cut -d. -f1)
+          MINOR=$(echo "$VERSION_NUMBER" | cut -d. -f2)
+          PATCH=$(echo "$VERSION_NUMBER" | cut -d. -f3)
 
           NEW_BUILD=$((BUILD + 1))
           NEW_VERSION="$MAJOR.$MINOR.$PATCH+$NEW_BUILD"
 
-          sed -i "s/version: .*/version: $NEW_VERSION/" pubspec.yaml
+          sed -i "s/^version:.*/version: $NEW_VERSION/" pubspec.yaml
 
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
           git add pubspec.yaml
-          git commit -m "chore: bump version to $NEW_VERSION [skip ci]"
-          git push
+
+          if git diff --cached --quiet; then
+            echo "No version changes to commit."
+          else
+            git commit -m "chore: bump version to $NEW_VERSION [skip ci]"
+            git push
+          fi
 
       - name: Build
-        run: shorebird release android --artifact=apk --flutter-version=3.29.0
+        run: |
+          shorebird release android \
+            --artifact=apk \
+            --flutter-version="${{ env.FLUTTER_VERSION }}"
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_API_KEY }}
 
       - name: Get info
         id: release_info
         run: |
-          VERSION=$(grep 'version:' pubspec.yaml | awk '{print $2}')
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Create release
         uses: softprops/action-gh-release@v1
