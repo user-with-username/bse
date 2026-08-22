@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:bse/core/models/cell_position.dart';
 import 'package:bse/ui/state/csv_search_controller.dart';
 import 'package:bse/ui/state/position_index.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/strings.dart';
 import 'highlighted_text_builder.dart';
