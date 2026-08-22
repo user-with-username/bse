@@ -5,11 +5,11 @@ import 'core/storage/settings_storage.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SettingsStorage.init();
-  runApp(const MyApp());
+  runApp(const App());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
