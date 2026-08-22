@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      FLUTTER_VERSION: "3.47.1"
+      FLUTTER_VERSION: "3.44.8"
 
     steps:
       - name: Checkout
@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+          cache: "gradle"
 
       - name: Setup flutter
         uses: subosito/flutter-action@v2
@@ -31,24 +32,26 @@ jobs:
           channel: "stable"
 
       - name: Setup shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Verify toolchain
         run: |
-          curl --proto '=https' --tlsv1.2 -fsSL \
-            https://raw.githubusercontent.com/shorebirdtech/shorebird/main/install.sh | bash
-
-          export PATH="$HOME/.shorebird/bin:$PATH"
-
-          echo "$HOME/.shorebird/bin" >> "$GITHUB_PATH"
-
+          flutter --version
+          dart --version
           shorebird --version
+          shorebird doctor
 
-      - name: Setup android sdk
+      - name: Setup sdk
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
 
           mkdir -p "$GITHUB_WORKSPACE/android-sdk/cmdline-tools"
 
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          wget -q \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
 
           unzip -q commandlinetools-linux-11076708_latest.zip \
             -d /tmp/android-cmdline-tools
@@ -72,8 +75,6 @@ jobs:
 
       - name: Get dependencies
         run: |
-          flutter --version
-          dart --version
           flutter pub get
 
       - name: Bump version
@@ -96,6 +97,9 @@ jobs:
           NEW_BUILD=$((BUILD + 1))
           NEW_VERSION="$MAJOR.$MINOR.$PATCH+$NEW_BUILD"
 
+          echo "Current version: $CURRENT_VERSION"
+          echo "New version: $NEW_VERSION"
+
           sed -i "s/^version:.*/version: $NEW_VERSION/" pubspec.yaml
 
           echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_OUTPUT"
@@ -112,12 +116,8 @@ jobs:
             git push
           fi
 
-      - name: Build
+      - name: Build release
         run: |
-          export PATH="$HOME/.shorebird/bin:$PATH"
-
-          shorebird --version
-
           shorebird release android \
             --artifact=apk \
             --flutter-version="${{ env.FLUTTER_VERSION }}"
