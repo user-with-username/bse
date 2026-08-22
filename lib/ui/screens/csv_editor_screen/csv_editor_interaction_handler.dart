@@ -8,6 +8,7 @@ import 'package:bse/ui/state/csv_selection_controller.dart';
 import 'package:bse/ui/state/csv_autoscroll_controller.dart';
 import 'package:bse/ui/state/position_index.dart';
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 class CsvInteractionHandler {

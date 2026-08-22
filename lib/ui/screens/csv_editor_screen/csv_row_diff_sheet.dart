@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'row_diff_view.dart';
