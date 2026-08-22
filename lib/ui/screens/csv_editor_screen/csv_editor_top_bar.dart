@@ -268,7 +268,6 @@ class _SearchFieldState extends State<_SearchField> {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
 
     _debounce = Timer(const Duration(milliseconds: 300), () {
-      // Only trigger search if length >= minSearchLength or empty
       if (value.length >= minSearchLength || value.isEmpty) {
         widget.onChanged(value);
       }
@@ -322,7 +321,6 @@ class _SearchFieldState extends State<_SearchField> {
               onChanged: _onSearchChanged,
             ),
           ),
-          // Показываем результаты только если есть результаты И длина запроса >= минимальной
           if (widget.searchController.hasResults &&
               widget.controller.text.length >= minSearchLength) ...[
             const SizedBox(width: 4),
