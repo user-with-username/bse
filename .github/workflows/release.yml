@@ -1,85 +1,149 @@
 name: Release
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     env:
       FLUTTER_VERSION: "3.44.8"
+      PUB_CACHE: ${{ github.workspace }}/.pub-cache
 
     steps:
+      # ------------------------------------------------------------
+      # Checkout
+      # ------------------------------------------------------------
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup java
+      # ------------------------------------------------------------
+      # Java
+      # ------------------------------------------------------------
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "17"
-          cache: "gradle"
+          cache: gradle
 
-      - name: Setup flutter
+      # ------------------------------------------------------------
+      # Flutter
+      # ------------------------------------------------------------
+
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: "stable"
+          channel: stable
+          cache: true
 
-      - name: Setup shorebird
+      # ------------------------------------------------------------
+      # Pub cache
+      # ------------------------------------------------------------
+
+      - name: Cache Pub
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+            pub-${{ runner.os }}-
+
+      # ------------------------------------------------------------
+      # Shorebird
+      # ------------------------------------------------------------
+
+      - name: Setup Shorebird
         uses: shorebirdtech/setup-shorebird@v1
         with:
           cache: true
 
-      - name: Verify toolchain
+      # ------------------------------------------------------------
+      # Check environment
+      # ------------------------------------------------------------
+
+      - name: Check environment
         run: |
+          set -eux
+
+          echo "========================================"
+          echo "Flutter"
+          echo "========================================"
           flutter --version
+
+          echo "========================================"
+          echo "Dart"
+          echo "========================================"
           dart --version
+
+          echo "========================================"
+          echo "Java"
+          echo "========================================"
+          java -version
+
+          echo "========================================"
+          echo "Shorebird"
+          echo "========================================"
+          which shorebird
           shorebird --version
-          shorebird doctor
 
-      - name: Setup sdk
+          echo "========================================"
+          echo "Android"
+          echo "========================================"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+
+      # ------------------------------------------------------------
+      # Dependencies
+      # ------------------------------------------------------------
+
+      - name: Flutter pub get
+        timeout-minutes: 15
         run: |
-          sudo apt-get update
-          sudo apt-get install -y unzip
-
-          mkdir -p "$GITHUB_WORKSPACE/android-sdk/cmdline-tools"
-
-          wget -q \
-            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-
-          unzip -q commandlinetools-linux-11076708_latest.zip \
-            -d /tmp/android-cmdline-tools
-
-          mv /tmp/android-cmdline-tools/cmdline-tools \
-            "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest"
-
-          echo "ANDROID_HOME=$GITHUB_WORKSPACE/android-sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$GITHUB_WORKSPACE/android-sdk" >> "$GITHUB_ENV"
-
-          echo "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$GITHUB_WORKSPACE/android-sdk/platform-tools" >> "$GITHUB_PATH"
-
-          yes | "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest/bin/sdkmanager" --licenses
-
-          "$GITHUB_WORKSPACE/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;26.3.11579264"
-
-      - name: Get dependencies
-        run: |
+          set -eux
           flutter pub get
+
+      # ------------------------------------------------------------
+      # Android toolchain
+      # ------------------------------------------------------------
+
+      - name: Flutter doctor
+        timeout-minutes: 10
+        run: |
+          flutter doctor -v
+
+      # ------------------------------------------------------------
+      # Bump version
+      #
+      # IMPORTANT:
+      # We do NOT push the version commit here.
+      # Pushing from the workflow would trigger another release workflow.
+      # ------------------------------------------------------------
 
       - name: Bump version
         id: bump
         run: |
+          set -eux
+
           CURRENT_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
 
           VERSION_NUMBER="${CURRENT_VERSION%%+*}"
@@ -109,36 +173,159 @@ jobs:
 
           git add pubspec.yaml
 
-          if git diff --cached --quiet; then
-            echo "No version changes to commit."
-          else
-            git commit -m "chore: bump version to $NEW_VERSION [skip ci]"
-            git push
-          fi
+          git commit \
+            -m "chore: bump version to $NEW_VERSION [skip ci]" \
+            || echo "Nothing to commit"
 
-      - name: Build release
+      # ------------------------------------------------------------
+      # Heartbeat
+      #
+      # This runs in the background while Shorebird builds.
+      # If the runner is alive but Shorebird is silent,
+      # we'll see timestamps in the log.
+      # ------------------------------------------------------------
+
+      - name: Start build heartbeat
         run: |
-          shorebird release android \
-            --artifact=apk \
-            --flutter-version="${{ env.FLUTTER_VERSION }}"
+          (
+            while true; do
+              echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Shorebird build still running..."
+              sleep 30
+            done
+          ) > "$RUNNER_TEMP/shorebird-heartbeat.log" 2>&1 &
+
+          echo $! > "$RUNNER_TEMP/shorebird-heartbeat.pid"
+
+      # ------------------------------------------------------------
+      # Shorebird release
+      #
+      # IMPORTANT:
+      # Do NOT pass --flutter-version here.
+      #
+      # Flutter has already been installed above.
+      # ------------------------------------------------------------
+
+      - name: Shorebird release Android
+        timeout-minutes: 100
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_API_KEY }}
+        run: |
+          set -euxo pipefail
 
-      - name: Get info
+          echo "========================================"
+          echo "Starting Shorebird release"
+          echo "========================================"
+
+          date -u
+
+          flutter --version
+          shorebird --version
+
+          echo "========================================"
+          echo "Running Shorebird..."
+          echo "========================================"
+
+          shorebird release android \
+            --artifact=apk \
+            --verbose
+
+          EXIT_CODE=$?
+
+          echo "========================================"
+          echo "Shorebird finished"
+          echo "Exit code: $EXIT_CODE"
+          echo "========================================"
+
+          exit "$EXIT_CODE"
+
+      # ------------------------------------------------------------
+      # Stop heartbeat
+      # ------------------------------------------------------------
+
+      - name: Stop heartbeat
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/shorebird-heartbeat.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/shorebird-heartbeat.pid")" || true
+          fi
+
+          if [ -f "$RUNNER_TEMP/shorebird-heartbeat.log" ]; then
+            cat "$RUNNER_TEMP/shorebird-heartbeat.log"
+          fi
+
+      # ------------------------------------------------------------
+      # Verify APK
+      # ------------------------------------------------------------
+
+      - name: Verify APK
+        if: success()
+        run: |
+          set -eux
+
+          echo "Searching for APK..."
+
+          find . \
+            -type f \
+            -name "*.apk" \
+            -print
+
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK not found:"
+            echo "$APK"
+            exit 1
+          fi
+
+          echo "APK found:"
+          ls -lh "$APK"
+
+      # ------------------------------------------------------------
+      # Get release info
+      # ------------------------------------------------------------
+
+      - name: Get release info
+        if: success()
         id: release_info
         run: |
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Create release
-        uses: softprops/action-gh-release@v1
+          echo "Release version: $VERSION"
+
+      # ------------------------------------------------------------
+      # Create GitHub Release
+      # ------------------------------------------------------------
+
+      - name: Create GitHub Release
+        if: success()
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.release_info.outputs.VERSION }}
           name: Release ${{ steps.release_info.outputs.VERSION }}
-          body: ""
+          body: |
+            Automated Android release.
+
+            Version: ${{ steps.release_info.outputs.VERSION }}
+            Flutter: ${{ env.FLUTTER_VERSION }}
           draft: false
           prerelease: false
           files: |
             build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ------------------------------------------------------------
+      # Push version bump AFTER successful release
+      #
+      # This is intentionally AFTER the build.
+      # The commit contains [skip ci], so it should not start another run.
+      # ------------------------------------------------------------
+
+      - name: Push version bump
+        if: success()
+        run: |
+          set -eux
+
+          git push
