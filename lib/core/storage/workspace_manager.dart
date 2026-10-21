@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
@@ -14,11 +15,11 @@ class WorkspaceManager {
 
   static Future<String?> pickAndSaveWorkspace() async {
     try {
-      final uri = await _fs.pickDirectory();
+      final path = await _fs.pickDirectory();
 
-      if (uri != null) {
-        await SettingsStorage.saveWorkspacePath(uri);
-        return uri;
+      if (path != null) {
+        await SettingsStorage.saveWorkspacePath(path);
+        return path;
       }
     } catch (e) {
       debugPrint('Error picking workspace: $e');
@@ -28,8 +29,14 @@ class WorkspaceManager {
   }
 
   static Future<String?> getOrSelectWorkspace() async {
-    if (workspacePath != null && workspacePath!.isNotEmpty) {
-      return workspacePath;
+    final existing = workspacePath;
+
+    if (existing != null && existing.isNotEmpty) {
+      if (Directory(existing).existsSync()) {
+        return existing;
+      }
+      debugPrint('Workspace path is invalid, resetting: $existing');
+      await SettingsStorage.clearWorkspacePath();
     }
 
     return pickAndSaveWorkspace();

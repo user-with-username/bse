@@ -10,16 +10,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  archive: ^3.6.0
-  permission_handler: ^11.3.1
+  archive: ^4.5.2
+  permission_handler: ^13.0.2
   path_provider: ^2.1.2
-  two_dimensional_scrollables: ^0.2.0
+  two_dimensional_scrollables: ^0.5.5
   csv: ^6.0.0
-  file_picker: ^8.0.0
+  file_picker: ^13.1.0
   shared_preferences: ^2.2.2
   uuid: ^4.6.0
   path: ^1.9.1
   http: ^1.6.0
+
 
 dev_dependencies:
   flutter_test:

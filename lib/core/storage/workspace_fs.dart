@@ -1,60 +1,78 @@
-import 'package:flutter/services.dart';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart' as fp;
+import 'package:path/path.dart' as p;
 
 class FsEntry {
+  /// На Windows это обычный путь: `C:\Users\...\mods\my_mod`.
   final String uri;
   final String name;
   final bool isDir;
 
   FsEntry({required this.uri, required this.name, required this.isDir});
 
-  factory FsEntry.fromMap(Map<dynamic, dynamic> map) {
-    return FsEntry(uri: map['uri'], name: map['name'], isDir: map['isDir']);
-  }
+  @override
+  String toString() => 'FsEntry(uri: $uri, name: $name, isDir: $isDir)';
 }
 
 class WorkspaceFs {
-  static const _channel = MethodChannel('workspace_fs');
-
   Future<String?> pickDirectory() async {
-    return await _channel.invokeMethod<String>('pickDirectory');
+    try {
+final path = await fp.FilePicker.getDirectoryPath(
+  dialogTitle: 'Выберите рабочую папку',
+  windowsOptions: const fp.WindowsOptions(lockParentWindow: true),
+);
+      if (path == null || path.isEmpty) return null;
+      return p.normalize(path);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<List<FsEntry>> list(String uri) async {
-    final result = await _channel.invokeMethod<List>('list', {'uri': uri});
+    final dir = Directory(uri);
+    if (!await dir.exists()) return const [];
 
-    return result?.map((e) => FsEntry.fromMap(e)).toList() ?? [];
-  }
-
-  Future<String> mkdir(String parent, String name) async {
-    final result = await _channel.invokeMethod<String>('mkdir', {
-      'parent': parent,
-      'name': name,
-    });
-    if (result == null) throw Exception('Failed to create directory');
+    final result = <FsEntry>[];
+    await for (final entity in dir.list(followLinks: false)) {
+      final isDir = entity is Directory;
+      result.add(
+        FsEntry(
+          uri: entity.path,
+          name: p.basename(entity.path),
+          isDir: isDir,
+        ),
+      );
+    }
     return result;
   }
 
+  Future<String> mkdir(String parent, String name) async {
+    final fullPath = p.join(parent, name);
+    await Directory(fullPath).create(recursive: true);
+    return fullPath;
+  }
+
   Future<bool> exists(String parent, String name) async {
-    return await _channel.invokeMethod<bool>('exists', {
-          'parent': parent,
-          'name': name,
-        }) ??
-        false;
+    final fullPath = p.join(parent, name);
+    if (await File(fullPath).exists()) return true;
+    return Directory(fullPath).exists();
   }
 
   Future<Uint8List> read(String parent, String name) async {
-    return await _channel.invokeMethod<Uint8List>('read', {
-          'parent': parent,
-          'name': name,
-        }) ??
-        Uint8List(0);
+    final fullPath = p.join(parent, name);
+    final file = File(fullPath);
+    if (!await file.exists()) {
+      throw Exception('File not found: $name');
+    }
+    return file.readAsBytes();
   }
 
   Future<void> write(String parent, String name, Uint8List data) async {
-    await _channel.invokeMethod('write', {
-      'parent': parent,
-      'name': name,
-      'data': data,
-    });
+    final fullPath = p.join(parent, name);
+    final file = File(fullPath);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(data, flush: true);
   }
 }
