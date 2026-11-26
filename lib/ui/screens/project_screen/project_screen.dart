@@ -13,6 +13,7 @@ import '../../../../core/storage/content_json_manager.dart';
 import '../../widgets/file_tile.dart';
 import 'project_screen_app_bar.dart';
 import '../csv_editor_screen/csv_editor_screen.dart';
+import '../sc_editor_screen/sc_editor_screen.dart';
 
 class ProjectScreen extends StatefulWidget {
   final String projectName;
@@ -133,41 +134,75 @@ class _ProjectScreenState extends State<ProjectScreen>
     if (node.isDirectory) {
       _toggleFolder(node.fullPath);
     } else if (node.name.endsWith('.csv')) {
-      if (_isDownloading) return;
-
-      setState(() {
-        _isDownloading = true;
+      await _openDownloadedFile(node, (filePath) {
+        return CsvEditorScreen(
+          fileName: node.name,
+          filePath: filePath,
+          fullPath: node.fullPath,
+          projectDir: widget.projectDir,
+          theme: widget.theme,
+          language: widget.language,
+        );
       });
+    } else if (node.name.endsWith('.sc')) {
+      await _openDownloadedFile(
+        node,
+        (filePath) {
+          return ScEditorScreen(
+            fileName: node.name,
+            filePath: filePath,
+            theme: widget.theme,
+            language: widget.language,
+          );
+        },
+        extraRemotePaths: _companionScPaths(node.fullPath),
+      );
+    }
+  }
 
-      try {
-        final filePath = await ApiClient.downloadFile(
-          node.fullPath,
+  List<String> _companionScPaths(String fullPath) {
+    if (fullPath.endsWith('_tex.sc')) return const [];
+    if (!fullPath.endsWith('.sc')) return const [];
+    return [fullPath.replaceFirst(RegExp(r'\.sc$'), '_tex.sc')];
+  }
+
+  Future<void> _openDownloadedFile(
+    FileNode node,
+    Widget Function(String filePath) builder, {
+    List<String> extraRemotePaths = const [],
+  }) async {
+    if (_isDownloading) return;
+
+    setState(() {
+      _isDownloading = true;
+    });
+
+    try {
+      for (final extraPath in extraRemotePaths) {
+        await ApiClient.downloadFile(
+          extraPath,
           projectDir: widget.projectDir,
         );
+      }
 
-        if (filePath != null && mounted) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CsvEditorScreen(
-                fileName: node.name,
-                filePath: filePath,
-                fullPath: node.fullPath,
-                projectDir: widget.projectDir,
-                theme: widget.theme,
-                language: widget.language,
-              ),
-            ),
-          );
-        }
-      } catch (e) {
-        debugPrint('cannot download csv: $e');
-      } finally {
-        if (mounted) {
-          setState(() {
-            _isDownloading = false;
-          });
-        }
+      final filePath = await ApiClient.downloadFile(
+        node.fullPath,
+        projectDir: widget.projectDir,
+      );
+
+      if (filePath != null && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => builder(filePath)),
+        );
+      }
+    } catch (e) {
+      debugPrint('cannot download ${node.name}: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isDownloading = false;
+        });
       }
     }
   }

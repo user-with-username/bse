@@ -19,6 +19,26 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf(
+                    "-DANDROID_STL=c++_shared",
+                    "-DWK_PREFERRED_CPU_FEATURES=DEFAULT",
+                    "-DWK_BUILD_SHARED=OFF",
+                    "-DSC_FLASH_BUILD_TOOLS=OFF",
+                )
+                cppFlags += listOf("-fexceptions", "-frtti", "-Wno-error")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("../../native/CMakeLists.txt")
+        }
     }
 
     buildTypes {

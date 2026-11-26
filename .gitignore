@@ -50,3 +50,6 @@ android/.idea/
 android/captures/
 android/build/
 android/.kotlin/
+android/.cxx/
+android/app/.cxx/
+native/.deps/
