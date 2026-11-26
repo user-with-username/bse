@@ -165,7 +165,9 @@ class ScFlashDocument {
 
   void close() {
     if (_handle == nullptr) return;
-    final closeFn = _lib.lookupFunction<_ScCloseNative, _ScCloseDart>('sc_close');
+    final closeFn = _lib.lookupFunction<_ScCloseNative, _ScCloseDart>(
+      'sc_close',
+    );
     closeFn(_handle);
     _handle = nullptr;
   }

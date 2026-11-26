@@ -33,7 +33,9 @@ class _ScEditorScreenState extends BaseEditorState<ScEditorScreen> {
       errorMessage = null;
     });
     try {
-      final document = await Future(() => ScFlashDocument.open(widget.filePath));
+      final document = await Future(
+        () => ScFlashDocument.open(widget.filePath),
+      );
       if (!mounted) {
         document.close();
         return;
@@ -123,7 +125,8 @@ class _ScEditorScreenState extends BaseEditorState<ScEditorScreen> {
                                 ),
                                 border: InputBorder.none,
                               ),
-                              onChanged: (value) => setState(() => _query = value),
+                              onChanged: (value) =>
+                                  setState(() => _query = value),
                             )
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +170,10 @@ class _ScEditorScreenState extends BaseEditorState<ScEditorScreen> {
                       onPressed: isLoading ? null : _toggleSearch,
                     ),
                     IconButton(
-                      icon: Icon(Icons.close, color: widget.theme.textSecondary),
+                      icon: Icon(
+                        Icons.close,
+                        color: widget.theme.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -256,7 +262,10 @@ class _ScEditorScreenState extends BaseEditorState<ScEditorScreen> {
                 ),
                 const SizedBox(height: 16),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320, maxHeight: 320),
+                  constraints: const BoxConstraints(
+                    maxWidth: 320,
+                    maxHeight: 320,
+                  ),
                   child: FutureBuilder<ui.Image>(
                     future: _imageFor(sprite),
                     builder: (context, snapshot) {

@@ -145,18 +145,14 @@ class _ProjectScreenState extends State<ProjectScreen>
         );
       });
     } else if (node.name.endsWith('.sc')) {
-      await _openDownloadedFile(
-        node,
-        (filePath) {
-          return ScEditorScreen(
-            fileName: node.name,
-            filePath: filePath,
-            theme: widget.theme,
-            language: widget.language,
-          );
-        },
-        extraRemotePaths: _companionScPaths(node.fullPath),
-      );
+      await _openDownloadedFile(node, (filePath) {
+        return ScEditorScreen(
+          fileName: node.name,
+          filePath: filePath,
+          theme: widget.theme,
+          language: widget.language,
+        );
+      }, extraRemotePaths: _companionScPaths(node.fullPath));
     }
   }
 
@@ -179,10 +175,7 @@ class _ProjectScreenState extends State<ProjectScreen>
 
     try {
       for (final extraPath in extraRemotePaths) {
-        await ApiClient.downloadFile(
-          extraPath,
-          projectDir: widget.projectDir,
-        );
+        await ApiClient.downloadFile(extraPath, projectDir: widget.projectDir);
       }
 
       final filePath = await ApiClient.downloadFile(
