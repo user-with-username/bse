@@ -8,7 +8,6 @@ enum FileTreeAction {
   createFile,
   createFolder,
   replaceFile,
-  delete,
 }
 
 Future<FileTreeAction?> showFileTreeActionsSheet({
@@ -29,40 +28,28 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
             FileTreeAction action,
             IconData icon,
             String label,
-            bool destructive,
           })>[
             if (isFile)
               (
                 action: FileTreeAction.replaceFile,
                 icon: Icons.swap_horiz_rounded,
                 label: AppStrings.get('treeReplaceFile', language),
-                destructive: false,
               ),
             (
               action: FileTreeAction.createFile,
               icon: Icons.note_add_outlined,
               label: AppStrings.get('treeCreateFile', language),
-              destructive: false,
             ),
             (
               action: FileTreeAction.createFolder,
               icon: Icons.create_new_folder_outlined,
               label: AppStrings.get('treeCreateFolder', language),
-              destructive: false,
             ),
             (
               action: FileTreeAction.importFiles,
               icon: Icons.file_upload_outlined,
               label: AppStrings.get('treeImportFiles', language),
-              destructive: false,
             ),
-            if (title != null)
-              (
-                action: FileTreeAction.delete,
-                icon: Icons.delete_outline_rounded,
-                label: AppStrings.get('treeDelete', language),
-                destructive: true,
-              ),
           ];
 
       return Padding(
@@ -107,21 +94,13 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        item.icon,
-                        size: 22,
-                        color: item.destructive
-                            ? Colors.red
-                            : theme.textSecondary,
-                      ),
+                      Icon(item.icon, size: 22, color: theme.textSecondary),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
                           item.label,
                           style: TextStyle(
-                            color: item.destructive
-                                ? Colors.red
-                                : theme.textPrimary,
+                            color: theme.textPrimary,
                             fontSize: 16,
                           ),
                         ),
@@ -129,9 +108,7 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 20,
-                        color: item.destructive
-                            ? Colors.red.withValues(alpha: 0.7)
-                            : theme.textSecondary.withValues(alpha: 0.5),
+                        color: theme.textSecondary.withValues(alpha: 0.5),
                       ),
                     ],
                   ),
@@ -142,60 +119,6 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
       );
     },
   );
-}
-
-Future<bool> confirmFileTreeDelete({
-  required BuildContext context,
-  required AppTheme theme,
-  required AppLanguage language,
-  required String name,
-  required bool isDirectory,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: theme.surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.border),
-      ),
-      title: Text(
-        AppStrings.get('treeDeleteTitle', language),
-        style: TextStyle(
-          color: theme.textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      content: Text(
-        AppStrings.get(
-          isDirectory ? 'treeDeleteFolderMessage' : 'treeDeleteFileMessage',
-          language,
-          args: [name],
-        ),
-        style: TextStyle(
-          color: theme.textSecondary,
-          fontSize: 13,
-          height: 1.4,
-        ),
-      ),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: theme.textSecondary),
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(AppStrings.get('sc_cancel', language)),
-        ),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Colors.red),
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(AppStrings.get('treeDelete', language)),
-        ),
-      ],
-    ),
-  );
-  return confirmed ?? false;
 }
 
 Future<String?> showFileTreeNameDialog({

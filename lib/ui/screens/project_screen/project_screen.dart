@@ -255,55 +255,6 @@ class _ProjectScreenState extends State<ProjectScreen>
       case FileTreeAction.replaceFile:
         if (node != null && node.isFile) await _replaceFile(node);
         break;
-      case FileTreeAction.delete:
-        if (node != null) await _deleteNode(node);
-        break;
-    }
-  }
-
-  Future<void> _deleteNode(FileNode node) async {
-    final confirmed = await confirmFileTreeDelete(
-      context: context,
-      theme: widget.theme,
-      language: widget.language,
-      name: node.name,
-      isDirectory: node.isDirectory,
-    );
-    if (!confirmed || !mounted) return;
-
-    final isLocal = await _contentManager.isLocalResourcePath(
-      node.fullPath,
-    );
-    if (!isLocal) {
-      if (!mounted) return;
-      _showMessage(
-        AppStrings.get('treeDeleteRemoteBlocked', widget.language),
-        isError: true,
-      );
-      return;
-    }
-
-    try {
-      await _contentManager.deleteResourceEntry(node.fullPath);
-      _treeManager.expandedPaths.removeWhere(
-        (path) => path == node.fullPath || path.startsWith('${node.fullPath}/'),
-      );
-      await _refreshTreeAfterMutation(_parentPath(node.fullPath));
-      if (!mounted) return;
-      _showMessage(
-        AppStrings.get(
-          'treeDeleted',
-          widget.language,
-          args: [node.name],
-        ),
-      );
-    } catch (e) {
-      debugPrint('Cannot delete ${node.fullPath}: $e');
-      if (!mounted) return;
-      _showMessage(
-        AppStrings.get('treeDeleteFailed', widget.language),
-        isError: true,
-      );
     }
   }
 

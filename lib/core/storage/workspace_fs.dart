@@ -66,14 +66,6 @@ class WorkspaceFs {
     });
   }
 
-  Future<bool> delete(String parent, String name) async {
-    final deleted = await _channel.invokeMethod<bool>('delete', {
-      'parent': parent,
-      'name': name,
-    });
-    return deleted ?? false;
-  }
-
   Future<void> readFile(String parent, String name, String targetPath) async {
     await _channel.invokeMethod('readFile', {
       'parent': parent,
