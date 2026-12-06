@@ -16,10 +16,16 @@ mixin _ScEditorTimelineFrameRulerMixin on _ScEditorScreenStateBase {
                 style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
                 decoration: InputDecoration(
                   hintText: tr('sc_frameLabelHint'),
-                  hintStyle: TextStyle(color: widget.theme.textSecondary, fontSize: 9),
+                  hintStyle: TextStyle(
+                    color: widget.theme.textSecondary,
+                    fontSize: 9,
+                  ),
                   isDense: true,
                   counterText: '',
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 7,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),
                     borderSide: BorderSide(color: widget.theme.border),
@@ -41,30 +47,43 @@ mixin _ScEditorTimelineFrameRulerMixin on _ScEditorScreenStateBase {
                 return ValueListenableBuilder<int>(
                   valueListenable: _playbackFrameIndexNotifier,
                   builder: (context, playbackFrameIndex, child) {
-                    final active = index == (_playing ? playbackFrameIndex : _frameIndex);
+                    final active =
+                        index == (_playing ? playbackFrameIndex : _frameIndex);
                     return GestureDetector(
                       onTap: () {
                         if (!mounted || _document == null) return;
-                        if (_frameSelectionMode || _selectedTimelineFrames.isNotEmpty) {
+                        if (_frameSelectionMode ||
+                            _selectedTimelineFrames.isNotEmpty) {
                           _toggleTimelineFrameSelection(index);
                           return;
                         }
                         _selectFrame(index);
-                        frameLabelController.text = _document!.frameLabel(_clipIndex, index);
+                        frameLabelController.text = _document!.frameLabel(
+                          _clipIndex,
+                          index,
+                        );
                       },
                       onDoubleTap: () => _selectTimelineFrameRange(index),
-                      onLongPressStart: (_) => _beginTimelineFrameRangeSelection(index),
+                      onLongPressStart: (_) =>
+                          _beginTimelineFrameRangeSelection(index),
                       onLongPressMoveUpdate: (details) {
-                        final offset = (details.localPosition.dx / 44.0).floor();
+                        final offset = (details.localPosition.dx / 44.0)
+                            .floor();
                         _extendTimelineFrameRangeSelection(index + offset);
                       },
                       child: Container(
                         width: 42,
-                        margin: const EdgeInsets.only(right: 2, top: 3, bottom: 3),
+                        margin: const EdgeInsets.only(
+                          right: 2,
+                          top: 3,
+                          bottom: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: multiSelected
                               ? widget.theme.textPrimary.withValues(alpha: 0.24)
-                              : active ? widget.theme.textPrimary : widget.theme.bg,
+                              : active
+                              ? widget.theme.textPrimary
+                              : widget.theme.bg,
                           border: Border.all(
                             color: multiSelected || active
                                 ? widget.theme.textPrimary
@@ -89,8 +108,8 @@ mixin _ScEditorTimelineFrameRulerMixin on _ScEditorScreenStateBase {
                                         color: multiSelected
                                             ? widget.theme.textPrimary
                                             : active
-                                                ? widget.theme.bg
-                                                : widget.theme.textPrimary,
+                                            ? widget.theme.bg
+                                            : widget.theme.textPrimary,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 9,
                                       ),
@@ -102,8 +121,8 @@ mixin _ScEditorTimelineFrameRulerMixin on _ScEditorScreenStateBase {
                                         color: multiSelected
                                             ? widget.theme.textPrimary
                                             : active
-                                                ? widget.theme.bg
-                                                : widget.theme.textSecondary,
+                                            ? widget.theme.bg
+                                            : widget.theme.textSecondary,
                                       ),
                                   ],
                                 ),

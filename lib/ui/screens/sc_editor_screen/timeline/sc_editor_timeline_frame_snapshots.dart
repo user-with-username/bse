@@ -3,26 +3,35 @@ part of '../sc_editor_screen.dart';
 mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
   @override
   _ScFrameLayerSnapshot _captureLayerSnapshot(
-    ScFlashDocument document, int clip, int frame, int layer,
+    ScFlashDocument document,
+    int clip,
+    int frame,
+    int layer,
   ) {
     final visible = document.isLayerVisible(clip, frame, layer);
     return _ScFrameLayerSnapshot(
       visible: visible,
       transform: visible ? document.layerTransform(clip, frame, layer) : null,
-      alpha: visible ? (document.layerAlpha(clip, frame, layer) ?? 100.0) : 100.0,
+      alpha: visible
+          ? (document.layerAlpha(clip, frame, layer) ?? 100.0)
+          : 100.0,
     );
   }
 
   @override
   void _applyLayerSnapshot(
-    ScFlashDocument document, int clip, int frame, int layer,
+    ScFlashDocument document,
+    int clip,
+    int frame,
+    int layer,
     _ScFrameLayerSnapshot snapshot,
   ) {
     final visibleNow = document.isLayerVisible(clip, frame, layer);
     if (snapshot.visible) {
       if (!visibleNow) document.setLayerVisible(clip, frame, layer, true);
       final transform = snapshot.transform;
-      if (transform != null) document.setLayerTransform(clip, frame, layer, transform);
+      if (transform != null)
+        document.setLayerTransform(clip, frame, layer, transform);
       document.setLayerAlpha(clip, frame, layer, snapshot.alpha);
     } else if (visibleNow) {
       document.setLayerVisible(clip, frame, layer, false);
@@ -30,18 +39,31 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  _ScFrameSnapshot _captureFrameSnapshot(ScFlashDocument document, int clip, int frame) {
+  _ScFrameSnapshot _captureFrameSnapshot(
+    ScFlashDocument document,
+    int clip,
+    int frame,
+  ) {
     final layerCount = document.layerCountFor(clip);
     final states = <_ScFrameLayerSnapshot>[];
     for (var layer = 0; layer < layerCount; layer++) {
       final visible = document.isLayerVisible(clip, frame, layer);
-      states.add(_ScFrameLayerSnapshot(
-        visible: visible,
-        transform: visible ? document.layerTransform(clip, frame, layer) : null,
-        alpha: visible ? (document.layerAlpha(clip, frame, layer) ?? 100.0) : 100.0,
-      ));
+      states.add(
+        _ScFrameLayerSnapshot(
+          visible: visible,
+          transform: visible
+              ? document.layerTransform(clip, frame, layer)
+              : null,
+          alpha: visible
+              ? (document.layerAlpha(clip, frame, layer) ?? 100.0)
+              : 100.0,
+        ),
+      );
     }
-    return _ScFrameSnapshot(label: document.frameLabel(clip, frame), layers: states);
+    return _ScFrameSnapshot(
+      label: document.frameLabel(clip, frame),
+      layers: states,
+    );
   }
 
   @override
@@ -52,13 +74,18 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
     _ScFrameSnapshot snapshot,
   ) {
     final layerCount = document.layerCountFor(clip);
-    for (var layer = 0; layer < layerCount && layer < snapshot.layers.length; layer++) {
+    for (
+      var layer = 0;
+      layer < layerCount && layer < snapshot.layers.length;
+      layer++
+    ) {
       final state = snapshot.layers[layer];
       final visibleNow = document.isLayerVisible(clip, frame, layer);
       if (state.visible) {
         if (!visibleNow) document.setLayerVisible(clip, frame, layer, true);
         final transform = state.transform;
-        if (transform != null) document.setLayerTransform(clip, frame, layer, transform);
+        if (transform != null)
+          document.setLayerTransform(clip, frame, layer, transform);
         document.setLayerAlpha(clip, frame, layer, state.alpha);
       } else if (visibleNow) {
         document.setLayerVisible(clip, frame, layer, false);
@@ -118,7 +145,9 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
       _frameSelectionAnchor = anchor;
       _selectedTimelineFrames
         ..clear()
-        ..addAll(List<int>.generate(last - first + 1, (index) => first + index));
+        ..addAll(
+          List<int>.generate(last - first + 1, (index) => first + index),
+        );
     });
   }
 
@@ -133,7 +162,9 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
     setState(() {
       _selectedTimelineFrames
         ..clear()
-        ..addAll(List<int>.generate(last - first + 1, (index) => first + index));
+        ..addAll(
+          List<int>.generate(last - first + 1, (index) => first + index),
+        );
     });
   }
 
@@ -154,7 +185,10 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
 
   @override
   void _clearTimelineFrameSelection() {
-    if (_selectedTimelineFrames.isEmpty && _frameSelectionAnchor == null && !_frameSelectionMode) return;
+    if (_selectedTimelineFrames.isEmpty &&
+        _frameSelectionAnchor == null &&
+        !_frameSelectionMode)
+      return;
     setState(() {
       _selectedTimelineFrames.clear();
       _frameSelectionAnchor = null;
@@ -170,7 +204,9 @@ mixin _ScEditorTimelineFrameSnapshotsMixin on _ScEditorScreenStateBase {
     _frameClipboard = selected
         .map((frame) => _captureFrameSnapshot(document, _clipIndex, frame))
         .toList(growable: false);
-    showEditorSnackBar(tr('sc_framesCopied', args: [_frameClipboard.length.toString()]));
+    showEditorSnackBar(
+      tr('sc_framesCopied', args: [_frameClipboard.length.toString()]),
+    );
   }
 
   @override

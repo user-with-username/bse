@@ -25,8 +25,12 @@ mixin _ScEditorBottomDockMixin on _ScEditorScreenStateBase {
         ),
         if (_document != null && _selectedLayer != null)
           _dockAction(
-            icon: _animationStudioOpen ? Icons.close : Icons.auto_awesome_motion,
-            label: _animationStudioOpen ? tr('sc_animationClose') : tr('sc_animate'),
+            icon: _animationStudioOpen
+                ? Icons.close
+                : Icons.auto_awesome_motion,
+            label: _animationStudioOpen
+                ? tr('sc_animationClose')
+                : tr('sc_animate'),
             onTap: () {
               if (_animationStudioOpen) {
                 setState(() => _animationStudioOpen = false);
@@ -38,8 +42,12 @@ mixin _ScEditorBottomDockMixin on _ScEditorScreenStateBase {
           ),
         if (_document != null && _frameCount > 1)
           _dockAction(
-            icon: (_playing || _pendingPreviewPlayback) ? Icons.stop_circle_outlined : Icons.play_circle_outline,
-            label: (_playing || _pendingPreviewPlayback) ? tr('sc_stop') : tr('sc_preview'),
+            icon: (_playing || _pendingPreviewPlayback)
+                ? Icons.stop_circle_outlined
+                : Icons.play_circle_outline,
+            label: (_playing || _pendingPreviewPlayback)
+                ? tr('sc_stop')
+                : tr('sc_preview'),
 
             onTap: _togglePlayback,
             emphasized: _playing || _pendingPreviewPlayback,
@@ -72,14 +80,20 @@ mixin _ScEditorBottomDockMixin on _ScEditorScreenStateBase {
             Icon(
               icon,
               size: 23,
-              color: iconColor ?? (emphasized ? widget.theme.textPrimary : widget.theme.textSecondary),
+              color:
+                  iconColor ??
+                  (emphasized
+                      ? widget.theme.textPrimary
+                      : widget.theme.textSecondary),
             ),
             const SizedBox(height: 3),
             Text(
               label,
               maxLines: 1,
               style: TextStyle(
-                color: emphasized ? widget.theme.textPrimary : widget.theme.textSecondary,
+                color: emphasized
+                    ? widget.theme.textPrimary
+                    : widget.theme.textSecondary,
                 fontSize: 10,
               ),
             ),

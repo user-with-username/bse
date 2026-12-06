@@ -6,14 +6,19 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
     final image = _stageImage!;
     final width = constraints.maxWidth;
     final viewportHeight = constraints.maxHeight;
-    if (!width.isFinite || !viewportHeight.isFinite || width <= 0 || viewportHeight <= 0) {
+    if (!width.isFinite ||
+        !viewportHeight.isFinite ||
+        width <= 0 ||
+        viewportHeight <= 0) {
       return const SizedBox.shrink();
     }
 
     final fitScale = width / image.width;
     final canvasHeight = image.height * fitScale;
-    if (!fitScale.isFinite || fitScale <= 0 ||
-        !canvasHeight.isFinite || canvasHeight <= 0) {
+    if (!fitScale.isFinite ||
+        fitScale <= 0 ||
+        !canvasHeight.isFinite ||
+        canvasHeight <= 0) {
       return const SizedBox.shrink();
     }
     _stageLastFitScale = fitScale;
@@ -37,10 +42,13 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
     final stageMaskPaths = dragUnderlay == null
         ? _stageMaskPaths
         : _stageDragUnderlayMaskPaths;
-    final dragTextFields = _stageDragPreviewTextFields ?? const <ScRenderedTextField>[];
+    final dragTextFields =
+        _stageDragPreviewTextFields ?? const <ScRenderedTextField>[];
     final dragTextMaskPaths = _stageDragPreviewMaskPaths;
     final double zoom = _stageTransformController.value
-        .getMaxScaleOnAxis().clamp(0.01, 100.0).toDouble();
+        .getMaxScaleOnAxis()
+        .clamp(0.01, 100.0)
+        .toDouble();
 
     return SizedBox(
       width: width,
@@ -53,7 +61,8 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
         onPointerCancel: _stagePointerEnd,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onDoubleTap: () => _stageTransformController.value = Matrix4.identity(),
+          onDoubleTap: () =>
+              _stageTransformController.value = Matrix4.identity(),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -112,27 +121,34 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
                                         maskPaths: stageMaskPaths,
                                         originX: _stageOriginX,
                                         originY: _stageOriginY,
-                                        pixelsPerSceneUnit: _stageRenderScale * fitScale,
+                                        pixelsPerSceneUnit:
+                                            _stageRenderScale * fitScale,
                                       ),
                                     ),
                                   ),
                                 ),
-                              if (dragPreview != null && dragRect != null && dragUnderlay != null)
+                              if (dragPreview != null &&
+                                  dragRect != null &&
+                                  dragUnderlay != null)
                                 ValueListenableBuilder<Rect?>(
-                                  valueListenable: _stageResizePreviewRectNotifier,
+                                  valueListenable:
+                                      _stageResizePreviewRectNotifier,
                                   builder: (context, resizeRect, _) {
                                     return ValueListenableBuilder<Offset>(
                                       valueListenable: _stageDragDeltaNotifier,
                                       builder: (context, delta, _) {
                                         final offset = delta / zoom;
                                         return Positioned.fromRect(
-                                          rect: resizeRect ?? dragRect.shift(offset),
+                                          rect:
+                                              resizeRect ??
+                                              dragRect.shift(offset),
                                           child: IgnorePointer(
                                             child: RepaintBoundary(
                                               child: RawImage(
                                                 image: dragPreview,
                                                 fit: BoxFit.fill,
-                                                filterQuality: FilterQuality.high,
+                                                filterQuality:
+                                                    FilterQuality.high,
                                               ),
                                             ),
                                           ),
@@ -141,25 +157,37 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
                                     );
                                   },
                                 ),
-                              if (dragTextFields.isNotEmpty && dragUnderlay != null)
+                              if (dragTextFields.isNotEmpty &&
+                                  dragUnderlay != null)
                                 ValueListenableBuilder<Rect?>(
-                                  valueListenable: _stageResizePreviewRectNotifier,
+                                  valueListenable:
+                                      _stageResizePreviewRectNotifier,
                                   builder: (context, resizeRect, _) {
-                                    final initialBounds = _stageResizeInitialBoundsInImage;
-                                    final previewBounds = _stageResizePreviewBoundsInImage;
-                                    final resizeScaleX = initialBounds != null &&
-                                            previewBounds != null && initialBounds.width > 0
-                                        ? previewBounds.width / initialBounds.width
+                                    final initialBounds =
+                                        _stageResizeInitialBoundsInImage;
+                                    final previewBounds =
+                                        _stageResizePreviewBoundsInImage;
+                                    final resizeScaleX =
+                                        initialBounds != null &&
+                                            previewBounds != null &&
+                                            initialBounds.width > 0
+                                        ? previewBounds.width /
+                                              initialBounds.width
                                         : 1.0;
-                                    final resizeScaleY = initialBounds != null &&
-                                            previewBounds != null && initialBounds.height > 0
-                                        ? previewBounds.height / initialBounds.height
+                                    final resizeScaleY =
+                                        initialBounds != null &&
+                                            previewBounds != null &&
+                                            initialBounds.height > 0
+                                        ? previewBounds.height /
+                                              initialBounds.height
                                         : 1.0;
                                     return ValueListenableBuilder<Offset>(
                                       valueListenable: _stageDragDeltaNotifier,
                                       builder: (context, delta, _) {
-                                        final pixelsPerSceneUnit = _stageRenderScale * fitScale * zoom;
-                                        final sceneTranslation = pixelsPerSceneUnit > 0
+                                        final pixelsPerSceneUnit =
+                                            _stageRenderScale * fitScale * zoom;
+                                        final sceneTranslation =
+                                            pixelsPerSceneUnit > 0
                                             ? Offset(
                                                 delta.dx / pixelsPerSceneUnit,
                                                 delta.dy / pixelsPerSceneUnit,
@@ -173,12 +201,17 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
                                                 maskPaths: dragTextMaskPaths,
                                                 originX: _stageOriginX,
                                                 originY: _stageOriginY,
-                                                pixelsPerSceneUnit: _stageRenderScale * fitScale,
-                                                sceneTranslation: sceneTranslation,
+                                                pixelsPerSceneUnit:
+                                                    _stageRenderScale *
+                                                    fitScale,
+                                                sceneTranslation:
+                                                    sceneTranslation,
                                                 sceneScaleX: resizeScaleX,
                                                 sceneScaleY: resizeScaleY,
-                                                sceneScaleAnchor: resizeRect != null &&
-                                                        initialBounds != null && previewBounds != null
+                                                sceneScaleAnchor:
+                                                    resizeRect != null &&
+                                                        initialBounds != null &&
+                                                        previewBounds != null
                                                     ? _stageResizeAnchorInScene
                                                     : null,
                                               ),
@@ -193,17 +226,26 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
                                 Positioned.fill(
                                   child: IgnorePointer(
                                     child: ValueListenableBuilder<Rect?>(
-                                      valueListenable: _stageResizePreviewRectNotifier,
+                                      valueListenable:
+                                          _stageResizePreviewRectNotifier,
                                       builder: (context, resizeRect, _) {
                                         return ValueListenableBuilder<Offset>(
-                                          valueListenable: _stageDragDeltaNotifier,
+                                          valueListenable:
+                                              _stageDragDeltaNotifier,
                                           builder: (context, delta, _) {
                                             final offset = delta / zoom;
                                             return CustomPaint(
-                                              painter: _ScSelectionOutlinePainter(
-                                                bounds: resizeRect ?? selectionBounds.shift(offset),
-                                                color: widget.theme.textPrimary,
-                                              ),
+                                              painter:
+                                                  _ScSelectionOutlinePainter(
+                                                    bounds:
+                                                        resizeRect ??
+                                                        selectionBounds.shift(
+                                                          offset,
+                                                        ),
+                                                    color: widget
+                                                        .theme
+                                                        .textPrimary,
+                                                  ),
                                             );
                                           },
                                         );
@@ -229,7 +271,9 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
   @override
   Widget _buildStageFallback() {
     if (_rendering) {
-      return Center(child: CircularProgressIndicator(color: widget.theme.textSecondary));
+      return Center(
+        child: CircularProgressIndicator(color: widget.theme.textSecondary),
+      );
     }
     return Center(
       child: Padding(
@@ -238,7 +282,9 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              _stageError != null ? Icons.error_outline : Icons.layers_clear_outlined,
+              _stageError != null
+                  ? Icons.error_outline
+                  : Icons.layers_clear_outlined,
               size: 30,
               color: widget.theme.textSecondary,
             ),
@@ -247,19 +293,23 @@ mixin _ScEditorStageImageUiMixin on _ScEditorScreenStateBase {
               _stageError != null
                   ? tr('sc_renderFrameFailed')
                   : _stageDiagnostics.hasWarnings
-                      ? tr('sc_renderContentFailed')
-                      : tr('sc_emptyFrame'),
+                  ? tr('sc_renderContentFailed')
+                  : tr('sc_emptyFrame'),
               textAlign: TextAlign.center,
               style: TextStyle(color: widget.theme.textPrimary, fontSize: 13),
             ),
             if (_stageError != null || _stageDiagnostics.hasWarnings) ...[
               const SizedBox(height: 6),
               Text(
-                _stageError ?? _stageDiagnostics.describe(language: widget.language),
+                _stageError ??
+                    _stageDiagnostics.describe(language: widget.language),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
+                style: TextStyle(
+                  color: widget.theme.textSecondary,
+                  fontSize: 10,
+                ),
               ),
             ],
           ],

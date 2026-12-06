@@ -4,7 +4,9 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
   @override
   Future<void> _previewMovieClip(int index) async {
     final document = _document;
-    if (_saving || index < 0 || document == null ||
+    if (_saving ||
+        index < 0 ||
+        document == null ||
         index >= document.movieClips.length) {
       return;
     }
@@ -16,16 +18,14 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
       }
       return;
     }
-    final frameCount = document.movieClips[index].frameCount.clamp(1, 65535).toInt();
+    final frameCount = document.movieClips[index].frameCount
+        .clamp(1, 65535)
+        .toInt();
 
     const previewDimension = 2048;
     _pendingPreviewPlayback = false;
     if (index != _clipIndex) {
-
-      await _activateClip(
-        index,
-        render: true,
-      );
+      await _activateClip(index, render: true);
     } else {
       setState(() {
         _selectedLayer = null;
@@ -35,7 +35,10 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
         _playbackFramesPrepared = false;
       });
       if (frameCount > 1) {
-        final prepared = await _preRenderClipFrames(index, maxDimension: previewDimension);
+        final prepared = await _preRenderClipFrames(
+          index,
+          maxDimension: previewDimension,
+        );
         if (!mounted || _document != document || _clipIndex != index) return;
         setState(() => _playbackFramesPrepared = prepared);
       }
@@ -44,11 +47,16 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
         maxDimension: frameCount > 1 ? previewDimension : 2048,
         invalidateFrameCache: false,
       );
-      while (mounted && _document == document && _clipIndex == index &&
+      while (mounted &&
+          _document == document &&
+          _clipIndex == index &&
           (_renderJobActive || _queuedRenderMaxDimension != null)) {
         await Future<void>.delayed(const Duration(milliseconds: 8));
       }
-      if (mounted && _document == document && _clipIndex == index && _clipLoading) {
+      if (mounted &&
+          _document == document &&
+          _clipIndex == index &&
+          _clipLoading) {
         setState(() => _clipLoading = false);
       }
     }
@@ -67,7 +75,8 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
     required int maxDimension,
   }) async {
     final document = _document;
-    if (document == null || clipIndex != _clipIndex || _frameCount <= 1) return true;
+    if (document == null || clipIndex != _clipIndex || _frameCount <= 1)
+      return true;
 
     final ticket = ++_clipPreloadTicket;
     final cacheEpoch = _stageFrameCacheEpoch;
@@ -82,7 +91,6 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
     });
 
     try {
-
       String? fingerprint;
       if (!_backgroundClipCacheDisabledForSession) {
         try {
@@ -92,22 +100,24 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
             maxDimension: maxDimension,
           );
         } catch (_) {
-
           fingerprint = null;
         }
       }
 
       if (fingerprint != null && fingerprint.isNotEmpty) {
-        final persistentFrames = await ScClipBackgroundPreparer.readCompletedClip(
-          fingerprint: fingerprint,
-          clipIndex: clipIndex,
-          maxDimension: maxDimension,
-          expectedFrames: totalFrames,
-        );
+        final persistentFrames =
+            await ScClipBackgroundPreparer.readCompletedClip(
+              fingerprint: fingerprint,
+              clipIndex: clipIndex,
+              maxDimension: maxDimension,
+              expectedFrames: totalFrames,
+            );
         if (persistentFrames != null && persistentFrames.isNotEmpty) {
           for (final prepared in persistentFrames) {
-            if (!mounted || ticket != _clipPreloadTicket ||
-                cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+            if (!mounted ||
+                ticket != _clipPreloadTicket ||
+                cacheEpoch != _stageFrameCacheEpoch ||
+                _document != document ||
                 _clipIndex != clipIndex) {
               return false;
             }
@@ -129,7 +139,11 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
                 fullyTransparent: diagnostics[7],
               ),
             );
-            final key = _stageFrameCacheKey(clipIndex, prepared.frameIndex, maxDimension);
+            final key = _stageFrameCacheKey(
+              clipIndex,
+              prepared.frameIndex,
+              maxDimension,
+            );
             _preRenderedStageFrames[key] = _CachedStageFrame(
               image: null,
               imageFile: prepared.imageFile,
@@ -145,7 +159,8 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
             if (prepared.imageFile != null) {
               _preRenderedDiskBytes += await prepared.imageFile!.length();
             }
-            if (prepared.frameIndex == 0 || prepared.frameIndex % 3 == 0 ||
+            if (prepared.frameIndex == 0 ||
+                prepared.frameIndex % 3 == 0 ||
                 prepared.frameIndex == totalFrames - 1) {
               if (mounted && ticket == _clipPreloadTicket) {
                 setState(() => _clipPreloadFrame = prepared.frameIndex + 1);
@@ -153,41 +168,48 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
             }
           }
           if (persistentFrames.length == totalFrames) return true;
-
         }
       }
 
       var directory = _stageFrameCacheDirectory;
       if (directory == null || !await directory.exists()) {
-
         _preRenderedStageFrames.clear();
         _preRenderedDiskBytes = 0;
-        directory = await Directory.systemTemp.createTemp('bse_sc_clip_frames_');
+        directory = await Directory.systemTemp.createTemp(
+          'bse_sc_clip_frames_',
+        );
         _stageFrameCacheDirectory = directory;
       }
       final cacheDirectory = directory;
 
       for (var frameIndex = 0; frameIndex < totalFrames; frameIndex++) {
-        if (!mounted || ticket != _clipPreloadTicket ||
-            cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+        if (!mounted ||
+            ticket != _clipPreloadTicket ||
+            cacheEpoch != _stageFrameCacheEpoch ||
+            _document != document ||
             _clipIndex != clipIndex) {
           return false;
         }
 
         final key = _stageFrameCacheKey(clipIndex, frameIndex, maxDimension);
         final existingPreRendered = _preRenderedStageFrames[key];
-        final existingFileUsable = existingPreRendered == null ||
+        final existingFileUsable =
+            existingPreRendered == null ||
             !existingPreRendered.hasImage ||
             (existingPreRendered.imageFile != null &&
                 await existingPreRendered.imageFile!.exists());
-        if (!mounted || ticket != _clipPreloadTicket ||
-            cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+        if (!mounted ||
+            ticket != _clipPreloadTicket ||
+            cacheEpoch != _stageFrameCacheEpoch ||
+            _document != document ||
             _clipIndex != clipIndex) {
           return false;
         }
         if (_stageFrameCache.containsKey(key) ||
             (existingPreRendered != null && existingFileUsable)) {
-          if (frameIndex == 0 || frameIndex % 3 == 0 || frameIndex == totalFrames - 1) {
+          if (frameIndex == 0 ||
+              frameIndex % 3 == 0 ||
+              frameIndex == totalFrames - 1) {
             if (mounted && ticket == _clipPreloadTicket) {
               setState(() => _clipPreloadFrame = frameIndex + 1);
             }
@@ -204,30 +226,43 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
         final image = rendered.image;
         File? imageFile;
         try {
-          if (!mounted || ticket != _clipPreloadTicket ||
-              cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+          if (!mounted ||
+              ticket != _clipPreloadTicket ||
+              cacheEpoch != _stageFrameCacheEpoch ||
+              _document != document ||
               _clipIndex != clipIndex) {
             return false;
           }
           if (image != null) {
-            final encoded = await image.toByteData(format: ui.ImageByteFormat.png);
-            if (encoded == null) throw StateError('Could not encode a pre-rendered MovieClip frame');
+            final encoded = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            if (encoded == null)
+              throw StateError(
+                'Could not encode a pre-rendered MovieClip frame',
+              );
             final bytes = encoded.buffer.asUint8List(
               encoded.offsetInBytes,
               encoded.lengthInBytes,
             );
-            if (!mounted || ticket != _clipPreloadTicket ||
-                cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+            if (!mounted ||
+                ticket != _clipPreloadTicket ||
+                cacheEpoch != _stageFrameCacheEpoch ||
+                _document != document ||
                 _clipIndex != clipIndex) {
               return false;
             }
             if (_preRenderedDiskBytes + bytes.length > maxPreRenderedBytes) {
               throw StateError('MovieClip frame cache exceeds 1 GiB');
             }
-            imageFile = File('${cacheDirectory.path}/clip_${clipIndex}_frame_${frameIndex}_dim_$maxDimension.png');
+            imageFile = File(
+              '${cacheDirectory.path}/clip_${clipIndex}_frame_${frameIndex}_dim_$maxDimension.png',
+            );
             await imageFile.writeAsBytes(bytes, flush: false);
-            if (!mounted || ticket != _clipPreloadTicket ||
-                cacheEpoch != _stageFrameCacheEpoch || _document != document ||
+            if (!mounted ||
+                ticket != _clipPreloadTicket ||
+                cacheEpoch != _stageFrameCacheEpoch ||
+                _document != document ||
                 _clipIndex != clipIndex) {
               return false;
             }
@@ -249,7 +284,9 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
           image?.dispose();
         }
 
-        if (frameIndex == 0 || frameIndex % 2 == 0 || frameIndex == totalFrames - 1) {
+        if (frameIndex == 0 ||
+            frameIndex % 2 == 0 ||
+            frameIndex == totalFrames - 1) {
           if (mounted && ticket == _clipPreloadTicket) {
             setState(() => _clipPreloadFrame = frameIndex + 1);
           }
@@ -259,8 +296,9 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
       }
       return true;
     } catch (error) {
-
-      if (!mounted || ticket != _clipPreloadTicket || cacheEpoch != _stageFrameCacheEpoch) {
+      if (!mounted ||
+          ticket != _clipPreloadTicket ||
+          cacheEpoch != _stageFrameCacheEpoch) {
         return false;
       }
 
@@ -269,10 +307,15 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
       final directory = _stageFrameCacheDirectory;
       _stageFrameCacheDirectory = null;
       if (directory != null) {
-        unawaited(directory.delete(recursive: true).catchError((_) => directory));
+        unawaited(
+          directory.delete(recursive: true).catchError((_) => directory),
+        );
       }
       if (mounted) {
-        showEditorSnackBar('Предварительный рендер не завершился: ${_localizedError(error)}', isError: true);
+        showEditorSnackBar(
+          'Предварительный рендер не завершился: ${_localizedError(error)}',
+          isError: true,
+        );
       }
       return false;
     } finally {
@@ -287,13 +330,12 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  Future<void> _activateClip(
-    int index, {
-    bool render = true,
-  }) async {
+  Future<void> _activateClip(int index, {bool render = true}) async {
     final document = _document;
-    if (document == null || _saving ||
-        index < 0 || index >= document.movieClips.length) {
+    if (document == null ||
+        _saving ||
+        index < 0 ||
+        index >= document.movieClips.length) {
       return;
     }
     final activationTicket = ++_clipActivationTicket;
@@ -349,12 +391,17 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
     });
 
     try {
-
-      if (!mounted || activationTicket != _clipActivationTicket || _document != document) return;
+      if (!mounted ||
+          activationTicket != _clipActivationTicket ||
+          _document != document)
+        return;
       var framesPrepared = false;
       if (render && frameCount > 1) {
         framesPrepared = await _preRenderClipFrames(index, maxDimension: 2048);
-        if (!mounted || activationTicket != _clipActivationTicket || _document != document) return;
+        if (!mounted ||
+            activationTicket != _clipActivationTicket ||
+            _document != document)
+          return;
       }
       setState(() {
         _playbackFramesPrepared = framesPrepared;
@@ -365,11 +412,15 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
       });
       if (render) {
         await _renderStage(maxDimension: 2048, invalidateFrameCache: false);
-        while (mounted && activationTicket == _clipActivationTicket && _document == document &&
+        while (mounted &&
+            activationTicket == _clipActivationTicket &&
+            _document == document &&
             (_renderJobActive || _queuedRenderMaxDimension != null)) {
           await Future<void>.delayed(const Duration(milliseconds: 8));
         }
-        if (mounted && activationTicket == _clipActivationTicket && _document == document) {
+        if (mounted &&
+            activationTicket == _clipActivationTicket &&
+            _document == document) {
           setState(() => _clipLoading = false);
         }
       }
@@ -397,7 +448,6 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
     final document = _document;
     if (document == null) return;
     if (fromPlayback) {
-
       _frameIndex = index;
       _playbackFrameIndexNotifier.value = index;
       _transform = _selectedLayer == null
@@ -414,7 +464,8 @@ mixin _ScEditorClipNavigationMixin on _ScEditorScreenStateBase {
             : document.layerTransform(_clipIndex, index, _selectedLayer!);
         _alpha = _selectedLayer == null
             ? 100.0
-            : (document.layerAlpha(_clipIndex, index, _selectedLayer!) ?? 100.0);
+            : (document.layerAlpha(_clipIndex, index, _selectedLayer!) ??
+                  100.0);
       });
       _playbackFrameIndexNotifier.value = index;
     }

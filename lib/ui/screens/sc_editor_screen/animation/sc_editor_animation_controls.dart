@@ -24,48 +24,71 @@ mixin _ScEditorAnimationControlsMixin on _ScEditorScreenStateBase {
           ),
           borderRadius: BorderRadius.circular(7),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: selected
-                ? widget.theme.textPrimary
-                : widget.theme.textSecondary),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(
-              color: selected
-                  ? widget.theme.textPrimary
-                  : widget.theme.textSecondary,
-              fontSize: 10,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 13,
+                color: selected
+                    ? widget.theme.textPrimary
+                    : widget.theme.textSecondary,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                color: selected
+                    ? widget.theme.textPrimary
+                    : widget.theme.textSecondary,
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
 
   @override
-  Widget _animationPropertyToggle(String label, bool value, VoidCallback onTap) {
+  Widget _animationPropertyToggle(
+    String label,
+    bool value,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(
-            value ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-            size: 14,
-            color: value ? widget.theme.textPrimary : widget.theme.textSecondary,
-          ),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(
-            color: value ? widget.theme.textPrimary : widget.theme.textSecondary,
-            fontSize: 9,
-          )),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              value
+                  ? Icons.check_box_rounded
+                  : Icons.check_box_outline_blank_rounded,
+              size: 14,
+              color: value
+                  ? widget.theme.textPrimary
+                  : widget.theme.textSecondary,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: value
+                    ? widget.theme.textPrimary
+                    : widget.theme.textSecondary,
+                fontSize: 9,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

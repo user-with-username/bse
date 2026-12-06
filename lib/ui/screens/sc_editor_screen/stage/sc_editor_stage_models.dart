@@ -7,9 +7,4 @@ class _StageDragSample {
   const _StageDragSample(this.elapsed, this.delta);
 }
 
-enum _StageResizeHandle {
-  topLeft,
-  topRight,
-  bottomLeft,
-  bottomRight,
-}
+enum _StageResizeHandle { topLeft, topRight, bottomLeft, bottomRight }

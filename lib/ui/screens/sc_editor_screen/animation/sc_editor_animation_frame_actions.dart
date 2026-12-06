@@ -37,36 +37,56 @@ mixin _ScEditorAnimationFrameActionsMixin on _ScEditorScreenStateBase {
             const SizedBox(height: 6),
             ListTile(
               dense: true,
-              leading: Icon(Icons.flag_outlined, color: widget.theme.textSecondary),
-              title: Text(tr('sc_animationSetStartAtFrame'),
-                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12)),
+              leading: Icon(
+                Icons.flag_outlined,
+                color: widget.theme.textSecondary,
+              ),
+              title: Text(
+                tr('sc_animationSetStartAtFrame'),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
+              ),
               onTap: () => Navigator.pop(sheetContext, 'start'),
             ),
             ListTile(
               dense: true,
               leading: Icon(Icons.flag, color: widget.theme.textSecondary),
-              title: Text(tr('sc_animationSetEndAtFrame'),
-                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12)),
+              title: Text(
+                tr('sc_animationSetEndAtFrame'),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
+              ),
               onTap: () => Navigator.pop(sheetContext, 'end'),
             ),
             Divider(height: 1, color: widget.theme.border),
             ListTile(
               dense: true,
-              leading: Icon(Icons.copy_outlined, color: widget.theme.textSecondary),
-              title: Text(tr('sc_duplicateFrame'),
-                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12)),
+              leading: Icon(
+                Icons.copy_outlined,
+                color: widget.theme.textSecondary,
+              ),
+              title: Text(
+                tr('sc_duplicateFrame'),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
+              ),
               onTap: () => Navigator.pop(sheetContext, 'duplicate'),
             ),
             ListTile(
               dense: true,
               enabled: _frameCount > 1,
-              leading: Icon(Icons.delete_outline,
-                color: _frameCount > 1 ? Colors.red : widget.theme.textSecondary),
-              title: Text(tr('sc_deleteFrame'),
+              leading: Icon(
+                Icons.delete_outline,
+                color: _frameCount > 1
+                    ? Colors.red
+                    : widget.theme.textSecondary,
+              ),
+              title: Text(
+                tr('sc_deleteFrame'),
                 style: TextStyle(
-                  color: _frameCount > 1 ? Colors.red : widget.theme.textSecondary,
+                  color: _frameCount > 1
+                      ? Colors.red
+                      : widget.theme.textSecondary,
                   fontSize: 12,
-                )),
+                ),
+              ),
               onTap: _frameCount > 1
                   ? () => Navigator.pop(sheetContext, 'delete')
                   : null,
@@ -83,7 +103,8 @@ mixin _ScEditorAnimationFrameActionsMixin on _ScEditorScreenStateBase {
     }
 
     final document = _document;
-    if (document == null || frame >= document.currentFrameCount(_clipIndex)) return;
+    if (document == null || frame >= document.currentFrameCount(_clipIndex))
+      return;
     setState(() {
       _frameIndex = frame;
       _transform = _selectedLayer == null
@@ -109,24 +130,44 @@ mixin _ScEditorAnimationFrameActionsMixin on _ScEditorScreenStateBase {
     bool enabled = true,
     Color? iconColor,
   }) {
-    final foreground = emphasized && enabled ? widget.theme.bg : widget.theme.textPrimary;
+    final foreground = emphasized && enabled
+        ? widget.theme.bg
+        : widget.theme.textPrimary;
     return Material(
-      color: emphasized && enabled ? widget.theme.textPrimary : Colors.transparent,
+      color: emphasized && enabled
+          ? widget.theme.textPrimary
+          : Colors.transparent,
       borderRadius: BorderRadius.circular(7),
       child: InkWell(
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(7),
         child: SizedBox(
           height: 32,
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 13, color: enabled ? (iconColor ?? foreground) : widget.theme.textSecondary),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: enabled ? foreground : widget.theme.textSecondary, fontSize: 9,
-                  fontWeight: FontWeight.w700)),
-            ),
-          ]),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 13,
+                color: enabled
+                    ? (iconColor ?? foreground)
+                    : widget.theme.textSecondary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: enabled ? foreground : widget.theme.textSecondary,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

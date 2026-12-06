@@ -17,7 +17,8 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
   }) {
     if (_applyingHistory) return;
     final nextStateToken = _nextHistoryStateToken++;
-    final canMerge = !_historyMergeBarrier &&
+    final canMerge =
+        !_historyMergeBarrier &&
         mergeKey != null &&
         _undoHistory.isNotEmpty &&
         _undoHistory.last.mergeKey == mergeKey;
@@ -26,15 +27,17 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
       entry.redo = redo;
       entry.afterStateToken = nextStateToken;
     } else {
-      _undoHistory.add(_EditorHistoryEntry(
-        label: label,
-        undo: undo,
-        redo: redo,
-        mergeKey: mergeKey,
-        dispose: dispose,
-        beforeStateToken: _historyStateToken,
-        afterStateToken: nextStateToken,
-      ));
+      _undoHistory.add(
+        _EditorHistoryEntry(
+          label: label,
+          undo: undo,
+          redo: redo,
+          mergeKey: mergeKey,
+          dispose: dispose,
+          beforeStateToken: _historyStateToken,
+          afterStateToken: nextStateToken,
+        ),
+      );
       if (_undoHistory.length > 80) {
         _releaseEditorHistoryEntry(_undoHistory.removeAt(0));
       }
@@ -51,9 +54,7 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
   void _releaseEditorHistoryEntry(_EditorHistoryEntry entry) {
     try {
       entry.dispose?.call();
-    } catch (_) {
-
-    }
+    } catch (_) {}
   }
 
   @override
@@ -76,7 +77,10 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
   Future<void> _undoEditor() async {
     if (!_canUndoEditor || _rendering || _clipLoading || _saving) return;
     final entry = _undoHistory.removeLast();
-    setState(() { _historyBusy = true; _historyRevision++; });
+    setState(() {
+      _historyBusy = true;
+      _historyRevision++;
+    });
     _applyingHistory = true;
     try {
       await entry.undo();
@@ -90,7 +94,11 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     } finally {
       _applyingHistory = false;
-      if (mounted) setState(() { _historyBusy = false; _historyRevision++; });
+      if (mounted)
+        setState(() {
+          _historyBusy = false;
+          _historyRevision++;
+        });
     }
   }
 
@@ -98,7 +106,10 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
   Future<void> _redoEditor() async {
     if (!_canRedoEditor || _rendering || _clipLoading || _saving) return;
     final entry = _redoHistory.removeLast();
-    setState(() { _historyBusy = true; _historyRevision++; });
+    setState(() {
+      _historyBusy = true;
+      _historyRevision++;
+    });
     _applyingHistory = true;
     try {
       await entry.redo();
@@ -112,17 +123,26 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     } finally {
       _applyingHistory = false;
-      if (mounted) setState(() { _historyBusy = false; _historyRevision++; });
+      if (mounted)
+        setState(() {
+          _historyBusy = false;
+          _historyRevision++;
+        });
     }
   }
 
   Future<void> _refreshEditorAfterHistory() async {
     final document = _document;
     if (document == null || !mounted) return;
-    final count = document.currentFrameCount(_clipIndex).clamp(1, 65535).toInt();
+    final count = document
+        .currentFrameCount(_clipIndex)
+        .clamp(1, 65535)
+        .toInt();
     final nextFrame = _frameIndex.clamp(0, count - 1).toInt();
     final wasLoaded = _layersLoadedClipIndex == _clipIndex;
-    final layers = wasLoaded ? await document.layersForAsync(_clipIndex) : const <ScLayerInfo>[];
+    final layers = wasLoaded
+        ? await document.layersForAsync(_clipIndex)
+        : const <ScLayerInfo>[];
     _invalidateAddPanelSymbols();
     if (wasLoaded) _ensureTimelineScrollControllers(layers.length);
     final selected = _selectedLayer == null || layers.isEmpty
@@ -134,9 +154,15 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
       _layers = layers;
       _layersLoadedClipIndex = wasLoaded ? _clipIndex : -1;
       _selectedLayer = selected;
-      _transform = selected == null ? null : document.layerTransform(_clipIndex, nextFrame, selected);
-      _alpha = selected == null ? 100.0 : (document.layerAlpha(_clipIndex, nextFrame, selected) ?? 100.0);
-      _selectedTimelineFrames.removeWhere((frame) => frame < 0 || frame >= count);
+      _transform = selected == null
+          ? null
+          : document.layerTransform(_clipIndex, nextFrame, selected);
+      _alpha = selected == null
+          ? 100.0
+          : (document.layerAlpha(_clipIndex, nextFrame, selected) ?? 100.0);
+      _selectedTimelineFrames.removeWhere(
+        (frame) => frame < 0 || frame >= count,
+      );
       _historyRevision++;
     });
     await _renderStage(maxDimension: 2048);
@@ -170,13 +196,15 @@ mixin _ScEditorHistoryMixin on _ScEditorScreenStateBase {
       'Could not replace Shape contents with image': 'sc_errorReplaceShape',
       'Could not replace symbol contents': 'sc_errorReplaceSymbol',
       'Could not find source or target symbol': 'sc_replaceSymbolNotFound',
-      'Source and target symbols must have the same type': 'sc_errorReplaceType',
+      'Source and target symbols must have the same type':
+          'sc_errorReplaceType',
       'Source and target must be editable MovieClips': 'sc_errorReplaceSymbol',
       'Could not create vector Shape': 'sc_errorVectorShape',
       'Could not update vector Shape': 'sc_errorVectorShape',
       'Invalid save target': 'sc_errorSaveDocument',
       'Unknown error while saving .sc': 'sc_errorSaveDocument',
-      'This SC version is newer than the versions supported by SupercellFlash': 'sc_errorUnsupportedScVersion',
+      'This SC version is newer than the versions supported by SupercellFlash':
+          'sc_errorUnsupportedScVersion',
       'Unknown error while loading .sc': 'sc_errorOpenDocument',
     };
     for (final entry in knownErrors.entries) {

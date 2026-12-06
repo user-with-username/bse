@@ -10,8 +10,12 @@ class _CheckerPatchPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (bounds.isEmpty) return;
     const cell = 18.0;
-    final base = theme.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE8E8E8);
-    final alt = theme.isDark ? const Color(0xFF232323) : const Color(0xFFDCDCDC);
+    final base = theme.isDark
+        ? const Color(0xFF1A1A1A)
+        : const Color(0xFFE8E8E8);
+    final alt = theme.isDark
+        ? const Color(0xFF232323)
+        : const Color(0xFFDCDCDC);
     final first = Paint()..color = base;
     final second = Paint()..color = alt;
     canvas.save();

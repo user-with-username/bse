@@ -5,9 +5,15 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
   Widget _buildPropertiesContent() {
     final layerIndex = _selectedLayer!;
     final transform = _transform;
-    final visible = _document!.isLayerVisible(_clipIndex, _frameIndex, layerIndex);
+    final visible = _document!.isLayerVisible(
+      _clipIndex,
+      _frameIndex,
+      layerIndex,
+    );
     final selectedSymbol = _document!.symbolById(_layers[layerIndex].symbolId);
-    final textField = selectedSymbol?.kind == 2 ? _document!.textFieldInfo(selectedSymbol!.id) : null;
+    final textField = selectedSymbol?.kind == 2
+        ? _document!.textFieldInfo(selectedSymbol!.id)
+        : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -18,14 +24,20 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
                 _layers[layerIndex].name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: widget.theme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: widget.theme.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             IconButton(
               tooltip: visible ? tr('sc_hideLayer') : tr('sc_showLayer'),
               onPressed: () => _toggleVisibility(layerIndex),
               icon: Icon(
-                visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                visible
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
                 color: widget.theme.textSecondary,
               ),
             ),
@@ -40,19 +52,61 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
               ),
               onSelected: (value) {
                 switch (value) {
-                  case 'rename': _renameLayer(layerIndex); break;
-                  case 'replace': _replaceLayerFromLibrary(); break;
-                  case 'replaceImage': _importImageFromDevice(replaceSelected: true); break;
-                  case 'up': unawaited(_moveLayer(layerIndex, -1)); break;
-                  case 'down': unawaited(_moveLayer(layerIndex, 1)); break;
+                  case 'rename':
+                    _renameLayer(layerIndex);
+                    break;
+                  case 'replace':
+                    _replaceLayerFromLibrary();
+                    break;
+                  case 'replaceImage':
+                    _importImageFromDevice(replaceSelected: true);
+                    break;
+                  case 'up':
+                    unawaited(_moveLayer(layerIndex, -1));
+                    break;
+                  case 'down':
+                    unawaited(_moveLayer(layerIndex, 1));
+                    break;
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(value: 'rename', child: Text(tr('sc_rename'), style: TextStyle(color: widget.theme.textPrimary))),
-                PopupMenuItem(value: 'replace', child: Text(tr('sc_replaceFromLibrary'), style: TextStyle(color: widget.theme.textPrimary))),
-                PopupMenuItem(value: 'replaceImage', child: Text(tr('sc_importAndReplace'), style: TextStyle(color: widget.theme.textPrimary))),
-                PopupMenuItem(value: 'up', enabled: layerIndex > 0, child: Text(tr('sc_moveUp'), style: TextStyle(color: widget.theme.textPrimary))),
-                PopupMenuItem(value: 'down', enabled: layerIndex < _layers.length - 1, child: Text(tr('sc_moveDown'), style: TextStyle(color: widget.theme.textPrimary))),
+                PopupMenuItem(
+                  value: 'rename',
+                  child: Text(
+                    tr('sc_rename'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'replace',
+                  child: Text(
+                    tr('sc_replaceFromLibrary'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'replaceImage',
+                  child: Text(
+                    tr('sc_importAndReplace'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'up',
+                  enabled: layerIndex > 0,
+                  child: Text(
+                    tr('sc_moveUp'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'down',
+                  enabled: layerIndex < _layers.length - 1,
+                  child: Text(
+                    tr('sc_moveDown'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
+                ),
               ],
             ),
           ],
@@ -73,24 +127,62 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
                 ),
                 onSelected: (type) => unawaited(_createMovieClipModifier(type)),
                 itemBuilder: (context) => [
-                  PopupMenuItem(value: 38, child: Text(tr('sc_maskModifierType'), style: TextStyle(color: widget.theme.textPrimary))),
-                  PopupMenuItem(value: 39, child: Text(tr('sc_maskedModifierType'), style: TextStyle(color: widget.theme.textPrimary))),
-                  PopupMenuItem(value: 40, child: Text(tr('sc_unmaskedModifierType'), style: TextStyle(color: widget.theme.textPrimary))),
+                  PopupMenuItem(
+                    value: 38,
+                    child: Text(
+                      tr('sc_maskModifierType'),
+                      style: TextStyle(color: widget.theme.textPrimary),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 39,
+                    child: Text(
+                      tr('sc_maskedModifierType'),
+                      style: TextStyle(color: widget.theme.textPrimary),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 40,
+                    child: Text(
+                      tr('sc_unmaskedModifierType'),
+                      style: TextStyle(color: widget.theme.textPrimary),
+                    ),
+                  ),
                 ],
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.theme.bg,
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(color: widget.theme.border),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.layers_outlined, size: 15, color: widget.theme.textSecondary),
-                    const SizedBox(width: 6),
-                    Text(tr('sc_addMaskModifier'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-                    const SizedBox(width: 5),
-                    Icon(Icons.expand_more, size: 15, color: widget.theme.textSecondary),
-                  ]),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.layers_outlined,
+                        size: 15,
+                        color: widget.theme.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        tr('sc_addMaskModifier'),
+                        style: TextStyle(
+                          color: widget.theme.textPrimary,
+                          fontSize: 11,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(
+                        Icons.expand_more,
+                        size: 15,
+                        color: widget.theme.textSecondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -105,7 +197,9 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
                 onPressed: _editSelectedVectorShape,
                 icon: const Icon(Icons.edit_outlined, size: 17),
                 label: Text(tr('sc_editVectorShape')),
-                style: TextButton.styleFrom(foregroundColor: widget.theme.textPrimary),
+                style: TextButton.styleFrom(
+                  foregroundColor: widget.theme.textPrimary,
+                ),
               ),
             ),
           ),
@@ -114,10 +208,21 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
-                Expanded(child: Text(tr('sc_layerHiddenOnFrame'), style: TextStyle(color: widget.theme.textSecondary, fontSize: 12))),
+                Expanded(
+                  child: Text(
+                    tr('sc_layerHiddenOnFrame'),
+                    style: TextStyle(
+                      color: widget.theme.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
                 TextButton(
                   onPressed: () => _toggleVisibility(layerIndex),
-                  child: Text(tr('sc_show'), style: TextStyle(color: widget.theme.textPrimary)),
+                  child: Text(
+                    tr('sc_show'),
+                    style: TextStyle(color: widget.theme.textPrimary),
+                  ),
                 ),
               ],
             ),
@@ -127,14 +232,26 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
             children: [
               _numberField('X', transform.x, (v) => _updatePosition(x: v)),
               _numberField('Y', transform.y, (v) => _updatePosition(y: v)),
-              _numberField(tr('sc_scaleX'), transform.scaleX, (v) => _updateScaleRotation(scaleX: v)),
+              _numberField(
+                tr('sc_scaleX'),
+                transform.scaleX,
+                (v) => _updateScaleRotation(scaleX: v),
+              ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              _numberField(tr('sc_scaleY'), transform.scaleY, (v) => _updateScaleRotation(scaleY: v)),
-              _numberField(tr('sc_rotation'), transform.rotation, (v) => _updateScaleRotation(rotation: v)),
+              _numberField(
+                tr('sc_scaleY'),
+                transform.scaleY,
+                (v) => _updateScaleRotation(scaleY: v),
+              ),
+              _numberField(
+                tr('sc_rotation'),
+                transform.rotation,
+                (v) => _updateScaleRotation(rotation: v),
+              ),
               _numberField(tr('sc_alphaPercent'), _alpha, _updateAlpha),
             ],
           ),
@@ -149,7 +266,10 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
         ] else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(tr('sc_missingTransformMatrix'), style: TextStyle(color: widget.theme.textSecondary, fontSize: 12)),
+            child: Text(
+              tr('sc_missingTransformMatrix'),
+              style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
+            ),
           ),
         if (selectedSymbol?.kind == 2 && textField != null) ...[
           const SizedBox(height: 12),
@@ -171,19 +291,34 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
       labelStyle: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      border: OutlineInputBorder(borderSide: BorderSide(color: widget.theme.border)),
-      enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.theme.border)),
+      border: OutlineInputBorder(
+        borderSide: BorderSide(color: widget.theme.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: widget.theme.border),
+      ),
     );
 
     void updateFlags(int bit, bool enabled) {
-      final flags = enabled ? (field.styleFlags | (1 << bit)) : (field.styleFlags & ~(1 << bit));
-      unawaited(_updateSelectedTextFieldInfo(field.copyWith(styleFlags: flags)));
+      final flags = enabled
+          ? (field.styleFlags | (1 << bit))
+          : (field.styleFlags & ~(1 << bit));
+      unawaited(
+        _updateSelectedTextFieldInfo(field.copyWith(styleFlags: flags)),
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('sc_textFieldType'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(
+          tr('sc_textFieldType'),
+          style: TextStyle(
+            color: widget.theme.textPrimary,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           key: ValueKey('text-content-${field.id}-${field.text}'),
@@ -192,157 +327,319 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
           maxLines: 5,
           style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
           decoration: decoration(tr('sc_textContent')),
-          onFieldSubmitted: (value) => unawaited(_updateSelectedTextFieldString(field.id, 0, value)),
+          onFieldSubmitted: (value) =>
+              unawaited(_updateSelectedTextFieldString(field.id, 0, value)),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          Expanded(child: Builder(builder: (context) {
-            final bundledFont = ScFonts.familyFor(
-              field.fontName,
-              typographyFile: field.typographyFile,
-            );
-            final currentFont = bundledFont ?? (field.fontName.trim().isEmpty ? null : field.fontName.trim());
-            final fonts = <String>{
-              ...ScFonts.families,
-              ?currentFont,
-            }.toList(growable: false);
-            return DropdownButtonFormField<String>(
-              key: ValueKey('text-font-${field.id}-${field.fontName}'),
-              initialValue: currentFont,
-              isExpanded: true,
-              dropdownColor: widget.theme.surface,
-              iconEnabledColor: widget.theme.textSecondary,
-              style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-              decoration: decoration(tr('sc_fontName')),
-              items: [
-                for (final font in fonts)
-                  DropdownMenuItem<String>(
-                    value: font,
-                    child: Text(font, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Row(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  final bundledFont = ScFonts.familyFor(
+                    field.fontName,
+                    typographyFile: field.typographyFile,
+                  );
+                  final currentFont = bundledFont ??
+                      (field.fontName.trim().isEmpty
+                          ? null
+                          : field.fontName.trim());
+                  final fonts = <String>{
+                    ...ScFonts.families,
+                    ?currentFont,
+                  }.toList(growable: false);
+                  return DropdownButtonFormField<String>(
+                    key: ValueKey('text-font-${field.id}-${field.fontName}'),
+                    initialValue: currentFont,
+                    isExpanded: true,
+                    dropdownColor: widget.theme.surface,
+                    iconEnabledColor: widget.theme.textSecondary,
+                    style: TextStyle(
+                      color: widget.theme.textPrimary,
+                      fontSize: 11,
+                    ),
+                    decoration: decoration(tr('sc_fontName')),
+                    items: [
+                      for (final font in fonts)
+                        DropdownMenuItem<String>(
+                          value: font,
+                          child: Text(
+                            font,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        unawaited(
+                          _updateSelectedTextFieldString(field.id, 1, value),
+                        );
+                      }
+                    },
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                key: ValueKey(
+                  'text-typography-${field.id}-${field.typographyFile}',
+                ),
+                initialValue: field.typographyFile,
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+                decoration: decoration(tr('sc_typographyFile')),
+                onFieldSubmitted: (value) => unawaited(
+                  _updateSelectedTextFieldString(field.id, 2, value),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _numberField(
+              tr('sc_textBoxX'),
+              field.bounds.left,
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(
+                    bounds: Rect.fromLTRB(
+                      value,
+                      field.bounds.top,
+                      value + field.bounds.width,
+                      field.bounds.bottom,
+                    ),
                   ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  unawaited(_updateSelectedTextFieldString(field.id, 1, value));
-                }
-              },
-            );
-          })),
-          const SizedBox(width: 8),
-          Expanded(child: TextFormField(
-            key: ValueKey('text-typography-${field.id}-${field.typographyFile}'),
-            initialValue: field.typographyFile,
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            decoration: decoration(tr('sc_typographyFile')),
-            onFieldSubmitted: (value) => unawaited(_updateSelectedTextFieldString(field.id, 2, value)),
-          )),
-        ]),
+                ),
+              ),
+            ),
+            _numberField(
+              tr('sc_textBoxY'),
+              field.bounds.top,
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(
+                    bounds: Rect.fromLTRB(
+                      field.bounds.left,
+                      value,
+                      field.bounds.right,
+                      value + field.bounds.height,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
-        Row(children: [
-          _numberField(tr('sc_textBoxX'), field.bounds.left, (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(bounds: Rect.fromLTRB(value, field.bounds.top, value + field.bounds.width, field.bounds.bottom))))),
-          _numberField(tr('sc_textBoxY'), field.bounds.top, (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(bounds: Rect.fromLTRB(field.bounds.left, value, field.bounds.right, value + field.bounds.height))))),
-        ]),
+        Row(
+          children: [
+            _numberField(
+              tr('sc_fontSize'),
+              field.fontSize.toDouble(),
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(fontSize: value.round().clamp(0, 255).toInt()),
+                ),
+              ),
+            ),
+            _numberField(
+              'W',
+              field.bounds.width,
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(
+                    bounds: Rect.fromLTRB(
+                      field.bounds.left,
+                      field.bounds.top,
+                      field.bounds.left + value,
+                      field.bounds.bottom,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            _numberField(
+              'H',
+              field.bounds.height,
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(
+                    bounds: Rect.fromLTRB(
+                      field.bounds.left,
+                      field.bounds.top,
+                      field.bounds.right,
+                      field.bounds.top + value,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
-        Row(children: [
-          _numberField(tr('sc_fontSize'), field.fontSize.toDouble(), (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(fontSize: value.round().clamp(0, 255).toInt())))),
-          _numberField('W', field.bounds.width, (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(bounds: Rect.fromLTRB(field.bounds.left, field.bounds.top, field.bounds.left + value, field.bounds.bottom))))),
-          _numberField('H', field.bounds.height, (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(bounds: Rect.fromLTRB(field.bounds.left, field.bounds.top, field.bounds.right, field.bounds.top + value))))),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                key: ValueKey('text-color-${field.id}-${field.fontColor}'),
+                initialValue: _textColorHex(field.fontColor),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+                decoration: decoration(tr('sc_fontColor')),
+                onFieldSubmitted: (value) {
+                  final color = _parseTextColor(value, field.fontColor);
+                  if (color == null) {
+                    showEditorSnackBar(
+                      tr('sc_enterValidNumber'),
+                      isError: true,
+                    );
+                  } else {
+                    unawaited(
+                      _updateSelectedTextFieldInfo(
+                        field.copyWith(fontColor: color),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                key: ValueKey('text-outline-${field.id}-${field.outlineColor}'),
+                initialValue: _textColorHex(field.outlineColor),
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+                decoration: decoration(tr('sc_outlineColor')),
+                onFieldSubmitted: (value) {
+                  final color = _parseTextColor(
+                    value,
+                    field.outlineColor,
+                    forceOpaque: true,
+                  );
+                  if (color == null) {
+                    showEditorSnackBar(
+                      tr('sc_enterValidNumber'),
+                      isError: true,
+                    );
+                  } else {
+                    unawaited(
+                      _updateSelectedTextFieldInfo(
+                        field.copyWith(
+                          outlineColor: color,
+                          styleFlags: field.styleFlags | (1 << 1),
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
-        Row(children: [
-          Expanded(child: TextFormField(
-            key: ValueKey('text-color-${field.id}-${field.fontColor}'),
-            initialValue: _textColorHex(field.fontColor),
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            decoration: decoration(tr('sc_fontColor')),
-            onFieldSubmitted: (value) {
-              final color = _parseTextColor(value, field.fontColor);
-              if (color == null) {
-                showEditorSnackBar(tr('sc_enterValidNumber'), isError: true);
-              } else {
-                unawaited(_updateSelectedTextFieldInfo(field.copyWith(fontColor: color)));
-              }
-            },
-          )),
-          const SizedBox(width: 8),
-          Expanded(child: TextFormField(
-            key: ValueKey('text-outline-${field.id}-${field.outlineColor}'),
-            initialValue: _textColorHex(field.outlineColor),
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            decoration: decoration(tr('sc_outlineColor')),
-            onFieldSubmitted: (value) {
-              final color = _parseTextColor(value, field.outlineColor, forceOpaque: true);
-              if (color == null) {
-                showEditorSnackBar(tr('sc_enterValidNumber'), isError: true);
-              } else {
-                unawaited(_updateSelectedTextFieldInfo(field.copyWith(
-                  outlineColor: color,
-                  styleFlags: field.styleFlags | (1 << 1),
-                )));
-              }
-            },
-          )),
-        ]),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(child: DropdownButtonFormField<int>(
-            initialValue: field.horizontalAlign.clamp(0, 3).toInt(),
-            isExpanded: true,
-            decoration: decoration(tr('sc_textAlign')),
-            dropdownColor: widget.theme.surface,
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('Right')),
-              DropdownMenuItem(value: 1, child: Text('Center')),
-              DropdownMenuItem(value: 2, child: Text('Justify')),
-              DropdownMenuItem(value: 3, child: Text('Left')),
-            ],
-            onChanged: (value) {
-              if (value != null) unawaited(_updateSelectedTextFieldInfo(field.copyWith(horizontalAlign: value)));
-            },
-          )),
-          const SizedBox(width: 8),
-          Expanded(child: DropdownButtonFormField<int>(
-            initialValue: field.verticalAlign.clamp(0, 3).toInt(),
-            isExpanded: true,
-            decoration: decoration(tr('sc_verticalAlign')),
-            dropdownColor: widget.theme.surface,
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('Right')),
-              DropdownMenuItem(value: 1, child: Text('Center')),
-              DropdownMenuItem(value: 2, child: Text('Justify')),
-              DropdownMenuItem(value: 3, child: Text('Left')),
-            ],
-            onChanged: (value) {
-              if (value != null) unawaited(_updateSelectedTextFieldInfo(field.copyWith(verticalAlign: value)));
-            },
-          )),
-        ]),
-        SwitchListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          title: Text(tr('sc_bold'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-          value: field.isBold, onChanged: (value) => updateFlags(2, value),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                initialValue: field.horizontalAlign.clamp(0, 3).toInt(),
+                isExpanded: true,
+                decoration: decoration(tr('sc_textAlign')),
+                dropdownColor: widget.theme.surface,
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+                items: const [
+                  DropdownMenuItem(value: 0, child: Text('Right')),
+                  DropdownMenuItem(value: 1, child: Text('Center')),
+                  DropdownMenuItem(value: 2, child: Text('Justify')),
+                  DropdownMenuItem(value: 3, child: Text('Left')),
+                ],
+                onChanged: (value) {
+                  if (value != null)
+                    unawaited(
+                      _updateSelectedTextFieldInfo(
+                        field.copyWith(horizontalAlign: value),
+                      ),
+                    );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                initialValue: field.verticalAlign.clamp(0, 3).toInt(),
+                isExpanded: true,
+                decoration: decoration(tr('sc_verticalAlign')),
+                dropdownColor: widget.theme.surface,
+                style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+                items: const [
+                  DropdownMenuItem(value: 0, child: Text('Right')),
+                  DropdownMenuItem(value: 1, child: Text('Center')),
+                  DropdownMenuItem(value: 2, child: Text('Justify')),
+                  DropdownMenuItem(value: 3, child: Text('Left')),
+                ],
+                onChanged: (value) {
+                  if (value != null)
+                    unawaited(
+                      _updateSelectedTextFieldInfo(
+                        field.copyWith(verticalAlign: value),
+                      ),
+                    );
+                },
+              ),
+            ),
+          ],
         ),
         SwitchListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          title: Text(tr('sc_italic'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-          value: field.isItalic, onChanged: (value) => updateFlags(3, value),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            tr('sc_bold'),
+            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+          ),
+          value: field.isBold,
+          onChanged: (value) => updateFlags(2, value),
         ),
         SwitchListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          title: Text(tr('sc_multiline'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-          value: field.isMultiline, onChanged: (value) => updateFlags(4, value),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            tr('sc_italic'),
+            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+          ),
+          value: field.isItalic,
+          onChanged: (value) => updateFlags(3, value),
         ),
         SwitchListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          title: Text(tr('sc_deviceFont'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-          value: field.useDeviceFont, onChanged: (value) => updateFlags(1, value),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            tr('sc_multiline'),
+            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+          ),
+          value: field.isMultiline,
+          onChanged: (value) => updateFlags(4, value),
         ),
         SwitchListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          title: Text(tr('sc_autoKern'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 11)),
-          value: field.autoKern, onChanged: (value) => updateFlags(6, value),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            tr('sc_deviceFont'),
+            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+          ),
+          value: field.useDeviceFont,
+          onChanged: (value) => updateFlags(1, value),
+        ),
+        SwitchListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            tr('sc_autoKern'),
+            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+          ),
+          value: field.autoKern,
+          onChanged: (value) => updateFlags(6, value),
         ),
         TextFormField(
           key: ValueKey('text-style-flags-${field.id}-${field.styleFlags}'),
@@ -355,18 +652,38 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
             if (flags == null || flags < 0 || flags > 255) {
               showEditorSnackBar(tr('sc_enterValidNumber'), isError: true);
             } else {
-              unawaited(_updateSelectedTextFieldInfo(field.copyWith(styleFlags: flags)));
+              unawaited(
+                _updateSelectedTextFieldInfo(field.copyWith(styleFlags: flags)),
+              );
             }
           },
         ),
-        Row(children: [
-          _numberField(tr('sc_bendAngle'), field.bendAngle, (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(bendAngle: value)))),
-          _numberField(tr('sc_outlineAngle'), field.outlineAngle.toDouble(), (value) => unawaited(_updateSelectedTextFieldInfo(field.copyWith(outlineAngle: value.round())))),
-        ]),
+        Row(
+          children: [
+            _numberField(
+              tr('sc_bendAngle'),
+              field.bendAngle,
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(field.copyWith(bendAngle: value)),
+              ),
+            ),
+            _numberField(
+              tr('sc_outlineAngle'),
+              field.outlineAngle.toDouble(),
+              (value) => unawaited(
+                _updateSelectedTextFieldInfo(
+                  field.copyWith(outlineAngle: value.round()),
+                ),
+              ),
+            ),
+          ],
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 6),
-          child: Text('Supercell TextField сохраняет только ASCII, переносы строк и табуляцию. Unicode-символы будут удалены форматом. Флаг системного шрифта и обводки в формате SC общий.',
-            style: TextStyle(color: widget.theme.textSecondary, fontSize: 10)),
+          child: Text(
+            'Supercell TextField сохраняет только ASCII, переносы строк и табуляцию. Unicode-символы будут удалены форматом. Флаг системного шрифта и обводки в формате SC общий.',
+            style: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
+          ),
         ),
       ],
     );
@@ -377,23 +694,41 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('sc_movieClipModifierType'), style: TextStyle(color: widget.theme.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(
+          tr('sc_movieClipModifierType'),
+          style: TextStyle(
+            color: widget.theme.textPrimary,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
           initialValue: [38, 39, 40].contains(type) ? type : 38,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: tr('sc_modifierKind'),
-            labelStyle: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
+            labelStyle: TextStyle(
+              color: widget.theme.textSecondary,
+              fontSize: 10,
+            ),
             isDense: true,
-            border: OutlineInputBorder(borderSide: BorderSide(color: widget.theme.border)),
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: widget.theme.border),
+            ),
           ),
           dropdownColor: widget.theme.surface,
           style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
           items: [
             DropdownMenuItem(value: 38, child: Text(tr('sc_maskModifierType'))),
-            DropdownMenuItem(value: 39, child: Text(tr('sc_maskedModifierType'))),
-            DropdownMenuItem(value: 40, child: Text(tr('sc_unmaskedModifierType'))),
+            DropdownMenuItem(
+              value: 39,
+              child: Text(tr('sc_maskedModifierType')),
+            ),
+            DropdownMenuItem(
+              value: 40,
+              child: Text(tr('sc_unmaskedModifierType')),
+            ),
           ],
           onChanged: (value) {
             if (value == null || value == type) return;
@@ -402,7 +737,14 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(tr('sc_maskMarkerHint'), style: TextStyle(color: widget.theme.textSecondary, fontSize: 10, height: 1.3)),
+          child: Text(
+            tr('sc_maskMarkerHint'),
+            style: TextStyle(
+              color: widget.theme.textSecondary,
+              fontSize: 10,
+              height: 1.3,
+            ),
+          ),
         ),
       ],
     );
@@ -428,24 +770,42 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  Widget _numberField(String label, double value, ValueChanged<double> onSubmit) => Expanded(
+  Widget _numberField(
+    String label,
+    double value,
+    ValueChanged<double> onSubmit,
+  ) => Expanded(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: widget.theme.textSecondary, fontSize: 9, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: widget.theme.textSecondary,
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           TextFormField(
-            key: ValueKey('$label-${value.toStringAsFixed(3)}-$_frameIndex-$_selectedLayer'),
+            key: ValueKey(
+              '$label-${value.toStringAsFixed(3)}-$_frameIndex-$_selectedLayer',
+            ),
             initialValue: value.toStringAsFixed(2),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+              signed: true,
+            ),
             textInputAction: TextInputAction.done,
             style: TextStyle(color: widget.theme.textPrimary, fontSize: 12),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 3),
-              border: UnderlineInputBorder(borderSide: BorderSide(color: widget.theme.border)),
+              border: UnderlineInputBorder(
+                borderSide: BorderSide(color: widget.theme.border),
+              ),
             ),
             onFieldSubmitted: (text) {
               final parsed = double.tryParse(text.replaceAll(',', '.'));

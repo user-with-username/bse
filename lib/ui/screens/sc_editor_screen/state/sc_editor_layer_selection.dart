@@ -16,7 +16,10 @@ mixin _ScEditorLayerSelectionMixin on _ScEditorScreenStateBase {
       return;
     }
     if (index < 0 || index >= _layers.length) {
-      _stageLog('select.out-of-range', {'index': index, 'layers': _layers.length});
+      _stageLog('select.out-of-range', {
+        'index': index,
+        'layers': _layers.length,
+      });
       return;
     }
     setState(() {

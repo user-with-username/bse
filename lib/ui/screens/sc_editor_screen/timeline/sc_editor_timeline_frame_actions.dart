@@ -86,6 +86,7 @@ mixin _ScEditorTimelineFrameActionsMixin on _ScEditorScreenStateBase {
         if (marker == null || marker == deletedIndex) return null;
         return marker > deletedIndex ? marker - 1 : marker;
       }
+
       final afterStart = shiftDeleted(beforeStart);
       final afterEnd = shiftDeleted(beforeEnd);
       _pushEditorHistory(
@@ -106,7 +107,9 @@ mixin _ScEditorTimelineFrameActionsMixin on _ScEditorScreenStateBase {
         _animationEndFrame = afterEnd;
       });
       _frameCount = (_frameCount - 1).clamp(1, 65535).toInt();
-      _refreshAfterTimelineEdit(frame: deletedIndex.clamp(0, _frameCount - 1).toInt());
+      _refreshAfterTimelineEdit(
+        frame: deletedIndex.clamp(0, _frameCount - 1).toInt(),
+      );
     } catch (e) {
       showEditorSnackBar(_localizedError(e), isError: true);
     }
@@ -115,16 +118,19 @@ mixin _ScEditorTimelineFrameActionsMixin on _ScEditorScreenStateBase {
   @override
   void _saveFrameLabel(String value) {
     final document = _document;
-    if (!mounted || document == null || _rendering || _clipLoading || _saving) return;
+    if (!mounted || document == null || _rendering || _clipLoading || _saving)
+      return;
     try {
       final clip = _clipIndex;
       final frame = _frameIndex;
       final previous = document.frameLabel(clip, frame);
       if (previous == value) return;
       document.setFrameLabel(clip, frame, value);
-      _pushEditorHistory(tr('sc_frameLabelUpdated'),
+      _pushEditorHistory(
+        tr('sc_frameLabelUpdated'),
         undo: () => document.setFrameLabel(clip, frame, previous),
-        redo: () => document.setFrameLabel(clip, frame, value));
+        redo: () => document.setFrameLabel(clip, frame, value),
+      );
       setState(() {});
       showEditorSnackBar(tr('sc_frameLabelUpdated'));
     } catch (e) {
@@ -135,7 +141,8 @@ mixin _ScEditorTimelineFrameActionsMixin on _ScEditorScreenStateBase {
   @override
   void _saveFps(String value) {
     final document = _document;
-    if (!mounted || document == null || _rendering || _clipLoading || _saving) return;
+    if (!mounted || document == null || _rendering || _clipLoading || _saving)
+      return;
     final fps = int.tryParse(value);
     if (fps == null || fps < 1 || fps > 120) {
       showEditorSnackBar(tr('sc_fpsRangeError'), isError: true);
@@ -146,9 +153,11 @@ mixin _ScEditorTimelineFrameActionsMixin on _ScEditorScreenStateBase {
       final previous = document.currentFrameRate(clip);
       if (previous == fps) return;
       document.setFrameRate(clip, fps);
-      _pushEditorHistory(tr('sc_frameRateUpdated'),
+      _pushEditorHistory(
+        tr('sc_frameRateUpdated'),
         undo: () => document.setFrameRate(clip, previous),
-        redo: () => document.setFrameRate(clip, fps));
+        redo: () => document.setFrameRate(clip, fps),
+      );
       setState(() => _fps = fps);
       showEditorSnackBar(tr('sc_frameRateUpdated'));
     } catch (e) {

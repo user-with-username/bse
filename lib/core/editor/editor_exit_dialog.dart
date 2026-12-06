@@ -23,7 +23,11 @@ Future<EditorExitChoice> showEditorExitDialog({
       ),
       title: Text(
         AppStrings.get('editor_unsavedTitle', language),
-        style: TextStyle(color: theme.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: theme.textPrimary,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       content: Text(
         AppStrings.get('editor_unsavedMessage', language),
@@ -33,12 +37,14 @@ Future<EditorExitChoice> showEditorExitDialog({
       actions: [
         TextButton(
           style: TextButton.styleFrom(foregroundColor: theme.textSecondary),
-          onPressed: () => Navigator.of(dialogContext).pop(EditorExitChoice.cancel),
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(EditorExitChoice.cancel),
           child: Text(AppStrings.get('sc_cancel', language)),
         ),
         TextButton(
           style: TextButton.styleFrom(foregroundColor: theme.textSecondary),
-          onPressed: () => Navigator.of(dialogContext).pop(EditorExitChoice.discard),
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(EditorExitChoice.discard),
           child: Text(AppStrings.get('editor_discard', language)),
         ),
         FilledButton(
@@ -46,9 +52,12 @@ Future<EditorExitChoice> showEditorExitDialog({
             backgroundColor: theme.textPrimary,
             foregroundColor: theme.bg,
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
-          onPressed: () => Navigator.of(dialogContext).pop(EditorExitChoice.save),
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(EditorExitChoice.save),
           child: Text(AppStrings.get('sc_save', language)),
         ),
       ],

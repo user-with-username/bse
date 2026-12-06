@@ -78,7 +78,10 @@ mixin _ScEditorPanelCacheMixin on _ScEditorScreenStateBase {
 
     final cachedSymbols = document.stageSymbols;
     scheduleMicrotask(() {
-      if (!mounted || _document != document || ticket != _addPanelSymbolsBuildTicket) return;
+      if (!mounted ||
+          _document != document ||
+          ticket != _addPanelSymbolsBuildTicket)
+        return;
       _addPanelSymbolsNotifier.value = cachedSymbols;
     });
   }

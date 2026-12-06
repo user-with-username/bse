@@ -7,5 +7,5 @@ class _ScClipPickerAction {
   final _ScClipPickerActionType type;
 
   const _ScClipPickerAction.preview(this.index)
-      : type = _ScClipPickerActionType.preview;
+    : type = _ScClipPickerActionType.preview;
 }

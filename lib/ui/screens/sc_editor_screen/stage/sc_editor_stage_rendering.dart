@@ -8,19 +8,24 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
 
     _stageQualityRenderTimer?.cancel();
     _stageQualityRenderTimer = Timer(const Duration(milliseconds: 220), () {
-      if (!mounted || _document == null || _saving || _clipLoading || _playing) return;
+      if (!mounted || _document == null || _saving || _clipLoading || _playing)
+        return;
       final currentZoom = _stageTransformController.value.getMaxScaleOnAxis();
-      final latestDimension = currentZoom >= 2.0 ? 4096 : (currentZoom >= 1.35 ? 3072 : 2048);
+      final latestDimension = currentZoom >= 2.0
+          ? 4096
+          : (currentZoom >= 1.35 ? 3072 : 2048);
       if (latestDimension <= _stageQualityDimension) return;
       _stageQualityDimension = latestDimension;
       _stageLog('quality.upgrade', {
         'zoom': currentZoom,
         'maxDimension': latestDimension,
       });
-      unawaited(_renderStage(
-        maxDimension: latestDimension,
-        invalidateFrameCache: false,
-      ));
+      unawaited(
+        _renderStage(
+          maxDimension: latestDimension,
+          invalidateFrameCache: false,
+        ),
+      );
     });
   }
 
@@ -32,7 +37,9 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
   }) async {
     final requestedQualityDimension = _playing
         ? maxDimension
-        : (maxDimension > _stageQualityDimension ? maxDimension : _stageQualityDimension);
+        : (maxDimension > _stageQualityDimension
+              ? maxDimension
+              : _stageQualityDimension);
     _stageLog('render.req', {
       'clip': _clipIndex,
       'frame': _frameIndex,
@@ -49,7 +56,6 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
       _document?.clearRenderSceneCache();
     }
     if (_renderJobActive) {
-
       _renderQueued = true;
       _queuedRenderMaxDimension = requestedQualityDimension;
       _queuedRenderStopPlaybackOnError = stopPlaybackOnError;
@@ -71,7 +77,8 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
           requestedMaxDimension = _queuedRenderMaxDimension!;
           requestedStopPlaybackOnError = _queuedRenderStopPlaybackOnError;
           requestedInvalidateFrameCache =
-              requestedInvalidateFrameCache || _queuedRenderInvalidateFrameCache;
+              requestedInvalidateFrameCache ||
+              _queuedRenderInvalidateFrameCache;
           _queuedRenderMaxDimension = null;
           _queuedRenderStopPlaybackOnError = false;
           _queuedRenderInvalidateFrameCache = false;
@@ -85,7 +92,11 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
         final frameIndex = _frameIndex;
 
         _stageRenderImageRevisionAtStart = _stageImageRevision;
-        final cacheKey = _stageFrameCacheKey(clipIndex, frameIndex, requestedMaxDimension);
+        final cacheKey = _stageFrameCacheKey(
+          clipIndex,
+          frameIndex,
+          requestedMaxDimension,
+        );
         _stageLog('render.run', {
           'ticket': ticket,
           'clip': clipIndex,
@@ -102,13 +113,19 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
         try {
           final cached = _takeStageFrameCache(cacheKey);
           if (cached != null && cacheEpoch == _stageFrameCacheEpoch) {
-            _stageLog('render.cache-hit', {'ticket': ticket, 'clip': clipIndex, 'frame': frameIndex});
+            _stageLog('render.cache-hit', {
+              'ticket': ticket,
+              'clip': clipIndex,
+              'frame': frameIndex,
+            });
             final nextImage = cached.image?.clone();
             final previous = _stageImage;
             _stageImage = nextImage;
             _stageImageClipIndex = nextImage == null ? -1 : clipIndex;
             _stageImageFrameIndex = nextImage == null ? -1 : frameIndex;
-            _stageImageQualityDimension = nextImage == null ? 0 : requestedMaxDimension;
+            _stageImageQualityDimension = nextImage == null
+                ? 0
+                : requestedMaxDimension;
             _stageRenderScale = cached.pixelsPerSceneUnit;
             _stageOriginX = cached.originX;
             _stageOriginY = cached.originY;
@@ -146,7 +163,10 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
                   codec.dispose();
                 }
               }
-              if (!mounted || ticket != _renderTicket || clipIndex != _clipIndex || frameIndex != _frameIndex) {
+              if (!mounted ||
+                  ticket != _renderTicket ||
+                  clipIndex != _clipIndex ||
+                  frameIndex != _frameIndex) {
                 decodedImage?.dispose();
                 _renderQueued = _queuedRenderMaxDimension != null;
                 continue;
@@ -167,7 +187,9 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
               _stageImage = nextImage;
               _stageImageClipIndex = nextImage == null ? -1 : clipIndex;
               _stageImageFrameIndex = nextImage == null ? -1 : frameIndex;
-              _stageImageQualityDimension = nextImage == null ? 0 : requestedMaxDimension;
+              _stageImageQualityDimension = nextImage == null
+                  ? 0
+                  : requestedMaxDimension;
               _stageRenderScale = cachedResult.pixelsPerSceneUnit;
               _stageOriginX = cachedResult.originX;
               _stageOriginY = cachedResult.originY;
@@ -200,7 +222,9 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
             result.image?.dispose();
             break;
           }
-          if (ticket != _renderTicket || clipIndex != _clipIndex || frameIndex != _frameIndex) {
+          if (ticket != _renderTicket ||
+              clipIndex != _clipIndex ||
+              frameIndex != _frameIndex) {
             _stageLog('render.stale', {
               'ticket': ticket,
               'currentTicket': _renderTicket,
@@ -213,7 +237,8 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
             _renderQueued = _queuedRenderMaxDimension != null;
             continue;
           }
-          final cacheStored = cacheEpoch == _stageFrameCacheEpoch &&
+          final cacheStored =
+              cacheEpoch == _stageFrameCacheEpoch &&
               _storeStageFrameCache(cacheKey, result);
           final nextImage = result.image?.clone();
           if (!cacheStored) result.image?.dispose();
@@ -221,12 +246,16 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
           final prevOriginY = _stageOriginY;
           final previous = _stageImage;
 
-          final hadPreviousImageInSameClip = nextImage != null &&
-              previous != null && _stageImageClipIndex == clipIndex;
+          final hadPreviousImageInSameClip =
+              nextImage != null &&
+              previous != null &&
+              _stageImageClipIndex == clipIndex;
           _stageImage = nextImage;
           _stageImageClipIndex = nextImage == null ? -1 : clipIndex;
           _stageImageFrameIndex = nextImage == null ? -1 : frameIndex;
-          _stageImageQualityDimension = nextImage == null ? 0 : requestedMaxDimension;
+          _stageImageQualityDimension = nextImage == null
+              ? 0
+              : requestedMaxDimension;
           _stageRenderScale = result.pixelsPerSceneUnit;
           _stageOriginX = result.originX;
           _stageOriginY = result.originY;
@@ -236,14 +265,21 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
           _stageImageRevision++;
           if (_stageDragTargetLayer == null) {
             final committed = _stageCommittedDragDelta;
-            final originShifted = (prevOriginX - result.originX).abs() > 0.001 ||
+            final originShifted =
+                (prevOriginX - result.originX).abs() > 0.001 ||
                 (prevOriginY - result.originY).abs() > 0.001;
             final viewportAspectChanged = _stageViewportAspectChangePending;
-            if (hadPreviousImageInSameClip && originShifted && !viewportAspectChanged) {
+            if (hadPreviousImageInSameClip &&
+                originShifted &&
+                !viewportAspectChanged) {
               final fit = _stageLastFitScale;
               final compensation = Offset(
-                (result.originX - prevOriginX) * result.pixelsPerSceneUnit * fit,
-                (result.originY - prevOriginY) * result.pixelsPerSceneUnit * _stageLastFitScaleY,
+                (result.originX - prevOriginX) *
+                    result.pixelsPerSceneUnit *
+                    fit,
+                (result.originY - prevOriginY) *
+                    result.pixelsPerSceneUnit *
+                    _stageLastFitScaleY,
               );
 
               _stageVisualOffsetNotifier.value = compensation;
@@ -259,7 +295,8 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
                 _stageLog('render.commit-applied', {'committed': committed});
               }
             }
-            if (viewportAspectChanged) _stageViewportAspectChangePending = false;
+            if (viewportAspectChanged)
+              _stageViewportAspectChangePending = false;
             _clearStageDragPreview();
             _stageCommittedDragDelta = null;
           }
@@ -285,13 +322,13 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
             continue;
           }
           final previous = _stageImage;
-          final canKeepLowerResolutionImage = !requestedInvalidateFrameCache &&
+          final canKeepLowerResolutionImage =
+              !requestedInvalidateFrameCache &&
               previous != null &&
               _stageImageClipIndex == clipIndex &&
               _stageImageFrameIndex == frameIndex &&
               requestedMaxDimension > _stageImageQualityDimension;
           if (canKeepLowerResolutionImage) {
-
             _stageQualityDimension = _stageImageQualityDimension;
             _stageError = null;
             _stageLog('quality.fallback', {
@@ -332,24 +369,34 @@ mixin _ScEditorStageRenderingMixin on _ScEditorScreenStateBase {
         _queuedRenderStopPlaybackOnError = false;
         _queuedRenderInvalidateFrameCache = false;
         _renderQueued = false;
-        scheduleMicrotask(() => _renderStage(
-          maxDimension: queuedDimension,
-          stopPlaybackOnError: queuedStopOnError,
-          invalidateFrameCache: queuedInvalidate,
-        ));
+        scheduleMicrotask(
+          () => _renderStage(
+            maxDimension: queuedDimension,
+            stopPlaybackOnError: queuedStopOnError,
+            invalidateFrameCache: queuedInvalidate,
+          ),
+        );
       }
       if (mounted && _rendering) {
         _rendering = false;
         _renderBusyNotifier.value = false;
         _stageRevisionNotifier.value++;
 
-        if (_activeDockPanel == 'timeline' && _dockFrameLabelController != null) {
+        if (_activeDockPanel == 'timeline' &&
+            _dockFrameLabelController != null) {
           final document = _document;
           if (document != null && !document.isClosed) {
-            _dockFrameLabelController!.text = document.frameLabel(_clipIndex, _frameIndex);
+            _dockFrameLabelController!.text = document.frameLabel(
+              _clipIndex,
+              _frameIndex,
+            );
           }
         }
-        if (_pendingPreviewPlayback && !_playing && !_saving && !_clipLoading && _frameCount > 1) {
+        if (_pendingPreviewPlayback &&
+            !_playing &&
+            !_saving &&
+            !_clipLoading &&
+            _frameCount > 1) {
           _pendingPreviewPlayback = false;
           scheduleMicrotask(_togglePlayback);
         }

@@ -8,8 +8,12 @@ class _CheckerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const cell = 18.0;
-    final base = theme.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE8E8E8);
-    final alt = theme.isDark ? const Color(0xFF232323) : const Color(0xFFDCDCDC);
+    final base = theme.isDark
+        ? const Color(0xFF1A1A1A)
+        : const Color(0xFFE8E8E8);
+    final alt = theme.isDark
+        ? const Color(0xFF232323)
+        : const Color(0xFFDCDCDC);
     final first = Paint()..color = base;
     final second = Paint()..color = alt;
     for (var y = 0; y < (size.height / cell).ceil(); y++) {
@@ -23,7 +27,8 @@ class _CheckerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CheckerPainter oldDelegate) => oldDelegate.theme != theme;
+  bool shouldRepaint(covariant _CheckerPainter oldDelegate) =>
+      oldDelegate.theme != theme;
 }
 
 class _InfiniteCheckerPainter extends CustomPainter {
@@ -32,16 +37,20 @@ class _InfiniteCheckerPainter extends CustomPainter {
   final Offset translation;
 
   _InfiniteCheckerPainter({required this.theme, required Matrix4 transform})
-      : scale = transform.getMaxScaleOnAxis(),
-        translation = Offset(transform.storage[12], transform.storage[13]);
+    : scale = transform.getMaxScaleOnAxis(),
+      translation = Offset(transform.storage[12], transform.storage[13]);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final safeScale = scale.isFinite ? scale.clamp(0.35, 8.0).toDouble() : 1.0;
     final cell = 18.0 * safeScale;
-    final base = theme.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE8E8E8);
-    final alt = theme.isDark ? const Color(0xFF232323) : const Color(0xFFDCDCDC);
+    final base = theme.isDark
+        ? const Color(0xFF1A1A1A)
+        : const Color(0xFFE8E8E8);
+    final alt = theme.isDark
+        ? const Color(0xFF232323)
+        : const Color(0xFFDCDCDC);
     final first = Paint()..color = base;
     final second = Paint()..color = alt;
 
@@ -65,6 +74,7 @@ class _InfiniteCheckerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _InfiniteCheckerPainter oldDelegate) =>
-      oldDelegate.theme != theme || oldDelegate.scale != scale ||
+      oldDelegate.theme != theme ||
+      oldDelegate.scale != scale ||
       oldDelegate.translation != translation;
 }

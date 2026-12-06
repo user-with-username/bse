@@ -26,7 +26,8 @@ mixin _ScEditorAnimationTweenCreationMixin on _ScEditorScreenStateBase {
       final beforeStart = _animationStartFrame;
       final beforeEnd = _animationEndFrame;
 
-      final hasUsableNextPose = end < document.currentFrameCount(_clipIndex) &&
+      final hasUsableNextPose =
+          end < document.currentFrameCount(_clipIndex) &&
           document.isLayerVisible(_clipIndex, end, layer) &&
           document.layerTransform(_clipIndex, end, layer) != null;
       if (!hasUsableNextPose) {
@@ -129,14 +130,22 @@ mixin _ScEditorAnimationTweenCreationMixin on _ScEditorScreenStateBase {
   @override
   bool _animationTrackEnabled(int lane) {
     switch (lane) {
-      case 0: return _animationIncludeX;
-      case 1: return _animationIncludeY;
-      case 2: return _animationIncludeRotation;
-      case 3: return _animationIncludeScaleX;
-      case 4: return _animationIncludeScaleY;
-      case 5: return _animationIncludeShear;
-      case 6: return _animationIncludeAlpha;
-      default: return false;
+      case 0:
+        return _animationIncludeX;
+      case 1:
+        return _animationIncludeY;
+      case 2:
+        return _animationIncludeRotation;
+      case 3:
+        return _animationIncludeScaleX;
+      case 4:
+        return _animationIncludeScaleY;
+      case 5:
+        return _animationIncludeShear;
+      case 6:
+        return _animationIncludeAlpha;
+      default:
+        return false;
     }
   }
 }

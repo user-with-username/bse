@@ -6,15 +6,19 @@ mixin _ScEditorStageLayoutMixin on _ScEditorScreenStateBase {
     margin: const EdgeInsets.fromLTRB(12, 8, 12, 10),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: widget.theme.textPrimary.withValues(alpha: 0.16), width: 1),
+      border: Border.all(
+        color: widget.theme.textPrimary.withValues(alpha: 0.16),
+        width: 1,
+      ),
     ),
     child: LayoutBuilder(
       builder: (_, stageConstraints) {
         final stageWidth = stageConstraints.maxWidth;
         final stageHeight = stageConstraints.maxHeight;
-        if (stageWidth.isFinite && stageHeight.isFinite &&
-            stageWidth > 0 && stageHeight > 0) {
-
+        if (stageWidth.isFinite &&
+            stageHeight.isFinite &&
+            stageWidth > 0 &&
+            stageHeight > 0) {
           _scheduleStageViewportAspectUpdate(stageWidth / stageHeight);
         }
         return Stack(
@@ -30,7 +34,10 @@ mixin _ScEditorStageLayoutMixin on _ScEditorScreenStateBase {
             if (_stageImage != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(15),
-                child: LayoutBuilder(builder: (_, constraints) => _buildStageImageArea(constraints)),
+                child: LayoutBuilder(
+                  builder: (_, constraints) =>
+                      _buildStageImageArea(constraints),
+                ),
               )
             else
               ClipRRect(
@@ -44,9 +51,12 @@ mixin _ScEditorStageLayoutMixin on _ScEditorScreenStateBase {
                 ),
               ),
             if (_playing) _buildStagePlaybackBadge(),
-            if (_rendering && !_playing && !_clipLoading) _buildStageRenderOverlay(),
-            if (_stageImage != null && _stageDiagnostics.hasWarnings) _buildStageDiagnosticsBadge(),
-            if (_stageImage != null && (_selectedLayer == null || _selectedLayer! >= _layers.length))
+            if (_rendering && !_playing && !_clipLoading)
+              _buildStageRenderOverlay(),
+            if (_stageImage != null && _stageDiagnostics.hasWarnings)
+              _buildStageDiagnosticsBadge(),
+            if (_stageImage != null &&
+                (_selectedLayer == null || _selectedLayer! >= _layers.length))
               _buildStageSelectionHint(),
             if (_selectedLayer != null && _selectedLayer! < _layers.length)
               _buildStageSelectedObjectBadge(),

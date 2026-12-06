@@ -45,8 +45,9 @@ class CsvDelta {
             while (data[rowIndex].length <= colIndex) {
               data[rowIndex].add('');
             }
-            data[rowIndex][colIndex] =
-                i < value.length ? _toCellString(value[i]) : '';
+            data[rowIndex][colIndex] = i < value.length
+                ? _toCellString(value[i])
+                : '';
           }
           return;
         }
@@ -151,10 +152,7 @@ class CsvDelta {
 
     final normalizedType = _typeName(type);
     if (normalizedType.endsWith('array')) {
-      final scalarType = normalizedType.substring(
-        0,
-        normalizedType.length - 5,
-      );
+      final scalarType = normalizedType.substring(0, normalizedType.length - 5);
       return [_parseScalar(value, scalarType)];
     }
 

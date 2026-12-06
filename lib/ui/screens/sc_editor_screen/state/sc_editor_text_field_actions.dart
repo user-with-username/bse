@@ -11,13 +11,21 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
         theme: widget.theme,
         title: tr('sc_newTextField'),
         hint: tr('sc_name'),
-        initialText: tr('sc_defaultTextFieldName', args: ['${document.symbolsOfKind(2).length + 1}']),
+        initialText: tr(
+          'sc_defaultTextFieldName',
+          args: ['${document.symbolsOfKind(2).length + 1}'],
+        ),
         cancelLabel: tr('sc_cancel'),
         confirmLabel: tr('sc_create'),
       ),
     );
-    if (name == null || name.trim().isEmpty || !mounted || _document != document ||
-        _saving || _rendering || _clipLoading) {
+    if (name == null ||
+        name.trim().isEmpty ||
+        !mounted ||
+        _document != document ||
+        _saving ||
+        _rendering ||
+        _clipLoading) {
       return;
     }
     try {
@@ -31,7 +39,8 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
         _centerLayerOnStage(document, clip, frame, index);
         _selectLayer(index);
         final snapshot = _captureLayerSnapshot(document, clip, frame, index);
-        _pushEditorHistory(tr('sc_textFieldCreated'),
+        _pushEditorHistory(
+          tr('sc_textFieldCreated'),
           undo: () => document.deleteLayer(clip, index),
           redo: () {
             final restored = document.addLayer(clip, frame, id, name.trim());
@@ -51,11 +60,7 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
   Future<void> _createMovieClipModifier(int type) async {
     final document = _document;
     if (document == null || _saving || _rendering || _clipLoading) return;
-    final names = <int, String>{
-      38: 'Mask',
-      39: 'Masked',
-      40: 'Unmasked',
-    };
+    final names = <int, String>{38: 'Mask', 39: 'Masked', 40: 'Unmasked'};
     final name = names[type];
     if (name == null) return;
     try {
@@ -68,7 +73,8 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
       if (index >= 0) {
         _selectLayer(index);
         final snapshot = _captureLayerSnapshot(document, clip, frame, index);
-        _pushEditorHistory(tr('sc_modifierCreated'),
+        _pushEditorHistory(
+          tr('sc_modifierCreated'),
           undo: () => document.deleteLayer(clip, index),
           redo: () {
             final restored = document.addLayer(clip, frame, id, name);
@@ -85,7 +91,11 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  Future<void> _updateSelectedTextFieldString(int symbolId, int which, String value) async {
+  Future<void> _updateSelectedTextFieldString(
+    int symbolId,
+    int which,
+    String value,
+  ) async {
     final document = _document;
     if (document == null || _saving || _rendering || _clipLoading) return;
     try {
@@ -99,7 +109,8 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
       };
       if (previous == value) return;
       document.setTextFieldString(symbolId, which, value);
-      _pushEditorHistory(tr('sc_textFieldUpdated'),
+      _pushEditorHistory(
+        tr('sc_textFieldUpdated'),
         mergeKey: 'textfield:$symbolId:string:$which',
         undo: () async {
           document.setTextFieldString(symbolId, which, previous);
@@ -125,7 +136,8 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
       final before = document.textFieldInfo(value.id);
       if (before == null) throw StateError('TextField not found');
       document.setTextFieldInfo(value);
-      _pushEditorHistory(tr('sc_textFieldUpdated'),
+      _pushEditorHistory(
+        tr('sc_textFieldUpdated'),
         mergeKey: 'textfield:${value.id}:properties',
         undo: () async {
           document.setTextFieldInfo(before);
@@ -142,16 +154,19 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     }
   }
+
   @override
   void _updateMovieClipModifierType(int symbolId, int type) {
     final document = _document;
     if (document == null || _saving || _rendering || _clipLoading) return;
     final symbol = document.symbolById(symbolId);
-    if (symbol == null || symbol.kind != 3 || symbol.modifierType == type) return;
+    if (symbol == null || symbol.kind != 3 || symbol.modifierType == type)
+      return;
     final previous = symbol.modifierType;
     try {
       document.setMovieClipModifierType(symbolId, type);
-      _pushEditorHistory(tr('sc_modifierTypeChanged'),
+      _pushEditorHistory(
+        tr('sc_modifierTypeChanged'),
         mergeKey: 'modifier:$symbolId:type',
         undo: () async {
           document.setMovieClipModifierType(symbolId, previous);
@@ -169,5 +184,4 @@ mixin _ScEditorTextFieldActionsMixin on _ScEditorScreenStateBase {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     }
   }
-
 }

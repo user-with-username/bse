@@ -19,10 +19,7 @@ typedef _ScOpenStartNative = Int32 Function(
   Pointer<Utf8>,
   Pointer<Pointer<Utf8>>,
 );
-typedef _ScOpenStartDart = int Function(
-  Pointer<Utf8>,
-  Pointer<Pointer<Utf8>>,
-);
+typedef _ScOpenStartDart = int Function(Pointer<Utf8>, Pointer<Pointer<Utf8>>);
 typedef _ScOpenStatusNative = Int32 Function(Int32);
 typedef _ScOpenStatusDart = int Function(int);
 typedef _ScOpenFinishNative = Pointer<_ScHandle> Function(
@@ -40,74 +37,224 @@ typedef _ScCountDart = int Function(Pointer<_ScHandle>);
 typedef _ScNameNative = Pointer<Utf8> Function(Pointer<_ScHandle>, Int32);
 typedef _ScNameDart = Pointer<Utf8> Function(Pointer<_ScHandle>, int);
 typedef _ScSymbolsCopyNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Uint8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  Int32,
 );
 typedef _ScSymbolsCopyDart = int Function(
-  Pointer<_ScHandle>, int, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Uint8>, int,
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  int,
 );
-typedef _ScRenderTextFieldCountNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
-typedef _ScRenderTextFieldCountDart = int Function(Pointer<_ScHandle>, int, int);
+typedef _ScRenderTextFieldCountNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+);
+typedef _ScRenderTextFieldCountDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+);
 typedef _ScRenderTextFieldsCopyNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Int32>, Pointer<Float>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Int32>,
+  Pointer<Float>,
 );
 typedef _ScRenderTextFieldsCopyDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Int32>, Pointer<Float>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Int32>,
+  Pointer<Float>,
 );
-typedef _ScRenderMaskCountNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
+typedef _ScRenderMaskCountNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+);
 typedef _ScRenderMaskCountDart = int Function(Pointer<_ScHandle>, int, int);
-typedef _ScRenderMaskTriangleCountNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
-typedef _ScRenderMaskTriangleCountDart = int Function(Pointer<_ScHandle>, int, int);
+typedef _ScRenderMaskTriangleCountNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+);
+typedef _ScRenderMaskTriangleCountDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+);
 typedef _ScRenderMaskTrianglesCopyNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Float>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Float>,
 );
 typedef _ScRenderMaskTrianglesCopyDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Float>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Float>,
 );
 typedef _ScTextFieldGetInfoNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Pointer<Float>, Pointer<Int32>, Pointer<Uint32>, Pointer<Float>,
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Float>,
+  Pointer<Int32>,
+  Pointer<Uint32>,
+  Pointer<Float>,
 );
 typedef _ScTextFieldGetInfoDart = int Function(
-  Pointer<_ScHandle>, int, Pointer<Float>, Pointer<Int32>, Pointer<Uint32>, Pointer<Float>,
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Float>,
+  Pointer<Int32>,
+  Pointer<Uint32>,
+  Pointer<Float>,
 );
 typedef _ScTextFieldGetStringNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Pointer<Int8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Int8>,
+  Int32,
 );
 typedef _ScTextFieldGetStringDart = int Function(
-  Pointer<_ScHandle>, int, int, Pointer<Int8>, int,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Int8>,
+  int,
 );
 typedef _ScTextFieldSetInfoNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Pointer<Float>, Pointer<Int32>, Pointer<Uint32>, Float,
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Float>,
+  Pointer<Int32>,
+  Pointer<Uint32>,
+  Float,
 );
 typedef _ScTextFieldSetInfoDart = int Function(
-  Pointer<_ScHandle>, int, Pointer<Float>, Pointer<Int32>, Pointer<Uint32>, double,
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Float>,
+  Pointer<Int32>,
+  Pointer<Uint32>,
+  double,
 );
-typedef _ScTextFieldSetStringNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Pointer<Utf8>);
-typedef _ScTextFieldSetStringDart = int Function(Pointer<_ScHandle>, int, int, Pointer<Utf8>);
-typedef _ScCreateTextFieldNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Pointer<Utf8>);
-typedef _ScCreateTextFieldDart = int Function(Pointer<_ScHandle>, int, int, Pointer<Utf8>);
-typedef _ScCreateModifierNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Utf8>);
-typedef _ScCreateModifierDart = int Function(Pointer<_ScHandle>, int, int, int, Pointer<Utf8>);
-typedef _ScModifierSetTypeNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
+typedef _ScTextFieldSetStringNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
+);
+typedef _ScTextFieldSetStringDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Utf8>,
+);
+typedef _ScCreateTextFieldNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
+);
+typedef _ScCreateTextFieldDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Utf8>,
+);
+typedef _ScCreateModifierNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
+);
+typedef _ScCreateModifierDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Utf8>,
+);
+typedef _ScModifierSetTypeNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+);
 typedef _ScModifierSetTypeDart = int Function(Pointer<_ScHandle>, int, int);
 typedef _ScMovieClipsCopyNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Uint8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  Int32,
 );
 typedef _ScMovieClipsCopyDart = int Function(
-  Pointer<_ScHandle>, int, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Uint8>, int,
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  int,
 );
 typedef _ScIndexNative = Int32 Function(Pointer<_ScHandle>, Int32);
 typedef _ScIndexDart = int Function(Pointer<_ScHandle>, int);
 typedef _ScMovieClipLayersCopyNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Pointer<Int32>, Pointer<Uint8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  Int32,
 );
 typedef _ScMovieClipLayersCopyDart = int Function(
-  Pointer<_ScHandle>, int, int, Pointer<Int32>, Pointer<Uint8>, int,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  int,
 );
 typedef _ScMovieClipLayersCopyRangeNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Int32>, Pointer<Uint8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  Int32,
 );
 typedef _ScMovieClipLayersCopyRangeDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Int32>, Pointer<Uint8>, int,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Int32>,
+  Pointer<Uint8>,
+  int,
 );
 typedef _ScFrameLabelNative = Int32 Function(
   Pointer<_ScHandle>,
@@ -129,12 +276,7 @@ typedef _ScLayerVisibleNative = Int32 Function(
   Int32,
   Int32,
 );
-typedef _ScLayerVisibleDart = int Function(
-  Pointer<_ScHandle>,
-  int,
-  int,
-  int,
-);
+typedef _ScLayerVisibleDart = int Function(Pointer<_ScHandle>, int, int, int);
 typedef _ScLayerSetVisibleNative = Int32 Function(
   Pointer<_ScHandle>,
   Int32,
@@ -149,26 +291,10 @@ typedef _ScLayerSetVisibleDart = int Function(
   int,
   int,
 );
-typedef _ScClipSetFpsNative = Int32 Function(
-  Pointer<_ScHandle>,
-  Int32,
-  Int32,
-);
-typedef _ScClipSetFpsDart = int Function(
-  Pointer<_ScHandle>,
-  int,
-  int,
-);
-typedef _ScFrameActionNative = Int32 Function(
-  Pointer<_ScHandle>,
-  Int32,
-  Int32,
-);
-typedef _ScFrameActionDart = int Function(
-  Pointer<_ScHandle>,
-  int,
-  int,
-);
+typedef _ScClipSetFpsNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
+typedef _ScClipSetFpsDart = int Function(Pointer<_ScHandle>, int, int);
+typedef _ScFrameActionNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
+typedef _ScFrameActionDart = int Function(Pointer<_ScHandle>, int, int);
 typedef _ScFrameSimpleNative = Int32 Function(Pointer<_ScHandle>, Int32);
 typedef _ScFrameSimpleDart = int Function(Pointer<_ScHandle>, int);
 typedef _ScLayerMoveNative = Int32 Function(
@@ -177,20 +303,33 @@ typedef _ScLayerMoveNative = Int32 Function(
   Int32,
   Int32,
 );
-typedef _ScLayerMoveDart = int Function(
+typedef _ScLayerMoveDart = int Function(Pointer<_ScHandle>, int, int, int);
+typedef _ScLayerAddNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
+);
+typedef _ScLayerAddDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Utf8>,
+);
+typedef _ScLayerReplaceSymbolNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+);
+typedef _ScLayerReplaceSymbolDart = int Function(
   Pointer<_ScHandle>,
   int,
   int,
   int,
 );
-typedef _ScLayerAddNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Utf8>,
-);
-typedef _ScLayerAddDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Utf8>,
-);
-typedef _ScLayerReplaceSymbolNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Int32);
-typedef _ScLayerReplaceSymbolDart = int Function(Pointer<_ScHandle>, int, int, int);
 typedef _ScLayerSetNameNative = Int32 Function(
   Pointer<_ScHandle>,
   Int32,
@@ -231,19 +370,38 @@ typedef _ScMatrixSetDart = int Function(
   int,
   Pointer<Float>,
 );
-typedef _ScStageViewportAspectNative = Int32 Function(Pointer<_ScHandle>, Float);
+typedef _ScStageViewportAspectNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Float,
+);
 typedef _ScStageViewportAspectDart = int Function(Pointer<_ScHandle>, double);
 typedef _ScAlphaGetNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Float>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Float>,
 );
 typedef _ScAlphaGetDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Float>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Float>,
 );
 typedef _ScAlphaSetNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Float,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Float,
 );
 typedef _ScAlphaSetDart = int Function(
-  Pointer<_ScHandle>, int, int, int, double,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  double,
 );
 typedef _ScSaveNative = Int32 Function(
   Pointer<_ScHandle>,
@@ -256,10 +414,14 @@ typedef _ScSaveDart = int Function(
   Pointer<Pointer<Utf8>>,
 );
 typedef _ScSaveStartNative = Int32 Function(
-  Pointer<_ScHandle>, Pointer<Utf8>, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  Pointer<Utf8>,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScSaveStartDart = int Function(
-  Pointer<_ScHandle>, Pointer<Utf8>, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  Pointer<Utf8>,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScSaveStatusNative = Int32 Function(Pointer<_ScHandle>, Int32);
 typedef _ScSaveStatusDart = int Function(Pointer<_ScHandle>, int);
@@ -271,7 +433,12 @@ typedef _ScDocumentInfoNative = Int32 Function(Pointer<_ScHandle>);
 typedef _ScDocumentInfoDart = int Function(Pointer<_ScHandle>);
 typedef _ScDocumentSaveFlagsNative = Uint32 Function(Pointer<_ScHandle>);
 typedef _ScDocumentSaveFlagsDart = int Function(Pointer<_ScHandle>);
-typedef _ScSaveConfigureNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Uint32);
+typedef _ScSaveConfigureNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Uint32,
+);
 typedef _ScSaveConfigureDart = int Function(Pointer<_ScHandle>, int, int, int);
 typedef _ScRgbaNative = Pointer<Uint8> Function(
   Pointer<_ScHandle>,
@@ -286,22 +453,50 @@ typedef _ScRgbaDart = Pointer<Uint8> Function(
   Pointer<Int32>,
 );
 typedef _ScRenderStartNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStartDart = int Function(
-  Pointer<_ScHandle>, int, int, int, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStartExcludingLayerNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Int32, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStartExcludingLayerDart = int Function(
-  Pointer<_ScHandle>, int, int, int, int, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  int,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStartOnlyLayerNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Int32, Int32, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStartOnlyLayerDart = int Function(
-  Pointer<_ScHandle>, int, int, int, int, Pointer<Pointer<Utf8>>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  int,
+  Pointer<Pointer<Utf8>>,
 );
 typedef _ScRenderStatusNative = Int32 Function(Pointer<_ScHandle>, Int32);
 typedef _ScRenderStatusDart = int Function(Pointer<_ScHandle>, int);
@@ -334,34 +529,102 @@ typedef _ScRenderReleaseDart = void Function(Pointer<_ScHandle>, int);
 typedef _ScRenderSceneCacheClearNative = Void Function(Pointer<_ScHandle>);
 typedef _ScRenderSceneCacheClearDart = void Function(Pointer<_ScHandle>);
 typedef _ScPickNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Float, Float,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Float,
+  Float,
 );
 typedef _ScPickDart = int Function(
-  Pointer<_ScHandle>, int, int, double, double,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  double,
+  double,
 );
 typedef _ScLayerDeleteNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32);
 typedef _ScLayerDeleteDart = int Function(Pointer<_ScHandle>, int, int);
-typedef _ScLayerBoundsNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Int32, Pointer<Float>);
-typedef _ScLayerBoundsDart = int Function(Pointer<_ScHandle>, int, int, int, Pointer<Float>);
-typedef _ScStageBoundsNative = Int32 Function(Pointer<_ScHandle>, Int32, Pointer<Float>);
-typedef _ScStageBoundsDart = int Function(Pointer<_ScHandle>, int, Pointer<Float>);
+typedef _ScLayerBoundsNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Int32,
+  Pointer<Float>,
+);
+typedef _ScLayerBoundsDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  int,
+  Pointer<Float>,
+);
+typedef _ScStageBoundsNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Float>,
+);
+typedef _ScStageBoundsDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Float>,
+);
 typedef _ScFreeNative = Void Function(Pointer<Void>);
 typedef _ScFreeDart = void Function(Pointer<Void>);
-typedef _ScImportBitmapNative = Int32 Function(Pointer<_ScHandle>, Int32, Int32, Pointer<Uint8>, Int32, Int32, Pointer<Utf8>, Int32);
-typedef _ScImportBitmapDart = int Function(Pointer<_ScHandle>, int, int, Pointer<Uint8>, int, int, Pointer<Utf8>, int);
+typedef _ScImportBitmapNative = Int32 Function(
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Uint8>,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
+  Int32,
+);
+typedef _ScImportBitmapDart = int Function(
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Uint8>,
+  int,
+  int,
+  Pointer<Utf8>,
+  int,
+);
 typedef _ScCreateClipNative = Int32 Function(Pointer<_ScHandle>, Pointer<Utf8>);
 typedef _ScCreateClipDart = int Function(Pointer<_ScHandle>, Pointer<Utf8>);
 typedef _ScCreateVectorNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Pointer<Float>, Int32, Pointer<Uint8>, Pointer<Utf8>, Int32,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Float>,
+  Int32,
+  Pointer<Uint8>,
+  Pointer<Utf8>,
+  Int32,
 );
 typedef _ScCreateVectorDart = int Function(
-  Pointer<_ScHandle>, int, int, Pointer<Float>, int, Pointer<Uint8>, Pointer<Utf8>, int,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Float>,
+  int,
+  Pointer<Uint8>,
+  Pointer<Utf8>,
+  int,
 );
 typedef _ScUpdateVectorNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Pointer<Float>, Int32, Pointer<Uint8>,
+  Pointer<_ScHandle>,
+  Int32,
+  Pointer<Float>,
+  Int32,
+  Pointer<Uint8>,
 );
 typedef _ScUpdateVectorDart = int Function(
-  Pointer<_ScHandle>, int, Pointer<Float>, int, Pointer<Uint8>,
+  Pointer<_ScHandle>,
+  int,
+  Pointer<Float>,
+  int,
+  Pointer<Uint8>,
 );
 
 class ScSpriteInfo {
@@ -537,14 +800,8 @@ class ScTransform {
     required this.y,
   });
 
-  factory ScTransform.identity() => const ScTransform(
-    a: 1,
-    b: 0,
-    c: 0,
-    d: 1,
-    x: 0,
-    y: 0,
-  );
+  factory ScTransform.identity() =>
+      const ScTransform(a: 1, b: 0, c: 0, d: 1, x: 0, y: 0);
 
   double get scaleX => math.sqrt(a * a + b * b);
   double get scaleY {
@@ -552,6 +809,7 @@ class ScTransform {
     if (sx.abs() < 0.000001) return math.sqrt(c * c + d * d);
     return (a * d - b * c) / sx;
   }
+
   double get rotation => math.atan2(b, a) * 180 / math.pi;
 
   double get shear {
@@ -559,9 +817,8 @@ class ScTransform {
     return math.cos(radians) * c + math.sin(radians) * d;
   }
 
-  ScTransform withPosition({double? x, double? y}) => ScTransform(
-    a: a, b: b, c: c, d: d, x: x ?? this.x, y: y ?? this.y,
-  );
+  ScTransform withPosition({double? x, double? y}) =>
+      ScTransform(a: a, b: b, c: c, d: d, x: x ?? this.x, y: y ?? this.y);
 
   ScTransform withScaleRotation({
     double? scaleX,
@@ -619,10 +876,24 @@ class ScRenderDiagnostics {
     this.fullyTransparent = 0,
   });
 
-  int get total => textFields + unknownObjects + missingTextures + emptyShapes + invalidGeometry + unsupportedBlendModes + renderErrors + fullyTransparent;
+  int get total =>
+      textFields +
+      unknownObjects +
+      missingTextures +
+      emptyShapes +
+      invalidGeometry +
+      unsupportedBlendModes +
+      renderErrors +
+      fullyTransparent;
 
-  bool get hasWarnings => textFields + unknownObjects + missingTextures + emptyShapes +
-      invalidGeometry + renderErrors > 0;
+  bool get hasWarnings =>
+      textFields +
+          unknownObjects +
+          missingTextures +
+          emptyShapes +
+          invalidGeometry +
+          renderErrors >
+      0;
 
   String describe({required AppLanguage language}) {
     final parts = <String>[];
@@ -631,14 +902,21 @@ class ScRenderDiagnostics {
       language,
       args: count == null ? const [] : [count.toString()],
     );
-    if (textFields > 0) parts.add(localized('sc_diagnosticTextFields', textFields));
-    if (unknownObjects > 0) parts.add(localized('sc_diagnosticUnknownObjects', unknownObjects));
-    if (missingTextures > 0) parts.add(localized('sc_diagnosticMissingTextures', missingTextures));
-    if (emptyShapes > 0) parts.add(localized('sc_diagnosticEmptyShapes', emptyShapes));
-    if (invalidGeometry > 0) parts.add(localized('sc_diagnosticInvalidGeometry', invalidGeometry));
-    if (unsupportedBlendModes > 0) parts.add(localized('sc_diagnosticUnsupportedBlendModes'));
+    if (textFields > 0)
+      parts.add(localized('sc_diagnosticTextFields', textFields));
+    if (unknownObjects > 0)
+      parts.add(localized('sc_diagnosticUnknownObjects', unknownObjects));
+    if (missingTextures > 0)
+      parts.add(localized('sc_diagnosticMissingTextures', missingTextures));
+    if (emptyShapes > 0)
+      parts.add(localized('sc_diagnosticEmptyShapes', emptyShapes));
+    if (invalidGeometry > 0)
+      parts.add(localized('sc_diagnosticInvalidGeometry', invalidGeometry));
+    if (unsupportedBlendModes > 0)
+      parts.add(localized('sc_diagnosticUnsupportedBlendModes'));
     if (renderErrors > 0) parts.add(localized('sc_diagnosticRenderError'));
-    if (fullyTransparent > 0) parts.add(localized('sc_diagnosticFullyTransparent'));
+    if (fullyTransparent > 0)
+      parts.add(localized('sc_diagnosticFullyTransparent'));
     return parts.join(' · ');
   }
 }
@@ -704,16 +982,27 @@ class ScSaveOptions {
   }) => ScSaveOptions(
     compression: compression ?? this.compression,
     sc2Version: sc2Version ?? this.sc2Version,
-    sc2HalfPrecisionMatrices: sc2HalfPrecisionMatrices ?? this.sc2HalfPrecisionMatrices,
+    sc2HalfPrecisionMatrices:
+        sc2HalfPrecisionMatrices ?? this.sc2HalfPrecisionMatrices,
     sc2ShortFrames: sc2ShortFrames ?? this.sc2ShortFrames,
-    sc2ExternalMatrixBanks: sc2ExternalMatrixBanks ?? this.sc2ExternalMatrixBanks,
-    sc1HighPrecisionMatrices: sc1HighPrecisionMatrices ?? this.sc1HighPrecisionMatrices,
-    sc1IncludeLowResTextures: sc1IncludeLowResTextures ?? this.sc1IncludeLowResTextures,
+    sc2ExternalMatrixBanks:
+        sc2ExternalMatrixBanks ?? this.sc2ExternalMatrixBanks,
+    sc1HighPrecisionMatrices:
+        sc1HighPrecisionMatrices ?? this.sc1HighPrecisionMatrices,
+    sc1IncludeLowResTextures:
+        sc1IncludeLowResTextures ?? this.sc1IncludeLowResTextures,
   );
 }
 
 class ScFlashDocument {
-  ScFlashDocument._(this._lib, this._handle, this.sprites, this.movieClips, this.symbols, this.sourcePath);
+  ScFlashDocument._(
+    this._lib,
+    this._handle,
+    this.sprites,
+    this.movieClips,
+    this.symbols,
+    this.sourcePath,
+  );
 
   final DynamicLibrary _lib;
   Pointer<_ScHandle> _handle;
@@ -722,30 +1011,47 @@ class ScFlashDocument {
   final List<ScSymbolInfo> symbols;
   final String sourcePath;
 
-  bool get isSc2 => _call((handle) => _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
-    'sc_document_format',
-  )(handle) == 2);
+  bool get isSc2 => _call(
+    (handle) =>
+        _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
+          'sc_document_format',
+        )(handle) ==
+        2,
+  );
 
-  int get sc2SaveVersion => _call((handle) => _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
-    'sc_document_sc2_version',
-  )(handle));
+  int get sc2SaveVersion => _call(
+    (handle) => _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
+      'sc_document_sc2_version',
+    )(handle),
+  );
 
-  bool get hasLowResTextures => _call((handle) => _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
-    'sc_document_has_lowres_textures',
-  )(handle) != 0);
+  bool get hasLowResTextures => _call(
+    (handle) =>
+        _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
+          'sc_document_has_lowres_textures',
+        )(handle) !=
+        0,
+  );
 
   ScSaveOptions get defaultSaveOptions => _call((handle) {
-    final flags = _lib.lookupFunction<_ScDocumentSaveFlagsNative, _ScDocumentSaveFlagsDart>(
-      'sc_document_save_flags',
-    )(handle);
-    final compression = _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
-      'sc_document_save_compression',
-    )(handle).clamp(0, 2).toInt();
+    final flags = _lib
+        .lookupFunction<_ScDocumentSaveFlagsNative, _ScDocumentSaveFlagsDart>(
+          'sc_document_save_flags',
+        )(handle);
+    final compression = _lib
+        .lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
+          'sc_document_save_compression',
+        )(handle)
+        .clamp(0, 2)
+        .toInt();
     return ScSaveOptions(
       compression: ScSaveCompression.values[compression],
-      sc2Version: _lib.lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
-        'sc_document_sc2_version',
-      )(handle).clamp(5, 6).toInt(),
+      sc2Version: _lib
+          .lookupFunction<_ScDocumentInfoNative, _ScDocumentInfoDart>(
+            'sc_document_sc2_version',
+          )(handle)
+          .clamp(5, 6)
+          .toInt(),
       sc2HalfPrecisionMatrices: (flags & 1) != 0,
       sc2ShortFrames: (flags & 2) != 0,
       sc2ExternalMatrixBanks: (flags & 4) != 0,
@@ -759,7 +1065,8 @@ class ScFlashDocument {
   Completer<void>? _nativeMutationSignal;
   int _activeRenderTasks = 0;
   Map<int, ScSymbolInfo>? _symbolLookupCache;
-  final Map<int, ScTextFieldInfo> _textFieldInfoCache = <int, ScTextFieldInfo>{};
+  final Map<int, ScTextFieldInfo> _textFieldInfoCache =
+      <int, ScTextFieldInfo>{};
   Map<int, int>? _movieClipLookupCache;
   Map<int, List<ScSymbolInfo>>? _symbolsByKindCache;
   final List<ScSymbolInfo> _stageSymbolsCache = <ScSymbolInfo>[];
@@ -768,7 +1075,8 @@ class ScFlashDocument {
   final Map<int, List<ScLayerInfo>> _layersCache = <int, List<ScLayerInfo>>{};
   final Map<int, Map<int, String>> _frameLabelCache = <int, Map<int, String>>{};
 
-  final Map<int, Map<int, bool>> _layerVisibilityCache = <int, Map<int, bool>>{};
+  final Map<int, Map<int, bool>> _layerVisibilityCache =
+      <int, Map<int, bool>>{};
 
   int _visibilityCacheKey(int frameIndex, int layerIndex) =>
       (frameIndex << 16) | (layerIndex & 0xFFFF);
@@ -834,17 +1142,22 @@ class ScFlashDocument {
     _movieClipLookupCache?[clip.id] = clip.index;
   }
 
-  int _nativeLayerCount(Pointer<_ScHandle> handle, int clipIndex) =>
-      _lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
-        'sc_movieclip_layer_count',
-      )(handle, clipIndex).clamp(0, 100000).toInt();
+  int _nativeLayerCount(Pointer<_ScHandle> handle, int clipIndex) => _lib
+      .lookupFunction<_ScIndexNative, _ScIndexDart>('sc_movieclip_layer_count')(
+        handle,
+        clipIndex,
+      )
+      .clamp(0, 100000)
+      .toInt();
 
   void _registerSprite(ScSpriteInfo sprite) {
     _spriteIndexByNameCache?[sprite.name] = sprite.index;
   }
 
   ScSymbolInfo? symbolById(int id) {
-    final cache = _symbolLookupCache ??= {for (final symbol in symbols) symbol.id: symbol};
+    final cache = _symbolLookupCache ??= {
+      for (final symbol in symbols) symbol.id: symbol,
+    };
     return cache[id];
   }
 
@@ -883,17 +1196,18 @@ class ScFlashDocument {
     final startOpen = lib.lookupFunction<_ScOpenStartNative, _ScOpenStartDart>(
       'sc_open_start',
     );
-    final openStatus = lib.lookupFunction<_ScOpenStatusNative, _ScOpenStatusDart>(
-      'sc_open_status',
-    );
-    final finishOpen = lib.lookupFunction<_ScOpenFinishNative, _ScOpenFinishDart>(
-      'sc_open_finish',
-    );
+    final openStatus = lib
+        .lookupFunction<_ScOpenStatusNative, _ScOpenStatusDart>(
+          'sc_open_status',
+        );
+    final finishOpen = lib
+        .lookupFunction<_ScOpenFinishNative, _ScOpenFinishDart>(
+          'sc_open_finish',
+        );
     final errorPtr = calloc<Pointer<Utf8>>();
     final pathPtr = path.toNativeUtf8();
     Pointer<_ScHandle> handle = nullptr;
     try {
-
       final taskId = startOpen(pathPtr, errorPtr);
       if (taskId <= 0) {
         final message = errorPtr.value == nullptr
@@ -945,20 +1259,30 @@ class ScFlashDocument {
     Pointer<_ScHandle> handle, {
     int chunkSize = 256,
   }) async {
-    final count = lib.lookupFunction<_ScCountNative, _ScCountDart>('sc_sprite_count')(handle);
-    final name = lib.lookupFunction<_ScNameNative, _ScNameDart>('sc_sprite_name');
-    final width = lib.lookupFunction<_ScIndexNative, _ScIndexDart>('sc_sprite_width');
-    final height = lib.lookupFunction<_ScIndexNative, _ScIndexDart>('sc_sprite_height');
+    final count = lib.lookupFunction<_ScCountNative, _ScCountDart>(
+      'sc_sprite_count',
+    )(handle);
+    final name = lib.lookupFunction<_ScNameNative, _ScNameDart>(
+      'sc_sprite_name',
+    );
+    final width = lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
+      'sc_sprite_width',
+    );
+    final height = lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
+      'sc_sprite_height',
+    );
     final result = <ScSpriteInfo>[];
     for (var start = 0; start < count; start += chunkSize) {
       final end = math.min(start + chunkSize, count);
       for (var i = start; i < end; i++) {
-        result.add(ScSpriteInfo(
-          index: i,
-          name: name(handle, i).toDartString(),
-          width: width(handle, i),
-          height: height(handle, i),
-        ));
+        result.add(
+          ScSpriteInfo(
+            index: i,
+            name: name(handle, i).toDartString(),
+            width: width(handle, i),
+            height: height(handle, i),
+          ),
+        );
       }
       if (end < count) await Future<void>.delayed(Duration.zero);
     }
@@ -970,8 +1294,12 @@ class ScFlashDocument {
     Pointer<_ScHandle> handle, {
     int chunkSize = 2048,
   }) async {
-    final count = lib.lookupFunction<_ScCountNative, _ScCountDart>('sc_movieclip_count')(handle)
-        .clamp(0, 500000).toInt();
+    final count = lib
+        .lookupFunction<_ScCountNative, _ScCountDart>('sc_movieclip_count')(
+          handle,
+        )
+        .clamp(0, 500000)
+        .toInt();
     if (count == 0) return <ScMovieClipInfo>[];
     const nameStride = 256;
     final ids = malloc.allocate<Int32>(count * sizeOf<Int32>());
@@ -980,24 +1308,29 @@ class ScFlashDocument {
     final layers = malloc.allocate<Int32>(count * sizeOf<Int32>());
     final names = malloc.allocate<Uint8>(count * nameStride);
     try {
-      final copied = lib.lookupFunction<_ScMovieClipsCopyNative, _ScMovieClipsCopyDart>(
-        'sc_movieclips_copy',
-      )(handle, count, ids, fps, frames, layers, names, nameStride);
+      final copied = lib
+          .lookupFunction<_ScMovieClipsCopyNative, _ScMovieClipsCopyDart>(
+            'sc_movieclips_copy',
+          )(handle, count, ids, fps, frames, layers, names, nameStride);
       if (copied != count) throw StateError('Could not read MovieClip library');
       final result = <ScMovieClipInfo>[];
       final safeChunk = chunkSize.clamp(128, 8192).toInt();
       for (var start = 0; start < count; start += safeChunk) {
         final end = math.min(start + safeChunk, count);
         for (var index = start; index < end; index++) {
-          final namePointer = Pointer<Utf8>.fromAddress((names + index * nameStride).address);
-          result.add(ScMovieClipInfo(
-            index: index,
-            id: ids[index],
-            name: namePointer.toDartString(),
-            frameRate: fps[index],
-            frameCount: frames[index],
-            layerCount: layers[index],
-          ));
+          final namePointer = Pointer<Utf8>.fromAddress(
+            (names + index * nameStride).address,
+          );
+          result.add(
+            ScMovieClipInfo(
+              index: index,
+              id: ids[index],
+              name: namePointer.toDartString(),
+              frameRate: fps[index],
+              frameCount: frames[index],
+              layerCount: layers[index],
+            ),
+          );
         }
         if (end < count) await Future<void>.delayed(Duration.zero);
       }
@@ -1016,8 +1349,10 @@ class ScFlashDocument {
     Pointer<_ScHandle> handle, {
     int chunkSize = 4096,
   }) async {
-    final count = lib.lookupFunction<_ScCountNative, _ScCountDart>('sc_symbol_count')(handle)
-        .clamp(0, 500000).toInt();
+    final count = lib
+        .lookupFunction<_ScCountNative, _ScCountDart>('sc_symbol_count')(handle)
+        .clamp(0, 500000)
+        .toInt();
     if (count == 0) return <ScSymbolInfo>[];
     const nameStride = 256;
     final ids = malloc.allocate<Int32>(count * sizeOf<Int32>());
@@ -1025,22 +1360,27 @@ class ScFlashDocument {
     final modifierTypes = malloc.allocate<Int32>(count * sizeOf<Int32>());
     final names = malloc.allocate<Uint8>(count * nameStride);
     try {
-      final copied = lib.lookupFunction<_ScSymbolsCopyNative, _ScSymbolsCopyDart>(
-        'sc_symbols_copy',
-      )(handle, count, ids, kinds, modifierTypes, names, nameStride);
+      final copied = lib
+          .lookupFunction<_ScSymbolsCopyNative, _ScSymbolsCopyDart>(
+            'sc_symbols_copy',
+          )(handle, count, ids, kinds, modifierTypes, names, nameStride);
       if (copied != count) throw StateError('Could not read symbol library');
       final result = <ScSymbolInfo>[];
       final safeChunk = chunkSize.clamp(128, 8192).toInt();
       for (var start = 0; start < count; start += safeChunk) {
         final end = math.min(start + safeChunk, count);
         for (var index = start; index < end; index++) {
-          final namePointer = Pointer<Utf8>.fromAddress((names + index * nameStride).address);
-          result.add(ScSymbolInfo(
-            id: ids[index],
-            name: namePointer.toDartString(),
-            kind: kinds[index],
-            modifierType: modifierTypes[index],
-          ));
+          final namePointer = Pointer<Utf8>.fromAddress(
+            (names + index * nameStride).address,
+          );
+          result.add(
+            ScSymbolInfo(
+              id: ids[index],
+              name: namePointer.toDartString(),
+              kind: kinds[index],
+              modifierType: modifierTypes[index],
+            ),
+          );
         }
         if (end < count) await Future<void>.delayed(Duration.zero);
       }
@@ -1054,9 +1394,12 @@ class ScFlashDocument {
   }
 
   T _call<T>(T Function(Pointer<_ScHandle>) callback) {
-    if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+    if (_handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
     if (_nativeMutationInProgress) {
-      throw StateError('The .sc document is busy with a background operation. Please wait.');
+      throw StateError(
+        'The .sc document is busy with a background operation. Please wait.',
+      );
     }
     return callback(_handle);
   }
@@ -1083,8 +1426,14 @@ class ScFlashDocument {
   int layerCountFor(int clipIndex) {
     final cached = _layersCache[clipIndex];
     if (cached != null) return cached.length;
-    return _call((handle) =>
-      _lib.lookupFunction<_ScIndexNative, _ScIndexDart>('sc_movieclip_layer_count')(handle, clipIndex).clamp(0, 100000).toInt());
+    return _call(
+      (handle) => _lib
+          .lookupFunction<_ScIndexNative, _ScIndexDart>(
+            'sc_movieclip_layer_count',
+          )(handle, clipIndex)
+          .clamp(0, 100000)
+          .toInt(),
+    );
   }
 
   List<ScLayerInfo> layersFor(int clipIndex) {
@@ -1094,21 +1443,31 @@ class ScFlashDocument {
     final cached = _layersCache[clipIndex];
     if (cached != null) return cached;
     final handle = _handle;
-    if (handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
-    final count = _lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
-      'sc_movieclip_layer_count',
-    )(handle, clipIndex).clamp(0, 100000).toInt();
+    if (handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
+    final count = _lib
+        .lookupFunction<_ScIndexNative, _ScIndexDart>(
+          'sc_movieclip_layer_count',
+        )(handle, clipIndex)
+        .clamp(0, 100000)
+        .toInt();
     if (count == 0) return _layersCache[clipIndex] = const <ScLayerInfo>[];
     const nameStride = 256;
     final ids = malloc.allocate<Int32>(count * sizeOf<Int32>());
     final names = malloc.allocate<Uint8>(count * nameStride);
     try {
-      final copied = _lib.lookupFunction<_ScMovieClipLayersCopyNative, _ScMovieClipLayersCopyDart>(
-        'sc_movieclip_layers_copy',
-      )(handle, clipIndex, count, ids, names, nameStride);
+      final copied = _lib
+          .lookupFunction<
+            _ScMovieClipLayersCopyNative,
+            _ScMovieClipLayersCopyDart
+          >(
+            'sc_movieclip_layers_copy',
+          )(handle, clipIndex, count, ids, names, nameStride);
       if (copied != count) throw StateError('Could not read MovieClip layers');
       final result = List<ScLayerInfo>.generate(count, (index) {
-        final namePointer = Pointer<Utf8>.fromAddress((names + index * nameStride).address);
+        final namePointer = Pointer<Utf8>.fromAddress(
+          (names + index * nameStride).address,
+        );
         return ScLayerInfo(
           index: index,
           symbolId: ids[index],
@@ -1152,10 +1511,14 @@ class ScFlashDocument {
     final cached = _layersCache[clipIndex];
     if (cached != null) return cached;
     final handle = _handle;
-    if (handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
-    final count = _lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
-      'sc_movieclip_layer_count',
-    )(handle, clipIndex).clamp(0, 100000).toInt();
+    if (handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
+    final count = _lib
+        .lookupFunction<_ScIndexNative, _ScIndexDart>(
+          'sc_movieclip_layer_count',
+        )(handle, clipIndex)
+        .clamp(0, 100000)
+        .toInt();
     if (count == 0) return _layersCache[clipIndex] = const <ScLayerInfo>[];
 
     const nameStride = 256;
@@ -1163,10 +1526,11 @@ class ScFlashDocument {
     final ids = malloc.allocate<Int32>(safeChunk * sizeOf<Int32>());
     final names = malloc.allocate<Uint8>(safeChunk * nameStride);
     final result = <ScLayerInfo>[];
-    final copyRange = _lib.lookupFunction<
-      _ScMovieClipLayersCopyRangeNative,
-      _ScMovieClipLayersCopyRangeDart
-    >('sc_movieclip_layers_copy_range');
+    final copyRange = _lib
+        .lookupFunction<
+          _ScMovieClipLayersCopyRangeNative,
+          _ScMovieClipLayersCopyRangeDart
+        >('sc_movieclip_layers_copy_range');
     try {
       for (var start = 0; start < count; start += safeChunk) {
         while (true) {
@@ -1174,18 +1538,32 @@ class ScFlashDocument {
           if (wait == null) break;
           await wait;
         }
-        if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+        if (_handle == nullptr || _closeRequested)
+          throw StateError('The .sc document is closed');
         if (shouldCancel?.call() ?? false) return const <ScLayerInfo>[];
         final expected = math.min(safeChunk, count - start);
-        final copied = copyRange(handle, clipIndex, start, expected, ids, names, nameStride);
-        if (copied != expected) throw StateError('Could not read MovieClip layer page');
+        final copied = copyRange(
+          handle,
+          clipIndex,
+          start,
+          expected,
+          ids,
+          names,
+          nameStride,
+        );
+        if (copied != expected)
+          throw StateError('Could not read MovieClip layer page');
         for (var localIndex = 0; localIndex < copied; localIndex++) {
-          final namePointer = Pointer<Utf8>.fromAddress((names + localIndex * nameStride).address);
-          result.add(ScLayerInfo(
-            index: start + localIndex,
-            symbolId: ids[localIndex],
-            name: namePointer.toDartString(),
-          ));
+          final namePointer = Pointer<Utf8>.fromAddress(
+            (names + localIndex * nameStride).address,
+          );
+          result.add(
+            ScLayerInfo(
+              index: start + localIndex,
+              symbolId: ids[localIndex],
+              name: namePointer.toDartString(),
+            ),
+          );
         }
         if (start + copied < count) {
           await Future<void>.delayed(const Duration(milliseconds: 1));
@@ -1203,14 +1581,21 @@ class ScFlashDocument {
   }
 
   int currentFrameCount(int clipIndex) {
-    final value = _call((handle) =>
-      _lib.lookupFunction<_ScIndexNative, _ScIndexDart>('sc_movieclip_frame_count')(handle, clipIndex));
+    final value = _call(
+      (handle) => _lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
+        'sc_movieclip_frame_count',
+      )(handle, clipIndex),
+    );
     if (clipIndex >= 0 && clipIndex < movieClips.length) {
       final old = movieClips[clipIndex];
       if (old.frameCount != value) {
         movieClips[clipIndex] = ScMovieClipInfo(
-          index: old.index, id: old.id, name: old.name,
-          frameRate: old.frameRate, frameCount: value, layerCount: old.layerCount,
+          index: old.index,
+          id: old.id,
+          name: old.name,
+          frameRate: old.frameRate,
+          frameCount: value,
+          layerCount: old.layerCount,
         );
       }
     }
@@ -1218,14 +1603,21 @@ class ScFlashDocument {
   }
 
   int currentFrameRate(int clipIndex) {
-    final value = _call((handle) =>
-      _lib.lookupFunction<_ScIndexNative, _ScIndexDart>('sc_movieclip_fps')(handle, clipIndex));
+    final value = _call(
+      (handle) => _lib.lookupFunction<_ScIndexNative, _ScIndexDart>(
+        'sc_movieclip_fps',
+      )(handle, clipIndex),
+    );
     if (clipIndex >= 0 && clipIndex < movieClips.length) {
       final old = movieClips[clipIndex];
       if (old.frameRate != value) {
         movieClips[clipIndex] = ScMovieClipInfo(
-          index: old.index, id: old.id, name: old.name,
-          frameRate: value, frameCount: old.frameCount, layerCount: old.layerCount,
+          index: old.index,
+          id: old.id,
+          name: old.name,
+          frameRate: value,
+          frameCount: old.frameCount,
+          layerCount: old.layerCount,
         );
       }
     }
@@ -1236,26 +1628,37 @@ class ScFlashDocument {
     final key = _visibilityCacheKey(frameIndex, layerIndex);
     final clipCache = _layerVisibilityCache[clipIndex];
     if (clipCache != null && clipCache.containsKey(key)) return clipCache[key]!;
-    final visible = _call((handle) =>
-      _lib.lookupFunction<_ScLayerVisibleNative, _ScLayerVisibleDart>('sc_layer_visible')(
-        handle, clipIndex, frameIndex, layerIndex,
-      ) != 0);
+    final visible = _call(
+      (handle) =>
+          _lib.lookupFunction<_ScLayerVisibleNative, _ScLayerVisibleDart>(
+            'sc_layer_visible',
+          )(handle, clipIndex, frameIndex, layerIndex) !=
+          0,
+    );
     (_layerVisibilityCache[clipIndex] ??= <int, bool>{})[key] = visible;
     return visible;
   }
 
   Future<ui.Image> decodeSprite(int index) async {
-    return _decode((handle, width, height) => _lib.lookupFunction<_ScRgbaNative, _ScRgbaDart>('sc_sprite_rgba')(
-      handle, index, width, height,
-    ));
+    return _decode(
+      (handle, width, height) =>
+          _lib.lookupFunction<_ScRgbaNative, _ScRgbaDart>('sc_sprite_rgba')(
+            handle,
+            index,
+            width,
+            height,
+          ),
+    );
   }
 
   void clearRenderSceneCache() {
     final handle = _handle;
-    if (handle == nullptr || _closeRequested || _nativeMutationInProgress) return;
-    _lib.lookupFunction<_ScRenderSceneCacheClearNative, _ScRenderSceneCacheClearDart>(
-      'sc_render_scene_cache_clear',
-    )(handle);
+    if (handle == nullptr || _closeRequested || _nativeMutationInProgress)
+      return;
+    _lib.lookupFunction<
+      _ScRenderSceneCacheClearNative,
+      _ScRenderSceneCacheClearDart
+    >('sc_render_scene_cache_clear')(handle);
   }
 
   ScTextFieldInfo? _textFieldInfo(Pointer<_ScHandle> handle, int symbolId) {
@@ -1267,19 +1670,24 @@ class ScFlashDocument {
     final bend = calloc<Float>();
     final buffer = calloc<Int8>(4096);
     try {
-      final getInfo = _lib.lookupFunction<_ScTextFieldGetInfoNative, _ScTextFieldGetInfoDart>(
-        'sc_text_field_get_info',
-      );
-      if (getInfo(handle, symbolId, bounds, attributes, colors, bend) == 0) return null;
-      final getString = _lib.lookupFunction<_ScTextFieldGetStringNative, _ScTextFieldGetStringDart>(
-        'sc_text_field_get_string',
-      );
+      final getInfo = _lib
+          .lookupFunction<_ScTextFieldGetInfoNative, _ScTextFieldGetInfoDart>(
+            'sc_text_field_get_info',
+          );
+      if (getInfo(handle, symbolId, bounds, attributes, colors, bend) == 0)
+        return null;
+      final getString = _lib
+          .lookupFunction<
+            _ScTextFieldGetStringNative,
+            _ScTextFieldGetStringDart
+          >('sc_text_field_get_string');
       String readString(int which) {
         buffer[0] = 0;
         final length = getString(handle, symbolId, which, buffer, 4096);
         if (length < 0) return '';
         return buffer.cast<Utf8>().toDartString();
       }
+
       final field = ScTextFieldInfo(
         id: symbolId,
         text: readString(0),
@@ -1306,22 +1714,26 @@ class ScFlashDocument {
     }
   }
 
-  ScTextFieldInfo? textFieldInfo(int symbolId) => _call((handle) => _textFieldInfo(handle, symbolId));
+  ScTextFieldInfo? textFieldInfo(int symbolId) =>
+      _call((handle) => _textFieldInfo(handle, symbolId));
 
-  void setTextFieldString(int symbolId, int which, String value) => _call((handle) {
-    if (which < 0 || which > 2) throw ArgumentError.value(which, 'which');
-    final text = value.toNativeUtf8();
-    try {
-      final ok = _lib.lookupFunction<_ScTextFieldSetStringNative, _ScTextFieldSetStringDart>(
-        'sc_text_field_set_string',
-      )(handle, symbolId, which, text);
-      if (ok == 0) throw StateError('Could not update TextField string');
-      _textFieldInfoCache.remove(symbolId);
-      clearRenderSceneCache();
-    } finally {
-      malloc.free(text);
-    }
-  });
+  void setTextFieldString(int symbolId, int which, String value) =>
+      _call((handle) {
+        if (which < 0 || which > 2) throw ArgumentError.value(which, 'which');
+        final text = value.toNativeUtf8();
+        try {
+          final ok = _lib
+              .lookupFunction<
+                _ScTextFieldSetStringNative,
+                _ScTextFieldSetStringDart
+              >('sc_text_field_set_string')(handle, symbolId, which, text);
+          if (ok == 0) throw StateError('Could not update TextField string');
+          _textFieldInfoCache.remove(symbolId);
+          clearRenderSceneCache();
+        } finally {
+          malloc.free(text);
+        }
+      });
 
   void setTextFieldInfo(ScTextFieldInfo value) => _call((handle) {
     final bounds = calloc<Float>(4);
@@ -1339,9 +1751,10 @@ class ScFlashDocument {
       attributes[4] = value.outlineAngle;
       colors[0] = value.fontColor;
       colors[1] = value.outlineColor;
-      final ok = _lib.lookupFunction<_ScTextFieldSetInfoNative, _ScTextFieldSetInfoDart>(
-        'sc_text_field_set_info',
-      )(handle, value.id, bounds, attributes, colors, value.bendAngle);
+      final ok = _lib
+          .lookupFunction<_ScTextFieldSetInfoNative, _ScTextFieldSetInfoDart>(
+            'sc_text_field_set_info',
+          )(handle, value.id, bounds, attributes, colors, value.bendAngle);
       if (ok == 0) throw StateError('Could not update TextField properties');
       _textFieldInfoCache.remove(value.id);
       clearRenderSceneCache();
@@ -1352,38 +1765,52 @@ class ScFlashDocument {
     }
   });
 
-  int createTextField(int clipIndex, int frameIndex, String name) => _call((handle) {
-    final uniqueName = _uniqueSymbolName(name);
-    final label = uniqueName.toNativeUtf8();
-    try {
-      final id = _lib.lookupFunction<_ScCreateTextFieldNative, _ScCreateTextFieldDart>(
-        'sc_create_text_field',
-      )(handle, clipIndex, frameIndex, label);
-      if (id < 0) throw StateError('Could not create TextField');
-      _layersCache.remove(clipIndex);
-      _invalidateFrameCaches(clipIndex);
-      final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 2);
-      symbols.add(symbol);
-      _registerSymbol(symbol);
-      clearRenderSceneCache();
-      return id;
-    } finally {
-      malloc.free(label);
-    }
-  });
+  int createTextField(int clipIndex, int frameIndex, String name) =>
+      _call((handle) {
+        final uniqueName = _uniqueSymbolName(name);
+        final label = uniqueName.toNativeUtf8();
+        try {
+          final id = _lib
+              .lookupFunction<_ScCreateTextFieldNative, _ScCreateTextFieldDart>(
+                'sc_create_text_field',
+              )(handle, clipIndex, frameIndex, label);
+          if (id < 0) throw StateError('Could not create TextField');
+          _layersCache.remove(clipIndex);
+          _invalidateFrameCaches(clipIndex);
+          final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 2);
+          symbols.add(symbol);
+          _registerSymbol(symbol);
+          clearRenderSceneCache();
+          return id;
+        } finally {
+          malloc.free(label);
+        }
+      });
 
-  int createMovieClipModifier(int clipIndex, int frameIndex, int modifierType, String name) => _call((handle) {
-    if (![38, 39, 40].contains(modifierType)) throw ArgumentError.value(modifierType, 'modifierType');
+  int createMovieClipModifier(
+    int clipIndex,
+    int frameIndex,
+    int modifierType,
+    String name,
+  ) => _call((handle) {
+    if (![38, 39, 40].contains(modifierType))
+      throw ArgumentError.value(modifierType, 'modifierType');
     final uniqueName = _uniqueSymbolName(name);
     final label = uniqueName.toNativeUtf8();
     try {
-      final id = _lib.lookupFunction<_ScCreateModifierNative, _ScCreateModifierDart>(
-        'sc_create_movieclip_modifier',
-      )(handle, clipIndex, frameIndex, modifierType, label);
+      final id = _lib
+          .lookupFunction<_ScCreateModifierNative, _ScCreateModifierDart>(
+            'sc_create_movieclip_modifier',
+          )(handle, clipIndex, frameIndex, modifierType, label);
       if (id < 0) throw StateError('Could not create MovieClip modifier');
       _layersCache.remove(clipIndex);
       _invalidateFrameCaches(clipIndex);
-      final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 3, modifierType: modifierType);
+      final symbol = ScSymbolInfo(
+        id: id,
+        name: uniqueName,
+        kind: 3,
+        modifierType: modifierType,
+      );
       symbols.add(symbol);
       _registerSymbol(symbol);
       clearRenderSceneCache();
@@ -1393,31 +1820,42 @@ class ScFlashDocument {
     }
   });
 
-  void setMovieClipModifierType(int symbolId, int modifierType) => _call((handle) {
-    if (![38, 39, 40].contains(modifierType)) throw ArgumentError.value(modifierType, 'modifierType');
-    final ok = _lib.lookupFunction<_ScModifierSetTypeNative, _ScModifierSetTypeDart>(
-      'sc_movieclip_modifier_set_type',
-    )(handle, symbolId, modifierType);
-    if (ok == 0) throw StateError('Could not update MovieClip modifier');
-    final index = symbols.indexWhere((item) => item.id == symbolId);
-    if (index >= 0) {
-      final old = symbols[index];
-      final updated = ScSymbolInfo(id: old.id, name: old.name, kind: old.kind, modifierType: modifierType);
-      symbols[index] = updated;
-      _symbolLookupCache?[symbolId] = updated;
-      _symbolsByKindCache = null;
-      final stageIndex = _stageSymbolsCache.indexWhere((item) => item.id == symbolId);
-      if (stageIndex >= 0) _stageSymbolsCache[stageIndex] = updated;
-    }
-    clearRenderSceneCache();
-  });
+  void setMovieClipModifierType(int symbolId, int modifierType) =>
+      _call((handle) {
+        if (![38, 39, 40].contains(modifierType))
+          throw ArgumentError.value(modifierType, 'modifierType');
+        final ok = _lib
+            .lookupFunction<_ScModifierSetTypeNative, _ScModifierSetTypeDart>(
+              'sc_movieclip_modifier_set_type',
+            )(handle, symbolId, modifierType);
+        if (ok == 0) throw StateError('Could not update MovieClip modifier');
+        final index = symbols.indexWhere((item) => item.id == symbolId);
+        if (index >= 0) {
+          final old = symbols[index];
+          final updated = ScSymbolInfo(
+            id: old.id,
+            name: old.name,
+            kind: old.kind,
+            modifierType: modifierType,
+          );
+          symbols[index] = updated;
+          _symbolLookupCache?[symbolId] = updated;
+          _symbolsByKindCache = null;
+          final stageIndex = _stageSymbolsCache.indexWhere(
+            (item) => item.id == symbolId,
+          );
+          if (stageIndex >= 0) _stageSymbolsCache[stageIndex] = updated;
+        }
+        clearRenderSceneCache();
+      });
 
   String _uniqueSymbolName(String requested) {
     final base = requested.trim().isEmpty ? 'TextField' : requested.trim();
     var candidate = base;
     var suffix = 2;
     final names = _symbolNameCache;
-    while (names?.contains(candidate) ?? symbols.any((symbol) => symbol.name == candidate)) {
+    while (names?.contains(candidate) ??
+        symbols.any((symbol) => symbol.name == candidate)) {
       candidate = '${base}_$suffix';
       suffix++;
     }
@@ -1429,41 +1867,55 @@ class ScFlashDocument {
     int clipIndex,
     int frameIndex,
   ) {
-    final count = _lib.lookupFunction<_ScRenderTextFieldCountNative, _ScRenderTextFieldCountDart>(
-      'sc_render_text_field_count',
-    )(handle, clipIndex, frameIndex);
+    final count = _lib
+        .lookupFunction<
+          _ScRenderTextFieldCountNative,
+          _ScRenderTextFieldCountDart
+        >('sc_render_text_field_count')(handle, clipIndex, frameIndex);
     if (count < 0) throw StateError('Could not collect TextField instances');
     if (count == 0) return const <ScRenderedTextField>[];
-    if (count > 100000) throw StateError('Too many TextField instances in one frame');
+    if (count > 100000)
+      throw StateError('Too many TextField instances in one frame');
     final ids = malloc.allocate<Int32>(count * sizeOf<Int32>());
     final matrices = malloc.allocate<Float>(count * 15 * sizeOf<Float>());
     try {
-      final copied = _lib.lookupFunction<_ScRenderTextFieldsCopyNative, _ScRenderTextFieldsCopyDart>(
-        'sc_render_text_fields_copy',
-      )(handle, clipIndex, frameIndex, count, ids, matrices);
-      if (copied != count) throw StateError('Could not read TextField instances');
+      final copied = _lib
+          .lookupFunction<
+            _ScRenderTextFieldsCopyNative,
+            _ScRenderTextFieldsCopyDart
+          >(
+            'sc_render_text_fields_copy',
+          )(handle, clipIndex, frameIndex, count, ids, matrices);
+      if (copied != count)
+        throw StateError('Could not read TextField instances');
       final result = <ScRenderedTextField>[];
       for (var i = 0; i < count; i++) {
         final field = _textFieldInfo(handle, ids[i]);
-        if (field == null || field.text.isEmpty || field.bounds.isEmpty) continue;
+        if (field == null || field.text.isEmpty || field.bounds.isEmpty)
+          continue;
         final offset = i * 15;
-        result.add(ScRenderedTextField(
-          field: field,
-          rootLayerIndex: matrices[offset + 14].round(),
-          transform: ScTransform(
-            a: matrices[offset], b: matrices[offset + 1],
-            c: matrices[offset + 2], d: matrices[offset + 3],
-            x: matrices[offset + 4], y: matrices[offset + 5],
+        result.add(
+          ScRenderedTextField(
+            field: field,
+            rootLayerIndex: matrices[offset + 14].round(),
+            transform: ScTransform(
+              a: matrices[offset],
+              b: matrices[offset + 1],
+              c: matrices[offset + 2],
+              d: matrices[offset + 3],
+              x: matrices[offset + 4],
+              y: matrices[offset + 5],
+            ),
+            multiplyRed: matrices[offset + 6],
+            multiplyGreen: matrices[offset + 7],
+            multiplyBlue: matrices[offset + 8],
+            alpha: matrices[offset + 9],
+            addRed: matrices[offset + 10],
+            addGreen: matrices[offset + 11],
+            addBlue: matrices[offset + 12],
+            maskIndex: matrices[offset + 13].round(),
           ),
-          multiplyRed: matrices[offset + 6],
-          multiplyGreen: matrices[offset + 7],
-          multiplyBlue: matrices[offset + 8],
-          alpha: matrices[offset + 9],
-          addRed: matrices[offset + 10],
-          addGreen: matrices[offset + 11],
-          addBlue: matrices[offset + 12],
-          maskIndex: matrices[offset + 13].round(),
-        ));
+        );
       }
       return result;
     } finally {
@@ -1477,25 +1929,32 @@ class ScFlashDocument {
     int clipIndex,
     int frameIndex,
   ) {
-    final maskCount = _lib.lookupFunction<_ScRenderMaskCountNative, _ScRenderMaskCountDart>(
-      'sc_render_mask_count',
-    )(handle, clipIndex, frameIndex);
+    final maskCount = _lib
+        .lookupFunction<_ScRenderMaskCountNative, _ScRenderMaskCountDart>(
+          'sc_render_mask_count',
+        )(handle, clipIndex, frameIndex);
     if (maskCount < 0) throw StateError('Could not collect mask records');
     if (maskCount > 100000) throw StateError('Too many masks in one frame');
     final paths = <int, ui.Path>{
       for (var index = 0; index < maskCount; index++) index: ui.Path(),
     };
-    final count = _lib.lookupFunction<_ScRenderMaskTriangleCountNative, _ScRenderMaskTriangleCountDart>(
-      'sc_render_mask_triangle_count',
-    )(handle, clipIndex, frameIndex);
+    final count = _lib
+        .lookupFunction<
+          _ScRenderMaskTriangleCountNative,
+          _ScRenderMaskTriangleCountDart
+        >('sc_render_mask_triangle_count')(handle, clipIndex, frameIndex);
     if (count < 0) throw StateError('Could not collect mask geometry');
     if (count == 0) return paths;
     if (count > 500000) throw StateError('Too much mask geometry in one frame');
     final triangles = malloc.allocate<Float>(count * 7 * sizeOf<Float>());
     try {
-      final copied = _lib.lookupFunction<_ScRenderMaskTrianglesCopyNative, _ScRenderMaskTrianglesCopyDart>(
-        'sc_render_mask_triangles_copy',
-      )(handle, clipIndex, frameIndex, count, triangles);
+      final copied = _lib
+          .lookupFunction<
+            _ScRenderMaskTrianglesCopyNative,
+            _ScRenderMaskTrianglesCopyDart
+          >(
+            'sc_render_mask_triangles_copy',
+          )(handle, clipIndex, frameIndex, count, triangles);
       if (copied != count) throw StateError('Could not read mask geometry');
       for (var i = 0; i < count; i++) {
         final offset = i * 7;
@@ -1557,12 +2016,11 @@ class ScFlashDocument {
     }
     _beginNativeMutation();
     try {
-      final setAspect = _lib.lookupFunction<
-        _ScStageViewportAspectNative,
-        _ScStageViewportAspectDart
-      >(
-        'sc_stage_set_viewport_aspect',
-      );
+      final setAspect = _lib
+          .lookupFunction<
+            _ScStageViewportAspectNative,
+            _ScStageViewportAspectDart
+          >('sc_stage_set_viewport_aspect');
       if (setAspect(_handle, aspect) != 1) {
         throw StateError('Could not update the stage viewport bounds');
       }
@@ -1575,11 +2033,7 @@ class ScFlashDocument {
     int clipIndex,
     int frameIndex, {
     int maxDimension = 2048,
-  }) => _renderFrame(
-    clipIndex,
-    frameIndex,
-    maxDimension: maxDimension,
-  );
+  }) => _renderFrame(clipIndex, frameIndex, maxDimension: maxDimension);
 
   Future<ScRenderedFrame> renderFrameExcludingLayer(
     int clipIndex,
@@ -1625,9 +2079,12 @@ class ScFlashDocument {
     int layerFilterIndex = -1,
   }) async {
     final handle = _handle;
-    if (handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+    if (handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
     if (_nativeMutationInProgress) {
-      throw StateError('The .sc document is busy with a background operation. Please wait.');
+      throw StateError(
+        'The .sc document is busy with a background operation. Please wait.',
+      );
     }
     _activeRenderTasks++;
 
@@ -1643,21 +2100,38 @@ class ScFlashDocument {
     var pixels = nullptr.cast<Uint8>();
     try {
       if (layerFilterMode == 1) {
-        final start = _lib.lookupFunction<
-          _ScRenderStartExcludingLayerNative,
-          _ScRenderStartExcludingLayerDart
-        >('sc_render_start_excluding_layer');
-        taskId = start(handle, clipIndex, frameIndex, layerFilterIndex, maxDimension, errorPtr);
-      } else if (layerFilterMode == 2) {
-        final start = _lib.lookupFunction<
-          _ScRenderStartOnlyLayerNative,
-          _ScRenderStartOnlyLayerDart
-        >('sc_render_start_only_layer');
-        taskId = start(handle, clipIndex, frameIndex, layerFilterIndex, maxDimension, errorPtr);
-      } else {
-        final start = _lib.lookupFunction<_ScRenderStartNative, _ScRenderStartDart>(
-          'sc_render_start',
+        final start = _lib
+            .lookupFunction<
+              _ScRenderStartExcludingLayerNative,
+              _ScRenderStartExcludingLayerDart
+            >('sc_render_start_excluding_layer');
+        taskId = start(
+          handle,
+          clipIndex,
+          frameIndex,
+          layerFilterIndex,
+          maxDimension,
+          errorPtr,
         );
+      } else if (layerFilterMode == 2) {
+        final start = _lib
+            .lookupFunction<
+              _ScRenderStartOnlyLayerNative,
+              _ScRenderStartOnlyLayerDart
+            >('sc_render_start_only_layer');
+        taskId = start(
+          handle,
+          clipIndex,
+          frameIndex,
+          layerFilterIndex,
+          maxDimension,
+          errorPtr,
+        );
+      } else {
+        final start = _lib
+            .lookupFunction<_ScRenderStartNative, _ScRenderStartDart>(
+              'sc_render_start',
+            );
         taskId = start(handle, clipIndex, frameIndex, maxDimension, errorPtr);
       }
       if (taskId <= 0) {
@@ -1667,16 +2141,18 @@ class ScFlashDocument {
         throw StateError(message);
       }
 
-      final status = _lib.lookupFunction<_ScRenderStatusNative, _ScRenderStatusDart>(
-        'sc_render_status',
-      );
+      final status = _lib
+          .lookupFunction<_ScRenderStatusNative, _ScRenderStatusDart>(
+            'sc_render_status',
+          );
       while (status(handle, taskId) == 0) {
         await Future<void>.delayed(const Duration(milliseconds: 12));
       }
 
-      final finish = _lib.lookupFunction<_ScRenderFinishNative, _ScRenderFinishDart>(
-        'sc_render_finish',
-      );
+      final finish = _lib
+          .lookupFunction<_ScRenderFinishNative, _ScRenderFinishDart>(
+            'sc_render_finish',
+          );
       final finishResult = finish(
         handle,
         taskId,
@@ -1751,7 +2227,9 @@ class ScFlashDocument {
       );
     } finally {
       if (pixels != nullptr) {
-        _lib.lookupFunction<_ScFreeNative, _ScFreeDart>('sc_free')(pixels.cast());
+        _lib.lookupFunction<_ScFreeNative, _ScFreeDart>('sc_free')(
+          pixels.cast(),
+        );
       }
       if (taskId > 0) {
         _lib.lookupFunction<_ScRenderReleaseNative, _ScRenderReleaseDart>(
@@ -1759,7 +2237,10 @@ class ScFlashDocument {
         )(handle, taskId);
       }
       _activeRenderTasks--;
-      if (_closeRequested && _activeRenderTasks == 0 && !_nativeMutationInProgress) _closeHandleNow();
+      if (_closeRequested &&
+          _activeRenderTasks == 0 &&
+          !_nativeMutationInProgress)
+        _closeHandleNow();
       malloc.free(errorPtr);
       calloc.free(pixelsPtr);
       calloc.free(widthPtr);
@@ -1772,7 +2253,8 @@ class ScFlashDocument {
   }
 
   Future<ui.Image> _decode(
-    Pointer<Uint8> Function(Pointer<_ScHandle>, Pointer<Int32>, Pointer<Int32>) fetch,
+    Pointer<Uint8> Function(Pointer<_ScHandle>, Pointer<Int32>, Pointer<Int32>)
+    fetch,
   ) async {
     return _call((handle) async {
       final freeFn = _lib.lookupFunction<_ScFreeNative, _ScFreeDart>('sc_free');
@@ -1786,7 +2268,9 @@ class ScFlashDocument {
         if (pixels == nullptr || width <= 0 || height <= 0) {
           throw StateError('This frame has no rasterizable bitmap content');
         }
-        final bytes = Uint8List.fromList(pixels.asTypedList(width * height * 4));
+        final bytes = Uint8List.fromList(
+          pixels.asTypedList(width * height * 4),
+        );
         final completer = Completer<ui.Image>();
         ui.decodeImageFromPixels(
           bytes,
@@ -1806,13 +2290,14 @@ class ScFlashDocument {
 
   String frameLabel(int clipIndex, int frameIndex) {
     final clipCache = _frameLabelCache[clipIndex];
-    if (clipCache != null && clipCache.containsKey(frameIndex)) return clipCache[frameIndex]!;
+    if (clipCache != null && clipCache.containsKey(frameIndex))
+      return clipCache[frameIndex]!;
     final value = _call((handle) {
       final buffer = calloc<Int8>(2048);
       try {
-        _lib.lookupFunction<_ScFrameLabelNative, _ScFrameLabelDart>('sc_frame_label')(
-          handle, clipIndex, frameIndex, buffer, 2048,
-        );
+        _lib.lookupFunction<_ScFrameLabelNative, _ScFrameLabelDart>(
+          'sc_frame_label',
+        )(handle, clipIndex, frameIndex, buffer, 2048);
         return buffer.cast<Utf8>().toDartString();
       } finally {
         calloc.free(buffer);
@@ -1822,10 +2307,16 @@ class ScFlashDocument {
     return value;
   }
 
-  int pickLayerAt(int clipIndex, int frameIndex, double sceneX, double sceneY) =>
-      _call((handle) => _lib.lookupFunction<_ScPickNative, _ScPickDart>(
-        'sc_pick_layer',
-      )(handle, clipIndex, frameIndex, sceneX, sceneY));
+  int pickLayerAt(
+    int clipIndex,
+    int frameIndex,
+    double sceneX,
+    double sceneY,
+  ) => _call(
+    (handle) => _lib.lookupFunction<_ScPickNative, _ScPickDart>(
+      'sc_pick_layer',
+    )(handle, clipIndex, frameIndex, sceneX, sceneY),
+  );
 
   ui.Rect? stageBounds(int clipIndex) => _call((handle) {
     final values = calloc<Float>(4);
@@ -1838,8 +2329,12 @@ class ScFlashDocument {
       final top = values[1];
       final right = values[2];
       final bottom = values[3];
-      if (!left.isFinite || !top.isFinite || !right.isFinite || !bottom.isFinite ||
-          right <= left || bottom <= top) {
+      if (!left.isFinite ||
+          !top.isFinite ||
+          !right.isFinite ||
+          !bottom.isFinite ||
+          right <= left ||
+          bottom <= top) {
         return null;
       }
       return ui.Rect.fromLTRB(left, top, right, bottom);
@@ -1848,7 +2343,9 @@ class ScFlashDocument {
     }
   });
 
-  ui.Rect? layerBounds(int clipIndex, int frameIndex, int layerIndex) => _call((handle) {
+  ui.Rect? layerBounds(int clipIndex, int frameIndex, int layerIndex) => _call((
+    handle,
+  ) {
     final values = calloc<Float>(4);
     try {
       final ok = _lib.lookupFunction<_ScLayerBoundsNative, _ScLayerBoundsDart>(
@@ -1859,8 +2356,12 @@ class ScFlashDocument {
       final top = values[1];
       final right = values[2];
       final bottom = values[3];
-      if (!left.isFinite || !top.isFinite || !right.isFinite || !bottom.isFinite ||
-          right <= left || bottom <= top) {
+      if (!left.isFinite ||
+          !top.isFinite ||
+          !right.isFinite ||
+          !bottom.isFinite ||
+          right <= left ||
+          bottom <= top) {
         return null;
       }
       return ui.Rect.fromLTRB(left, top, right, bottom);
@@ -1869,44 +2370,60 @@ class ScFlashDocument {
     }
   });
 
-  ui.Rect? layerFrameBounds(int clipIndex, int frameIndex, int layerIndex) => _call((handle) {
-    final values = calloc<Float>(4);
-    try {
-      final ok = _lib.lookupFunction<_ScLayerBoundsNative, _ScLayerBoundsDart>(
-        'sc_layer_frame_bounds',
-      )(handle, clipIndex, frameIndex, layerIndex, values);
-      if (ok == 0) return null;
-      final left = values[0];
-      final top = values[1];
-      final right = values[2];
-      final bottom = values[3];
-      if (!left.isFinite || !top.isFinite || !right.isFinite || !bottom.isFinite ||
-          right <= left || bottom <= top) {
-        return null;
-      }
-      return ui.Rect.fromLTRB(left, top, right, bottom);
-    } finally {
-      calloc.free(values);
-    }
-  });
+  ui.Rect? layerFrameBounds(int clipIndex, int frameIndex, int layerIndex) =>
+      _call((handle) {
+        final values = calloc<Float>(4);
+        try {
+          final ok = _lib
+              .lookupFunction<_ScLayerBoundsNative, _ScLayerBoundsDart>(
+                'sc_layer_frame_bounds',
+              )(handle, clipIndex, frameIndex, layerIndex, values);
+          if (ok == 0) return null;
+          final left = values[0];
+          final top = values[1];
+          final right = values[2];
+          final bottom = values[3];
+          if (!left.isFinite ||
+              !top.isFinite ||
+              !right.isFinite ||
+              !bottom.isFinite ||
+              right <= left ||
+              bottom <= top) {
+            return null;
+          }
+          return ui.Rect.fromLTRB(left, top, right, bottom);
+        } finally {
+          calloc.free(values);
+        }
+      });
 
-  ScTransform? layerTransform(int clipIndex, int frameIndex, int layerIndex) => _call((handle) {
-    final values = calloc<Float>(6);
-    try {
-      final ok = _lib.lookupFunction<_ScMatrixGetNative, _ScMatrixGetDart>('sc_layer_get_matrix')(
-        handle, clipIndex, frameIndex, layerIndex, values,
-      );
-      if (ok == 0) return null;
-      return ScTransform(
-        a: values[0], b: values[1], c: values[2], d: values[3],
-        x: values[4], y: values[5],
-      );
-    } finally {
-      calloc.free(values);
-    }
-  });
+  ScTransform? layerTransform(int clipIndex, int frameIndex, int layerIndex) =>
+      _call((handle) {
+        final values = calloc<Float>(6);
+        try {
+          final ok = _lib.lookupFunction<_ScMatrixGetNative, _ScMatrixGetDart>(
+            'sc_layer_get_matrix',
+          )(handle, clipIndex, frameIndex, layerIndex, values);
+          if (ok == 0) return null;
+          return ScTransform(
+            a: values[0],
+            b: values[1],
+            c: values[2],
+            d: values[3],
+            x: values[4],
+            y: values[5],
+          );
+        } finally {
+          calloc.free(values);
+        }
+      });
 
-  void setLayerTransform(int clipIndex, int frameIndex, int layerIndex, ScTransform transform) => _call((handle) {
+  void setLayerTransform(
+    int clipIndex,
+    int frameIndex,
+    int layerIndex,
+    ScTransform transform,
+  ) => _call((handle) {
     final values = calloc<Float>(6);
     try {
       values[0] = transform.a;
@@ -1915,46 +2432,60 @@ class ScFlashDocument {
       values[3] = transform.d;
       values[4] = transform.x;
       values[5] = transform.y;
-      final ok = _lib.lookupFunction<_ScMatrixSetNative, _ScMatrixSetDart>('sc_layer_set_matrix')(
-        handle, clipIndex, frameIndex, layerIndex, values,
-      );
-      if (ok == 0) throw StateError('Could not write the layer transform for this frame');
+      final ok = _lib.lookupFunction<_ScMatrixSetNative, _ScMatrixSetDart>(
+        'sc_layer_set_matrix',
+      )(handle, clipIndex, frameIndex, layerIndex, values);
+      if (ok == 0)
+        throw StateError('Could not write the layer transform for this frame');
     } finally {
       calloc.free(values);
     }
   });
 
-  double? layerAlpha(int clipIndex, int frameIndex, int layerIndex) => _call((handle) {
-    final value = calloc<Float>();
-    try {
-      final ok = _lib.lookupFunction<_ScAlphaGetNative, _ScAlphaGetDart>('sc_layer_get_alpha')(
-        handle, clipIndex, frameIndex, layerIndex, value,
-      );
-      return ok == 0 ? null : value.value;
-    } finally {
-      calloc.free(value);
-    }
-  });
+  double? layerAlpha(int clipIndex, int frameIndex, int layerIndex) =>
+      _call((handle) {
+        final value = calloc<Float>();
+        try {
+          final ok = _lib.lookupFunction<_ScAlphaGetNative, _ScAlphaGetDart>(
+            'sc_layer_get_alpha',
+          )(handle, clipIndex, frameIndex, layerIndex, value);
+          return ok == 0 ? null : value.value;
+        } finally {
+          calloc.free(value);
+        }
+      });
 
-  void setLayerAlpha(int clipIndex, int frameIndex, int layerIndex, double alphaPercent) => _call((handle) {
-    final ok = _lib.lookupFunction<_ScAlphaSetNative, _ScAlphaSetDart>('sc_layer_set_alpha')(
-      handle, clipIndex, frameIndex, layerIndex, alphaPercent,
-    );
+  void setLayerAlpha(
+    int clipIndex,
+    int frameIndex,
+    int layerIndex,
+    double alphaPercent,
+  ) => _call((handle) {
+    final ok = _lib.lookupFunction<_ScAlphaSetNative, _ScAlphaSetDart>(
+      'sc_layer_set_alpha',
+    )(handle, clipIndex, frameIndex, layerIndex, alphaPercent);
     if (ok == 0) throw StateError('Opacity must be between 0 and 100 percent');
   });
 
-  void setLayerVisible(int clipIndex, int frameIndex, int layerIndex, bool visible) => _call((handle) {
-    final ok = _lib.lookupFunction<_ScLayerSetVisibleNative, _ScLayerSetVisibleDart>('sc_layer_set_visible')(
-      handle, clipIndex, frameIndex, layerIndex, visible ? 1 : 0,
-    );
+  void setLayerVisible(
+    int clipIndex,
+    int frameIndex,
+    int layerIndex,
+    bool visible,
+  ) => _call((handle) {
+    final ok = _lib
+        .lookupFunction<_ScLayerSetVisibleNative, _ScLayerSetVisibleDart>(
+          'sc_layer_set_visible',
+        )(handle, clipIndex, frameIndex, layerIndex, visible ? 1 : 0);
     if (ok == 0) throw StateError('Could not update layer visibility');
-    (_layerVisibilityCache[clipIndex] ??= <int, bool>{})[
-      _visibilityCacheKey(frameIndex, layerIndex)
-    ] = visible;
+    (_layerVisibilityCache[clipIndex] ??= <int, bool>{})[_visibilityCacheKey(
+          frameIndex,
+          layerIndex,
+        )] =
+        visible;
   });
 
   void deleteLayer(int clipIndex, int layerIndex) {
-
     _call((handle) {
       final ok = _lib.lookupFunction<_ScLayerDeleteNative, _ScLayerDeleteDart>(
         'sc_layer_delete',
@@ -1965,82 +2496,95 @@ class ScFlashDocument {
     });
   }
 
-  int moveLayer(int clipIndex, int layerIndex, int direction) => _call((handle) {
-    final moved = _lib.lookupFunction<_ScLayerMoveNative, _ScLayerMoveDart>('sc_layer_move')(
-      handle, clipIndex, layerIndex, direction,
-    );
-    if (moved >= 0) {
-      _layersCache.remove(clipIndex);
-      _invalidateFrameCaches(clipIndex);
-    }
-    return moved;
-  });
-
-  int addLayer(int clipIndex, int frameIndex, int symbolId, String name) => _call((handle) {
-    final label = name.toNativeUtf8();
-    try {
-      final added = _lib.lookupFunction<_ScLayerAddNative, _ScLayerAddDart>('sc_layer_add')(
-        handle, clipIndex, frameIndex, symbolId, label,
-      );
-      if (added >= 0) {
-        final cachedLayers = _layersCache[clipIndex];
-        if (cachedLayers != null && added == cachedLayers.length) {
-          _layersCache[clipIndex] = List<ScLayerInfo>.unmodifiable([
-            ...cachedLayers,
-            ScLayerInfo(index: added, symbolId: symbolId, name: name),
-          ]);
-          _updateMovieClipLayerCount(clipIndex, added + 1);
-        } else {
+  int moveLayer(int clipIndex, int layerIndex, int direction) =>
+      _call((handle) {
+        final moved = _lib.lookupFunction<_ScLayerMoveNative, _ScLayerMoveDart>(
+          'sc_layer_move',
+        )(handle, clipIndex, layerIndex, direction);
+        if (moved >= 0) {
           _layersCache.remove(clipIndex);
+          _invalidateFrameCaches(clipIndex);
         }
-        _invalidateFrameCaches(clipIndex);
-      }
-      return added;
-    } finally {
-      malloc.free(label);
-    }
-  });
+        return moved;
+      });
 
-  void replaceLayerSymbol(int clipIndex, int layerIndex, int symbolId) => _call((handle) {
+  int addLayer(int clipIndex, int frameIndex, int symbolId, String name) =>
+      _call((handle) {
+        final label = name.toNativeUtf8();
+        try {
+          final added = _lib.lookupFunction<_ScLayerAddNative, _ScLayerAddDart>(
+            'sc_layer_add',
+          )(handle, clipIndex, frameIndex, symbolId, label);
+          if (added >= 0) {
+            final cachedLayers = _layersCache[clipIndex];
+            if (cachedLayers != null && added == cachedLayers.length) {
+              _layersCache[clipIndex] = List<ScLayerInfo>.unmodifiable([
+                ...cachedLayers,
+                ScLayerInfo(index: added, symbolId: symbolId, name: name),
+              ]);
+              _updateMovieClipLayerCount(clipIndex, added + 1);
+            } else {
+              _layersCache.remove(clipIndex);
+            }
+            _invalidateFrameCaches(clipIndex);
+          }
+          return added;
+        } finally {
+          malloc.free(label);
+        }
+      });
+
+  void replaceLayerSymbol(
+    int clipIndex,
+    int layerIndex,
+    int symbolId,
+  ) => _call((handle) {
     final rows = layersFor(clipIndex);
-    if (layerIndex < 0 || layerIndex >= rows.length) throw RangeError.index(layerIndex, rows);
-    final ok = _lib.lookupFunction<_ScLayerReplaceSymbolNative, _ScLayerReplaceSymbolDart>(
-      'sc_layer_replace_symbol',
-    )(handle, clipIndex, layerIndex, symbolId);
+    if (layerIndex < 0 || layerIndex >= rows.length)
+      throw RangeError.index(layerIndex, rows);
+    final ok = _lib
+        .lookupFunction<_ScLayerReplaceSymbolNative, _ScLayerReplaceSymbolDart>(
+          'sc_layer_replace_symbol',
+        )(handle, clipIndex, layerIndex, symbolId);
     if (ok == 0) throw StateError('Could not replace the layer symbol');
     _layersCache.remove(clipIndex);
     _invalidateFrameCaches(clipIndex);
   });
 
-  void renameLayer(int clipIndex, int layerIndex, String value) => _call((handle) {
-    final rows = layersFor(clipIndex);
-    if (layerIndex < 0 || layerIndex >= rows.length) throw RangeError.index(layerIndex, rows);
-    final name = value.toNativeUtf8();
-    try {
-      final ok = _lib.lookupFunction<_ScLayerSetNameNative, _ScLayerSetNameDart>('sc_layer_set_name')(
-        handle, clipIndex, layerIndex, name,
-      );
-      if (ok == 0) throw StateError('Could not rename layer');
-      _layersCache.remove(clipIndex);
-    } finally {
-      malloc.free(name);
-    }
-  });
+  void renameLayer(int clipIndex, int layerIndex, String value) =>
+      _call((handle) {
+        final rows = layersFor(clipIndex);
+        if (layerIndex < 0 || layerIndex >= rows.length)
+          throw RangeError.index(layerIndex, rows);
+        final name = value.toNativeUtf8();
+        try {
+          final ok = _lib
+              .lookupFunction<_ScLayerSetNameNative, _ScLayerSetNameDart>(
+                'sc_layer_set_name',
+              )(handle, clipIndex, layerIndex, name);
+          if (ok == 0) throw StateError('Could not rename layer');
+          _layersCache.remove(clipIndex);
+        } finally {
+          malloc.free(name);
+        }
+      });
 
-  void setFrameLabel(int clipIndex, int frameIndex, String value) => _call((handle) {
-    final text = value.toNativeUtf8();
-    try {
-      final ok = _lib.lookupFunction<_ScFrameSetLabelNative, _ScFrameSetLabelDart>('sc_frame_set_label')(
-        handle, clipIndex, frameIndex, text,
-      );
-      if (ok == 0) throw StateError('Could not rename frame');
+  void setFrameLabel(int clipIndex, int frameIndex, String value) =>
+      _call((handle) {
+        final text = value.toNativeUtf8();
+        try {
+          final ok = _lib
+              .lookupFunction<_ScFrameSetLabelNative, _ScFrameSetLabelDart>(
+                'sc_frame_set_label',
+              )(handle, clipIndex, frameIndex, text);
+          if (ok == 0) throw StateError('Could not rename frame');
 
-      _frameLabelCache.clear();
-      (_frameLabelCache[clipIndex] ??= <int, String>{})[frameIndex] = value;
-    } finally {
-      malloc.free(text);
-    }
-  });
+          _frameLabelCache.clear();
+          (_frameLabelCache[clipIndex] ??= <int, String>{})[frameIndex] = value;
+        } finally {
+          malloc.free(text);
+        }
+      });
 
   void _refreshMovieClipFrameRates() {
     for (var index = 0; index < movieClips.length; index++) {
@@ -2049,9 +2593,11 @@ class ScFlashDocument {
   }
 
   void setFrameRate(int clipIndex, int fps) {
-    final ok = _call((handle) => _lib.lookupFunction<_ScClipSetFpsNative, _ScClipSetFpsDart>(
-      'sc_clip_set_fps',
-    )(handle, clipIndex, fps));
+    final ok = _call(
+      (handle) => _lib.lookupFunction<_ScClipSetFpsNative, _ScClipSetFpsDart>(
+        'sc_clip_set_fps',
+      )(handle, clipIndex, fps),
+    );
     if (ok == 0) throw StateError('Frame rate must be between 1 and 120');
     _refreshMovieClipFrameRates();
   }
@@ -2063,9 +2609,11 @@ class ScFlashDocument {
   }
 
   int addFrame(int clipIndex) {
-    final result = _call((handle) => _lib.lookupFunction<_ScFrameSimpleNative, _ScFrameSimpleDart>(
-      'sc_frame_add',
-    )(handle, clipIndex));
+    final result = _call(
+      (handle) => _lib.lookupFunction<_ScFrameSimpleNative, _ScFrameSimpleDart>(
+        'sc_frame_add',
+      )(handle, clipIndex),
+    );
     if (result >= 0) {
       for (var i = 0; i < movieClips.length; i++) _invalidateFrameCaches(i);
       _refreshMovieClipFrameCounts();
@@ -2074,9 +2622,11 @@ class ScFlashDocument {
   }
 
   int duplicateFrame(int clipIndex, int frameIndex) {
-    final result = _call((handle) => _lib.lookupFunction<_ScFrameActionNative, _ScFrameActionDart>(
-      'sc_frame_duplicate',
-    )(handle, clipIndex, frameIndex));
+    final result = _call(
+      (handle) => _lib.lookupFunction<_ScFrameActionNative, _ScFrameActionDart>(
+        'sc_frame_duplicate',
+      )(handle, clipIndex, frameIndex),
+    );
     if (result >= 0) {
       for (var i = 0; i < movieClips.length; i++) _invalidateFrameCaches(i);
       _refreshMovieClipFrameCounts();
@@ -2085,9 +2635,11 @@ class ScFlashDocument {
   }
 
   void deleteFrame(int clipIndex, int frameIndex) {
-    final ok = _call((handle) => _lib.lookupFunction<_ScFrameActionNative, _ScFrameActionDart>(
-      'sc_frame_delete',
-    )(handle, clipIndex, frameIndex));
+    final ok = _call(
+      (handle) => _lib.lookupFunction<_ScFrameActionNative, _ScFrameActionDart>(
+        'sc_frame_delete',
+      )(handle, clipIndex, frameIndex),
+    );
     if (ok == 0) throw StateError('The last frame cannot be deleted');
     for (var i = 0; i < movieClips.length; i++) _invalidateFrameCaches(i);
     _refreshMovieClipFrameCounts();
@@ -2097,15 +2649,27 @@ class ScFlashDocument {
     var uniqueName = name;
     var suffix = 2;
     final names = _symbolNameCache;
-    while (names?.contains(uniqueName) ?? symbols.any((symbol) => symbol.name == uniqueName)) {
+    while (names?.contains(uniqueName) ??
+        symbols.any((symbol) => symbol.name == uniqueName)) {
       uniqueName = '${name}_$suffix';
       suffix++;
     }
     final label = uniqueName.toNativeUtf8();
     try {
-      final id = _lib.lookupFunction<_ScCreateClipNative, _ScCreateClipDart>('sc_create_movieclip')(handle, label);
+      final id = _lib.lookupFunction<_ScCreateClipNative, _ScCreateClipDart>(
+        'sc_create_movieclip',
+      )(handle, label);
       if (id < 0) throw StateError('Could not create MovieClip');
-      movieClips.add(ScMovieClipInfo(index: movieClips.length, id: id, name: uniqueName, frameRate: 24, frameCount: 1, layerCount: 0));
+      movieClips.add(
+        ScMovieClipInfo(
+          index: movieClips.length,
+          id: id,
+          name: uniqueName,
+          frameRate: 24,
+          frameCount: 1,
+          layerCount: 0,
+        ),
+      );
       final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 1);
       symbols.add(symbol);
       _registerSymbol(symbol);
@@ -2128,11 +2692,13 @@ class ScFlashDocument {
     if (width <= 0 || height <= 0 || rgba.length != width * height * 4) {
       throw ArgumentError('Invalid RGBA image data');
     }
-    if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+    if (_handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
     var uniqueName = name.trim().isEmpty ? 'Imported Image' : name.trim();
     var suffix = 2;
     final names = _symbolNameCache;
-    while (names?.contains(uniqueName) ?? symbols.any((symbol) => symbol.name == uniqueName)) {
+    while (names?.contains(uniqueName) ??
+        symbols.any((symbol) => symbol.name == uniqueName)) {
       uniqueName = '${name}_$suffix';
       suffix++;
     }
@@ -2141,23 +2707,30 @@ class ScFlashDocument {
     try {
       final transferredPixels = TransferableTypedData.fromList([rgba]);
       final handleAddress = _handle.address;
-      final id = await Isolate.run<int>(() => _runScBitmapNativeMutation(
-            handleAddress: handleAddress,
-            clipIndex: clipIndex,
-            frameIndex: frameIndex,
-            pixelsData: transferredPixels,
-            width: width,
-            height: height,
-            name: uniqueName,
-            replaceLayerIndex: replaceLayerIndex ?? -1,
-          ));
+      final id = await Isolate.run<int>(
+        () => _runScBitmapNativeMutation(
+          handleAddress: handleAddress,
+          clipIndex: clipIndex,
+          frameIndex: frameIndex,
+          pixelsData: transferredPixels,
+          width: width,
+          height: height,
+          name: uniqueName,
+          replaceLayerIndex: replaceLayerIndex ?? -1,
+        ),
+      );
       if (id < 0) throw StateError('Could not import image into this .sc file');
       _layersCache.remove(clipIndex);
       _invalidateFrameCaches(clipIndex);
       final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 0);
       symbols.add(symbol);
       _registerSymbol(symbol);
-      final sprite = ScSpriteInfo(index: sprites.length, name: uniqueName, width: width, height: height);
+      final sprite = ScSpriteInfo(
+        index: sprites.length,
+        name: uniqueName,
+        width: width,
+        height: height,
+      );
       sprites.add(sprite);
       _registerSprite(sprite);
       return id;
@@ -2178,7 +2751,8 @@ class ScFlashDocument {
     var uniqueName = name;
     var suffix = 2;
     final names = _symbolNameCache;
-    while (names?.contains(uniqueName) ?? symbols.any((symbol) => symbol.name == uniqueName)) {
+    while (names?.contains(uniqueName) ??
+        symbols.any((symbol) => symbol.name == uniqueName)) {
       uniqueName = '${name}_$suffix';
       suffix++;
     }
@@ -2189,16 +2763,31 @@ class ScFlashDocument {
     final label = uniqueName.toNativeUtf8();
     try {
       pixels.asTypedList(rgba.length).setAll(0, rgba);
-      final id = _lib.lookupFunction<_ScImportBitmapNative, _ScImportBitmapDart>('sc_import_bitmap')(
-        handle, clipIndex, frameIndex, pixels, width, height, label, replaceLayerIndex ?? -1,
-      );
+      final id =
+          _lib.lookupFunction<_ScImportBitmapNative, _ScImportBitmapDart>(
+            'sc_import_bitmap',
+          )(
+            handle,
+            clipIndex,
+            frameIndex,
+            pixels,
+            width,
+            height,
+            label,
+            replaceLayerIndex ?? -1,
+          );
       if (id < 0) throw StateError('Could not import image into this .sc file');
       _layersCache.remove(clipIndex);
       _invalidateFrameCaches(clipIndex);
       final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 0);
       symbols.add(symbol);
       _registerSymbol(symbol);
-      final sprite = ScSpriteInfo(index: sprites.length, name: uniqueName, width: width, height: height);
+      final sprite = ScSpriteInfo(
+        index: sprites.length,
+        name: uniqueName,
+        width: width,
+        height: height,
+      );
       sprites.add(sprite);
       _registerSprite(sprite);
       return id;
@@ -2214,12 +2803,12 @@ class ScFlashDocument {
     ScVectorShapeData data, {
     int? replaceLayerIndex,
   }) => _createVectorShapeFromTriangles(
-        clipIndex,
-        frameIndex,
-        data,
-        data.triangulatedVertices(),
-        replaceLayerIndex: replaceLayerIndex,
-      );
+    clipIndex,
+    frameIndex,
+    data,
+    data.triangulatedVertices(),
+    replaceLayerIndex: replaceLayerIndex,
+  );
 
   Future<int> createVectorShapeAsync(
     int clipIndex,
@@ -2227,12 +2816,16 @@ class ScFlashDocument {
     ScVectorShapeData data, {
     int? replaceLayerIndex,
   }) async {
-    if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+    if (_handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
     _beginNativeMutation();
     try {
       final payload = data.toJson();
-      final triangles = await Isolate.run<Float32List>(() => _triangulateScVectorShape(payload));
-      if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+      final triangles = await Isolate.run<Float32List>(
+        () => _triangulateScVectorShape(payload),
+      );
+      if (_handle == nullptr || _closeRequested)
+        throw StateError('The .sc document is closed');
 
       _nativeMutationInProgress = false;
       return _createVectorShapeFromTriangles(
@@ -2254,11 +2847,14 @@ class ScFlashDocument {
     Float32List triangles, {
     int? replaceLayerIndex,
   }) => _call((handle) {
-    var uniqueName = data.name.trim().isEmpty ? 'Vector Shape' : data.name.trim();
+    var uniqueName = data.name.trim().isEmpty
+        ? 'Vector Shape'
+        : data.name.trim();
     final baseName = uniqueName;
     var suffix = 2;
     final names = _symbolNameCache;
-    while (names?.contains(uniqueName) ?? symbols.any((symbol) => symbol.name == uniqueName)) {
+    while (names?.contains(uniqueName) ??
+        symbols.any((symbol) => symbol.name == uniqueName)) {
       uniqueName = '${baseName}_$suffix';
       suffix++;
     }
@@ -2273,9 +2869,19 @@ class ScFlashDocument {
       colorBytes[1] = (storedData.color >> 8) & 0xFF;
       colorBytes[2] = storedData.color & 0xFF;
       colorBytes[3] = (storedData.color >> 24) & 0xFF;
-      final id = _lib.lookupFunction<_ScCreateVectorNative, _ScCreateVectorDart>(
-        'sc_create_vector_shape',
-      )(handle, clipIndex, frameIndex, vertices, triangles.length ~/ 2, color, label, replaceLayerIndex ?? -1);
+      final id =
+          _lib.lookupFunction<_ScCreateVectorNative, _ScCreateVectorDart>(
+            'sc_create_vector_shape',
+          )(
+            handle,
+            clipIndex,
+            frameIndex,
+            vertices,
+            triangles.length ~/ 2,
+            color,
+            label,
+            replaceLayerIndex ?? -1,
+          );
       if (id < 0) throw StateError('Could not create vector Shape');
       _layersCache.remove(clipIndex);
       _invalidateFrameCaches(clipIndex);
@@ -2283,7 +2889,12 @@ class ScFlashDocument {
       final symbol = ScSymbolInfo(id: id, name: uniqueName, kind: 0);
       symbols.add(symbol);
       _registerSymbol(symbol);
-      final sprite = ScSpriteInfo(index: sprites.length, name: uniqueName, width: 1, height: 1);
+      final sprite = ScSpriteInfo(
+        index: sprites.length,
+        name: uniqueName,
+        width: 1,
+        height: 1,
+      );
       sprites.add(sprite);
       _registerSprite(sprite);
       return id;
@@ -2295,15 +2906,26 @@ class ScFlashDocument {
   });
 
   void updateVectorShape(int symbolId, ScVectorShapeData data) =>
-      _updateVectorShapeFromTriangles(symbolId, data, data.triangulatedVertices());
+      _updateVectorShapeFromTriangles(
+        symbolId,
+        data,
+        data.triangulatedVertices(),
+      );
 
-  Future<void> updateVectorShapeAsync(int symbolId, ScVectorShapeData data) async {
-    if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+  Future<void> updateVectorShapeAsync(
+    int symbolId,
+    ScVectorShapeData data,
+  ) async {
+    if (_handle == nullptr || _closeRequested)
+      throw StateError('The .sc document is closed');
     _beginNativeMutation();
     try {
       final payload = data.toJson();
-      final triangles = await Isolate.run<Float32List>(() => _triangulateScVectorShape(payload));
-      if (_handle == nullptr || _closeRequested) throw StateError('The .sc document is closed');
+      final triangles = await Isolate.run<Float32List>(
+        () => _triangulateScVectorShape(payload),
+      );
+      if (_handle == nullptr || _closeRequested)
+        throw StateError('The .sc document is closed');
       _nativeMutationInProgress = false;
       _updateVectorShapeFromTriangles(symbolId, data, triangles);
     } finally {
@@ -2325,9 +2947,10 @@ class ScFlashDocument {
       colorBytes[1] = (data.color >> 8) & 0xFF;
       colorBytes[2] = data.color & 0xFF;
       colorBytes[3] = (data.color >> 24) & 0xFF;
-      final ok = _lib.lookupFunction<_ScUpdateVectorNative, _ScUpdateVectorDart>(
-        'sc_update_vector_shape',
-      )(handle, symbolId, vertices, triangles.length ~/ 2, color);
+      final ok = _lib
+          .lookupFunction<_ScUpdateVectorNative, _ScUpdateVectorDart>(
+            'sc_update_vector_shape',
+          )(handle, symbolId, vertices, triangles.length ~/ 2, color);
       if (ok == 0) throw StateError('Could not update vector Shape');
       vectorShapes[symbolId] = data;
     } finally {
@@ -2341,10 +2964,14 @@ class ScFlashDocument {
     final errorPtr = calloc<Pointer<Utf8>>();
     try {
       final ok = _lib.lookupFunction<_ScSaveNative, _ScSaveDart>('sc_save')(
-        handle, pathPtr, errorPtr,
+        handle,
+        pathPtr,
+        errorPtr,
       );
       if (ok == 0) {
-        final error = errorPtr.value == nullptr ? 'Failed to save .sc' : errorPtr.value.toDartString();
+        final error = errorPtr.value == nullptr
+            ? 'Failed to save .sc'
+            : errorPtr.value.toDartString();
         throw StateError(error);
       }
     } finally {
@@ -2355,15 +2982,23 @@ class ScFlashDocument {
 
   Future<void> saveAsync(String path, {ScSaveOptions? options}) async {
     if (_nativeMutationInProgress) {
-      throw StateError('Wait until the background operation is complete before saving.');
+      throw StateError(
+        'Wait until the background operation is complete before saving.',
+      );
     }
     final handle = _handle;
     if (handle == nullptr) throw StateError('The .sc document is closed');
 
     final selectedOptions = options ?? defaultSaveOptions;
-    final configured = _lib.lookupFunction<_ScSaveConfigureNative, _ScSaveConfigureDart>(
-      'sc_save_configure',
-    )(handle, selectedOptions.compression.index, selectedOptions.sc2Version, selectedOptions.nativeFlags);
+    final configured =
+        _lib.lookupFunction<_ScSaveConfigureNative, _ScSaveConfigureDart>(
+          'sc_save_configure',
+        )(
+          handle,
+          selectedOptions.compression.index,
+          selectedOptions.sc2Version,
+          selectedOptions.nativeFlags,
+        );
     if (configured == 0) throw StateError('Invalid .sc save options');
 
     final pathPtr = path.toNativeUtf8();
@@ -2380,16 +3015,19 @@ class ScFlashDocument {
         throw StateError(message);
       }
 
-      final status = _lib.lookupFunction<_ScSaveStatusNative, _ScSaveStatusDart>(
-        'sc_save_status',
-      );
-      final readError = _lib.lookupFunction<_ScSaveErrorNative, _ScSaveErrorDart>(
-        'sc_save_error',
-      );
+      final status = _lib
+          .lookupFunction<_ScSaveStatusNative, _ScSaveStatusDart>(
+            'sc_save_status',
+          );
+      final readError = _lib
+          .lookupFunction<_ScSaveErrorNative, _ScSaveErrorDart>(
+            'sc_save_error',
+          );
 
       while (true) {
         await Future<void>.delayed(const Duration(milliseconds: 90));
-        if (_handle == nullptr) throw StateError('The .sc document was closed during save');
+        if (_handle == nullptr)
+          throw StateError('The .sc document was closed during save');
         final result = status(handle, taskId);
         if (result == 0) continue;
         if (result < 0) {
@@ -2397,7 +3035,9 @@ class ScFlashDocument {
           final message = nativeError == nullptr
               ? 'Unknown error while saving .sc'
               : nativeError.toDartString();
-          throw StateError(message.isEmpty ? 'Unknown error while saving .sc' : message);
+          throw StateError(
+            message.isEmpty ? 'Unknown error while saving .sc' : message,
+          );
         }
         return;
       }
@@ -2415,11 +3055,15 @@ class ScFlashDocument {
   void close() {
     if (_handle == nullptr) return;
     _closeRequested = true;
-    if (_activeRenderTasks == 0 && !_nativeMutationInProgress) _closeHandleNow();
+    if (_activeRenderTasks == 0 && !_nativeMutationInProgress)
+      _closeHandleNow();
   }
 
   void _closeHandleNow() {
-    if (_handle == nullptr || _nativeMutationInProgress || _activeRenderTasks > 0) return;
+    if (_handle == nullptr ||
+        _nativeMutationInProgress ||
+        _activeRenderTasks > 0)
+      return;
     final handle = _handle;
     _handle = nullptr;
     _lib.lookupFunction<_ScCloseNative, _ScCloseDart>('sc_close')(handle);
@@ -2446,7 +3090,16 @@ int _runScBitmapNativeMutation({
     label = name.toNativeUtf8();
     return library.lookupFunction<_ScImportBitmapNative, _ScImportBitmapDart>(
       'sc_import_bitmap',
-    )(handle, clipIndex, frameIndex, pixels, width, height, label, replaceLayerIndex);
+    )(
+      handle,
+      clipIndex,
+      frameIndex,
+      pixels,
+      width,
+      height,
+      label,
+      replaceLayerIndex,
+    );
   } finally {
     if (label != nullptr) malloc.free(label);
     malloc.free(pixels);
@@ -2457,8 +3110,14 @@ Float32List _triangulateScVectorShape(Map<String, Object?> payload) =>
     ScVectorShapeData.fromJson(payload).triangulatedVertices();
 
 typedef _ScFrameSetLabelNative = Int32 Function(
-  Pointer<_ScHandle>, Int32, Int32, Pointer<Utf8>,
+  Pointer<_ScHandle>,
+  Int32,
+  Int32,
+  Pointer<Utf8>,
 );
 typedef _ScFrameSetLabelDart = int Function(
-  Pointer<_ScHandle>, int, int, Pointer<Utf8>,
+  Pointer<_ScHandle>,
+  int,
+  int,
+  Pointer<Utf8>,
 );

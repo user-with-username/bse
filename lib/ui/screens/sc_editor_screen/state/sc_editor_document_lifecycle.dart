@@ -40,7 +40,6 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
         isLoading = false;
       });
       if (document.movieClips.isNotEmpty) {
-
         _scheduleAllMovieClipBackgroundPreparation(
           document,
           document.sourcePath,
@@ -118,8 +117,8 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
         widget.projectDirectoryUri,
         workspace,
       );
-      final resourceDirectoryUri =
-          await contentManager.ensureResourceDirectoryUri(widget.fullPath);
+      final resourceDirectoryUri = await contentManager
+          .ensureResourceDirectoryUri(widget.fullPath);
 
       final stem = widget.fileName.replaceFirst(
         RegExp(r'\.sc$', caseSensitive: false),
@@ -143,11 +142,7 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
             name,
           );
           if (_externalTextureArtifactsDirty || !alreadyInWorkspace) {
-            await workspace.writeFile(
-              resourceDirectoryUri,
-              name,
-              entity.path,
-            );
+            await workspace.writeFile(resourceDirectoryUri, name, entity.path);
           }
         }
       }
@@ -163,17 +158,20 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
       if (mounted) setState(() => _historyRevision++);
       showEditorSnackBar(tr('sc_fileSavedToProject'));
     } on WorkspaceStreamingUnavailableException {
-
       showEditorSnackBar(tr('sc_saveProjectCopyUnavailable'), isError: true);
     } catch (e) {
-      showEditorSnackBar("${tr('sc_saveFailed')}: ${_localizedError(e)}", isError: true);
+      showEditorSnackBar(
+        "${tr('sc_saveFailed')}: ${_localizedError(e)}",
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   bool get _hasUnsavedChanges =>
-      _historyStateToken != _savedHistoryStateToken || _externalTextureArtifactsDirty;
+      _historyStateToken != _savedHistoryStateToken ||
+      _externalTextureArtifactsDirty;
 
   Future<void> _handleSystemBack() async {
     if (!mounted || _allowEditorPop || _closeRequestActive) return;
@@ -183,7 +181,8 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
     }
     final now = DateTime.now();
     final previous = _lastSystemBackAt;
-    if (previous == null || now.difference(previous) > const Duration(seconds: 2)) {
+    if (previous == null ||
+        now.difference(previous) > const Duration(seconds: 2)) {
       _lastSystemBackAt = now;
       showEditorSnackBar(tr('editor_backAgainToClose'));
       return;
@@ -240,17 +239,22 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
     bool includeCurrentClip = true,
   }) {
     final requestedActiveIndex = activeClipIndex ?? _clipIndex;
-    final currentClipIndex = requestedActiveIndex >= 0 &&
+    final currentClipIndex =
+        requestedActiveIndex >= 0 &&
             requestedActiveIndex < document.movieClips.length
         ? requestedActiveIndex
         : -1;
     final clips = <int>[
-      if (includeCurrentClip && currentClipIndex >= 0 &&
+      if (includeCurrentClip &&
+          currentClipIndex >= 0 &&
           document.movieClips[currentClipIndex].frameCount > 1)
         currentClipIndex,
       ...document.movieClips
-          .where((clip) => clip.frameCount > 1 &&
-              (includeCurrentClip || clip.index != currentClipIndex))
+          .where(
+            (clip) =>
+                clip.frameCount > 1 &&
+                (includeCurrentClip || clip.index != currentClipIndex),
+          )
           .map((clip) => clip.index),
     ];
     if (clips.isEmpty) return;
@@ -305,5 +309,4 @@ mixin _ScEditorDocumentLifecycleMixin on _ScEditorScreenStateBase {
     _document?.close();
     super.dispose();
   }
-
 }

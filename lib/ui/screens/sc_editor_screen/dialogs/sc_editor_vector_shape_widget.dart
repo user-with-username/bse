@@ -3,12 +3,22 @@ part of '../sc_editor_screen.dart';
 const double _scVectorDesignSize = 512;
 const double _scVectorCanvasInset = 22.0;
 const List<Color> _scVectorPalette = <Color>[
-  Color(0xFF202020), Color(0xFFFFFFFF), Color(0xFFE53935), Color(0xFFFFB300),
-  Color(0xFF43A047), Color(0xFF1E88E5), Color(0xFF8E24AA), Color(0xFF00ACC1),
-  Color(0xFF795548), Color(0xFF90A4AE), Color(0xFFEC407A), Color(0xFF7CB342),
+  Color(0xFF202020),
+  Color(0xFFFFFFFF),
+  Color(0xFFE53935),
+  Color(0xFFFFB300),
+  Color(0xFF43A047),
+  Color(0xFF1E88E5),
+  Color(0xFF8E24AA),
+  Color(0xFF00ACC1),
+  Color(0xFF795548),
+  Color(0xFF90A4AE),
+  Color(0xFFEC407A),
+  Color(0xFF7CB342),
 ];
 
 enum _ScVectorEditorTool { pen, node }
+
 enum _ScVectorDragTarget { anchor, incoming, outgoing, newHandle }
 
 class _ScVectorShapeEditorDialog extends StatefulWidget {
@@ -51,5 +61,6 @@ class _ScVectorShapeEditorDialog extends StatefulWidget {
   });
 
   @override
-  State<_ScVectorShapeEditorDialog> createState() => _ScVectorShapeEditorDialogState();
+  State<_ScVectorShapeEditorDialog> createState() =>
+      _ScVectorShapeEditorDialogState();
 }

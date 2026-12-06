@@ -75,7 +75,9 @@ mixin _ScEditorClipPickerMixin on _ScEditorScreenStateBase {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: widget.theme.textSecondary),
+                          borderSide: BorderSide(
+                            color: widget.theme.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -89,13 +91,19 @@ mixin _ScEditorClipPickerMixin on _ScEditorScreenStateBase {
                       final query = searchValue.text.trim().toLowerCase();
 
                       final selectableMovieClips = document.libraryMovieClips;
-                      final filteredClips = selectableMovieClips.where((clip) =>
-                        query.isEmpty ||
-                        clip.name.toLowerCase().contains(query) ||
-                        clip.id.toString().contains(query) ||
-                        tr('sc_movieClipType').toLowerCase().contains(query),
-                      ).toList(growable: false);
-                      final hasAnySelectableItems = selectableMovieClips.isNotEmpty;
+                      final filteredClips = selectableMovieClips
+                          .where(
+                            (clip) =>
+                                query.isEmpty ||
+                                clip.name.toLowerCase().contains(query) ||
+                                clip.id.toString().contains(query) ||
+                                tr('sc_movieClipType')
+                                    .toLowerCase()
+                                    .contains(query),
+                          )
+                          .toList(growable: false);
+                      final hasAnySelectableItems =
+                          selectableMovieClips.isNotEmpty;
                       if (!hasAnySelectableItems) {
                         return Center(
                           child: Text(
@@ -128,25 +136,48 @@ mixin _ScEditorClipPickerMixin on _ScEditorScreenStateBase {
                               active ? Icons.movie : Icons.movie_outlined,
                               color: widget.theme.textSecondary,
                             ),
-                            title: Text(clip.name, style: TextStyle(color: widget.theme.textPrimary)),
+                            title: Text(
+                              clip.name,
+                              style: TextStyle(color: widget.theme.textPrimary),
+                            ),
                             subtitle: Text(
                               '${tr('sc_movieClipType')} · ${tr('sc_id')} ${clip.id}  ·  $frameCount ${tr('sc_frames')}  ·  $frameRate ${tr('sc_fpsSuffix')}',
-                              style: TextStyle(color: widget.theme.textSecondary, fontSize: 11),
+                              style: TextStyle(
+                                color: widget.theme.textSecondary,
+                                fontSize: 11,
+                              ),
                             ),
-                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                              if (frameCount > 1)
-                                IconButton(
-                                  tooltip: _playing && active ? tr('sc_stop') : tr('sc_previewAnimation'),
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => Navigator.of(sheetContext).pop(_ScClipPickerAction.preview(clipIndex)),
-                                  icon: Icon(
-                                    _playing && active ? Icons.stop_circle_outlined : Icons.play_circle_outline,
-                                    color: widget.theme.textSecondary,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (frameCount > 1)
+                                  IconButton(
+                                    tooltip: _playing && active
+                                        ? tr('sc_stop')
+                                        : tr('sc_previewAnimation'),
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () => Navigator.of(sheetContext)
+                                        .pop(
+                                          _ScClipPickerAction.preview(
+                                            clipIndex,
+                                          ),
+                                        ),
+                                    icon: Icon(
+                                      _playing && active
+                                          ? Icons.stop_circle_outlined
+                                          : Icons.play_circle_outline,
+                                      color: widget.theme.textSecondary,
+                                    ),
                                   ),
-                                ),
-                              if (active) Icon(Icons.check, color: widget.theme.textPrimary),
-                            ]),
-                            onTap: () => Navigator.of(sheetContext).pop(_ScClipPickerAction.preview(clipIndex)),
+                                if (active)
+                                  Icon(
+                                    Icons.check,
+                                    color: widget.theme.textPrimary,
+                                  ),
+                              ],
+                            ),
+                            onTap: () => Navigator.of(sheetContext)
+                                .pop(_ScClipPickerAction.preview(clipIndex)),
                           );
                         },
                       );
@@ -160,7 +191,10 @@ mixin _ScEditorClipPickerMixin on _ScEditorScreenStateBase {
                     children: [
                       Text(
                         tr('sc_frameRate'),
-                        style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: widget.theme.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                       const Spacer(),
                       SizedBox(
@@ -169,14 +203,24 @@ mixin _ScEditorClipPickerMixin on _ScEditorScreenStateBase {
                           controller: fpsController,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: widget.theme.textPrimary, fontSize: 14),
+                          style: TextStyle(
+                            color: widget.theme.textPrimary,
+                            fontSize: 14,
+                          ),
                           decoration: InputDecoration(
                             suffixText: tr('sc_fpsSuffix'),
-                            suffixStyle: TextStyle(color: widget.theme.textSecondary, fontSize: 11),
+                            suffixStyle: TextStyle(
+                              color: widget.theme.textSecondary,
+                              fontSize: 11,
+                            ),
                             isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
                             border: UnderlineInputBorder(
-                              borderSide: BorderSide(color: widget.theme.border),
+                              borderSide: BorderSide(
+                                color: widget.theme.border,
+                              ),
                             ),
                           ),
                           onSubmitted: (value) {

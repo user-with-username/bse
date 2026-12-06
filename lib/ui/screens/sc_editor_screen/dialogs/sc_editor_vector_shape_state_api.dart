@@ -15,7 +15,11 @@ mixin _ScVectorShapeStateApiMixin on State<_ScVectorShapeEditorDialog> {
   void _toggleClosed();
   void _finish();
   Widget _vectorToolChip(_ScVectorEditorTool tool, String label, IconData icon);
-  Widget _vectorToolAction(IconData icon, String tooltip, VoidCallback? onPressed);
+  Widget _vectorToolAction(
+    IconData icon,
+    String tooltip,
+    VoidCallback? onPressed,
+  );
   Widget _buildVectorCanvas();
   Widget _buildVectorPalette();
   Widget _buildVectorValidationInfo();

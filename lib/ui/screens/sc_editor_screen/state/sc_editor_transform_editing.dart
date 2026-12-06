@@ -11,14 +11,20 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  void _updateScaleRotation({double? scaleX, double? scaleY, double? rotation}) {
+  void _updateScaleRotation({
+    double? scaleX,
+    double? scaleY,
+    double? rotation,
+  }) {
     final transform = _transform;
     if (transform == null) return;
-    _writeTransform(transform.withScaleRotation(
-      scaleX: scaleX,
-      scaleY: scaleY,
-      rotationDegrees: rotation,
-    ));
+    _writeTransform(
+      transform.withScaleRotation(
+        scaleX: scaleX,
+        scaleY: scaleY,
+        rotationDegrees: rotation,
+      ),
+    );
   }
 
   @override
@@ -42,10 +48,12 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
       _ensureLayerVisibleAtFrame(layer, frame);
       document.setLayerAlpha(clip, frame, layer, alpha);
       final after = _captureLayerSnapshot(document, clip, frame, layer);
-      _pushEditorHistory(tr('sc_changeOpacity'),
+      _pushEditorHistory(
+        tr('sc_changeOpacity'),
         undo: () => _applyLayerSnapshot(document, clip, frame, layer, before),
         redo: () => _applyLayerSnapshot(document, clip, frame, layer, after),
-        mergeKey: 'opacity:$clip:$frame:$layer');
+        mergeKey: 'opacity:$clip:$frame:$layer',
+      );
       setState(() => _alpha = alpha);
       _renderStage();
     } catch (e) {
@@ -64,13 +72,19 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
       final before = _captureLayerSnapshot(document, clip, frame, layer);
       _ensureLayerVisibleAtFrame(layer, frame);
       final constrained = _setLayerTransformWithinStage(
-        document, clip, frame, layer, transform,
+        document,
+        clip,
+        frame,
+        layer,
+        transform,
       );
       final after = _captureLayerSnapshot(document, clip, frame, layer);
-      _pushEditorHistory(tr('sc_changeTransform'),
+      _pushEditorHistory(
+        tr('sc_changeTransform'),
         undo: () => _applyLayerSnapshot(document, clip, frame, layer, before),
         redo: () => _applyLayerSnapshot(document, clip, frame, layer, after),
-        mergeKey: 'transform:$clip:$frame:$layer');
+        mergeKey: 'transform:$clip:$frame:$layer',
+      );
       setState(() => _transform = constrained);
       _renderStage();
     } catch (e) {
@@ -90,9 +104,13 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
       final visible = before.visible;
       document.setLayerVisible(clip, frame, layerIndex, !visible);
       final after = _captureLayerSnapshot(document, clip, frame, layerIndex);
-      _pushEditorHistory(tr('sc_changeVisibility'),
-        undo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, before),
-        redo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, after));
+      _pushEditorHistory(
+        tr('sc_changeVisibility'),
+        undo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, before),
+        redo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, after),
+      );
       unawaited(_refreshLayers());
       unawaited(_renderStage());
     } catch (e) {
@@ -107,13 +125,27 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
     if (document == null) return;
     try {
       final clip = _clipIndex;
-      final before = _captureLayerSnapshot(document, clip, frameIndex, layerIndex);
+      final before = _captureLayerSnapshot(
+        document,
+        clip,
+        frameIndex,
+        layerIndex,
+      );
       final visible = before.visible;
       document.setLayerVisible(clip, frameIndex, layerIndex, !visible);
-      final after = _captureLayerSnapshot(document, clip, frameIndex, layerIndex);
-      _pushEditorHistory(tr('sc_changeVisibility'),
-        undo: () => _applyLayerSnapshot(document, clip, frameIndex, layerIndex, before),
-        redo: () => _applyLayerSnapshot(document, clip, frameIndex, layerIndex, after));
+      final after = _captureLayerSnapshot(
+        document,
+        clip,
+        frameIndex,
+        layerIndex,
+      );
+      _pushEditorHistory(
+        tr('sc_changeVisibility'),
+        undo: () =>
+            _applyLayerSnapshot(document, clip, frameIndex, layerIndex, before),
+        redo: () =>
+            _applyLayerSnapshot(document, clip, frameIndex, layerIndex, after),
+      );
       if (frameIndex == _frameIndex) {
         unawaited(_refreshLayers());
         unawaited(_renderStage());
@@ -134,9 +166,15 @@ mixin _ScEditorTransformEditingMixin on _ScEditorScreenStateBase {
       final clip = _clipIndex;
       final newIndex = document.moveLayer(clip, layerIndex, direction);
       if (newIndex >= 0) {
-        _pushEditorHistory(tr('sc_moveLayer'),
-          undo: () { document.moveLayer(clip, newIndex, -direction); },
-          redo: () { document.moveLayer(clip, layerIndex, direction); });
+        _pushEditorHistory(
+          tr('sc_moveLayer'),
+          undo: () {
+            document.moveLayer(clip, newIndex, -direction);
+          },
+          redo: () {
+            document.moveLayer(clip, layerIndex, direction);
+          },
+        );
         _selectedLayer = newIndex;
 
         await _refreshLayers(keepSelection: true);

@@ -23,7 +23,6 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
       'selected': _selectedLayer,
     });
     if (_layersLoadedClipIndex != _clipIndex) {
-
       _pendingLayerPick = globalPosition;
       unawaited(_ensureLayersLoaded(pendingPick: globalPosition));
       return -1;
@@ -31,7 +30,10 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
     final document = _document;
     final image = _stageImage;
     final layerBox = _stageImageKey.currentContext?.findRenderObject();
-    if (document == null || image == null || layerBox is! RenderBox || !layerBox.hasSize) {
+    if (document == null ||
+        image == null ||
+        layerBox is! RenderBox ||
+        !layerBox.hasSize) {
       _stageLog('pick.no-image', {
         'doc': document != null,
         'image': image != null,
@@ -40,7 +42,10 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
       return -1;
     }
     final local = layerBox.globalToLocal(globalPosition);
-    if (local.dx < 0 || local.dy < 0 || local.dx > layerBox.size.width || local.dy > layerBox.size.height) {
+    if (local.dx < 0 ||
+        local.dy < 0 ||
+        local.dx > layerBox.size.width ||
+        local.dy > layerBox.size.height) {
       _stageLog('pick.outside', {'local': local, 'size': layerBox.size});
       return -1;
     }
@@ -52,8 +57,15 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
     final sceneX = _stageOriginX + imagePixelX / _stageRenderScale;
     final sceneY = _stageOriginY + imagePixelY / _stageRenderScale;
     try {
-      final layer = document.pickLayerAt(_clipIndex, _frameIndex, sceneX, sceneY);
-      final sb = layer >= 0 ? document.layerBounds(_clipIndex, _frameIndex, layer) : null;
+      final layer = document.pickLayerAt(
+        _clipIndex,
+        _frameIndex,
+        sceneX,
+        sceneY,
+      );
+      final sb = layer >= 0
+          ? document.layerBounds(_clipIndex, _frameIndex, layer)
+          : null;
       _stageLog('pick.hit', {
         'layer': layer,
         'sceneX': sceneX,
@@ -92,15 +104,22 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
   @override
   Future<void> _showObjectActionSheet(int layerIndex) async {
     final document = _document;
-    if (!mounted || document == null || _saving || _rendering || _clipLoading ||
-        layerIndex < 0 || layerIndex >= _layers.length) {
+    if (!mounted ||
+        document == null ||
+        _saving ||
+        _rendering ||
+        _clipLoading ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length) {
       return;
     }
     final symbolId = _layers[layerIndex].symbolId;
     final symbol = document.symbolById(symbolId);
     if (symbol == null) return;
     final replacements = document.symbolsOfKind(symbol.kind);
-    final excludedIndex = replacements.indexWhere((item) => item.id == symbol.id);
+    final excludedIndex = replacements.indexWhere(
+      (item) => item.id == symbol.id,
+    );
     final replacementCount = replacements.length - (excludedIndex >= 0 ? 1 : 0);
 
     try {
@@ -119,52 +138,95 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
-                  child: Row(children: [
-                    Icon(
-                      _symbolTypeIcon(symbol),
-                      color: widget.theme.textSecondary,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(
-                      symbol.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: widget.theme.textPrimary, fontWeight: FontWeight.w600),
-                    )),
-                  ]),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _symbolTypeIcon(symbol),
+                        color: widget.theme.textSecondary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          symbol.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: widget.theme.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(tr('sc_replaceLayerInstanceHint'), style: TextStyle(color: widget.theme.textSecondary, fontSize: 11)),
+                    child: Text(
+                      tr('sc_replaceLayerInstanceHint'),
+                      style: TextStyle(
+                        color: widget.theme.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
                   ),
                 ),
                 if (symbol.kind == 0)
                   ListTile(
-                    leading: Icon(Icons.photo_library_outlined, color: widget.theme.textPrimary),
-                    title: Text(tr('sc_importAndReplace'), style: TextStyle(color: widget.theme.textPrimary)),
+                    leading: Icon(
+                      Icons.photo_library_outlined,
+                      color: widget.theme.textPrimary,
+                    ),
+                    title: Text(
+                      tr('sc_importAndReplace'),
+                      style: TextStyle(color: widget.theme.textPrimary),
+                    ),
                     onTap: () => Navigator.pop(sheetContext, 'image'),
                   ),
                 Expanded(
                   child: replacementCount == 0
-                      ? Center(child: Text(tr('sc_noReplacementSymbols'), style: TextStyle(color: widget.theme.textSecondary)))
+                      ? Center(
+                          child: Text(
+                            tr('sc_noReplacementSymbols'),
+                            style: TextStyle(color: widget.theme.textSecondary),
+                          ),
+                        )
                       : ListView.builder(
                           itemCount: replacementCount,
                           itemExtent: 62,
-                          scrollCacheExtent: const ScrollCacheExtent.pixels(310),
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(
+                            310,
+                          ),
                           addAutomaticKeepAlives: false,
                           itemBuilder: (context, index) {
-                            final sourceIndex = excludedIndex >= 0 && index >= excludedIndex ? index + 1 : index;
+                            final sourceIndex =
+                                excludedIndex >= 0 && index >= excludedIndex
+                                ? index + 1
+                                : index;
                             final replacement = replacements[sourceIndex];
                             return ListTile(
                               leading: Icon(
                                 _symbolTypeIcon(replacement),
                                 color: widget.theme.textSecondary,
                               ),
-                              title: Text(replacement.name, style: TextStyle(color: widget.theme.textPrimary)),
-                              subtitle: Text('${tr('sc_id')} ${replacement.id}', style: TextStyle(color: widget.theme.textSecondary, fontSize: 11)),
-                              onTap: () => Navigator.pop(sheetContext, 'symbol:${replacement.id}'),
+                              title: Text(
+                                replacement.name,
+                                style: TextStyle(
+                                  color: widget.theme.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${tr('sc_id')} ${replacement.id}',
+                                style: TextStyle(
+                                  color: widget.theme.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              onTap: () => Navigator.pop(
+                                sheetContext,
+                                'symbol:${replacement.id}',
+                              ),
                             );
                           },
                         ),
@@ -172,7 +234,10 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.delete_outline, color: Colors.red),
-                  title: Text(tr('sc_deleteObject'), style: const TextStyle(color: Colors.red)),
+                  title: Text(
+                    tr('sc_deleteObject'),
+                    style: const TextStyle(color: Colors.red),
+                  ),
                   onTap: () => Navigator.pop(sheetContext, 'delete'),
                 ),
               ],
@@ -180,16 +245,28 @@ mixin _ScEditorStageObjectSelectionMixin on _ScEditorScreenStateBase {
           ),
         ),
       );
-      if (!mounted || _saving || _rendering || _clipLoading || _document != document) return;
+      if (!mounted ||
+          _saving ||
+          _rendering ||
+          _clipLoading ||
+          _document != document)
+        return;
       if (action == 'image') {
         await _importImageFromDevice(replaceSelected: true);
       } else if (action == 'delete') {
         await _deleteSelectedLayer();
       } else if (action != null && action.startsWith('symbol:')) {
         final sourceId = int.tryParse(action.substring('symbol:'.length));
-        final sourceSymbol = sourceId == null ? null : document.symbolById(sourceId);
+        final sourceSymbol = sourceId == null
+            ? null
+            : document.symbolById(sourceId);
         if (sourceSymbol != null) {
-          await _replaceLayerInstanceSymbol(layerIndex, symbol.id, symbol, sourceSymbol);
+          await _replaceLayerInstanceSymbol(
+            layerIndex,
+            symbol.id,
+            symbol,
+            sourceSymbol,
+          );
         }
       }
     } finally {
