@@ -12,34 +12,29 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
   required bool isFile,
   String? title,
 }) {
-  final actions =
-      <({
-        FileTreeAction action,
-        IconData icon,
-        String label,
-      })>[
-        if (isFile)
-          (
-            action: FileTreeAction.replaceFile,
-            icon: Icons.swap_horiz_rounded,
-            label: AppStrings.get('treeReplaceFile', language),
-          ),
-        (
-          action: FileTreeAction.createFile,
-          icon: Icons.note_add_outlined,
-          label: AppStrings.get('treeCreateFile', language),
-        ),
-        (
-          action: FileTreeAction.createFolder,
-          icon: Icons.create_new_folder_outlined,
-          label: AppStrings.get('treeCreateFolder', language),
-        ),
-        (
-          action: FileTreeAction.importFiles,
-          icon: Icons.file_upload_outlined,
-          label: AppStrings.get('treeImportFiles', language),
-        ),
-      ];
+  final actions = <({FileTreeAction action, IconData icon, String label})>[
+    if (isFile)
+      (
+        action: FileTreeAction.replaceFile,
+        icon: Icons.swap_horiz_rounded,
+        label: AppStrings.get('treeReplaceFile', language),
+      ),
+    (
+      action: FileTreeAction.createFile,
+      icon: Icons.note_add_outlined,
+      label: AppStrings.get('treeCreateFile', language),
+    ),
+    (
+      action: FileTreeAction.createFolder,
+      icon: Icons.create_new_folder_outlined,
+      label: AppStrings.get('treeCreateFolder', language),
+    ),
+    (
+      action: FileTreeAction.importFiles,
+      icon: Icons.file_upload_outlined,
+      label: AppStrings.get('treeImportFiles', language),
+    ),
+  ];
 
   return showModalBottomSheet<FileTreeAction>(
     context: context,
