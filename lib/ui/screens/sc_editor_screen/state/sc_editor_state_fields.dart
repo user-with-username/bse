@@ -64,14 +64,18 @@ mixin _ScEditorStateFieldsMixin on BaseEditorState<ScEditorScreen> {
   bool _stageDragFinishPending = false;
   int _stageDragPreparationTicket = 0;
   Future<void>? _stageDragPreparationFuture;
-  final ValueNotifier<Offset> _stageDragDeltaNotifier = ValueNotifier<Offset>(Offset.zero);
-  final ValueNotifier<Rect?> _stageResizePreviewRectNotifier = ValueNotifier<Rect?>(null);
+  final ValueNotifier<Offset> _stageDragDeltaNotifier = ValueNotifier<Offset>(
+    Offset.zero,
+  );
+  final ValueNotifier<Rect?> _stageResizePreviewRectNotifier =
+      ValueNotifier<Rect?>(null);
   _StageResizeHandle? _stageResizeHandle;
   Rect? _stageResizeInitialBoundsInImage;
   Rect? _stageResizePreviewBoundsInImage;
   Offset? _stageResizeAnchorInScene;
 
-  final ValueNotifier<Offset> _stageVisualOffsetNotifier = ValueNotifier<Offset>(Offset.zero);
+  final ValueNotifier<Offset> _stageVisualOffsetNotifier =
+      ValueNotifier<Offset>(Offset.zero);
   Offset? _stageCommittedDragDelta;
 
   ui.Rect? _stageLastSelectionBoundsInImage;
@@ -99,7 +103,9 @@ mixin _ScEditorStateFieldsMixin on BaseEditorState<ScEditorScreen> {
 
   final Set<int> _selectedLayerIndices = <int>{};
   bool _layerMultiSelectMode = false;
-  final ValueNotifier<String?> _dockPanelNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<String?> _dockPanelNotifier = ValueNotifier<String?>(
+    null,
+  );
   final ValueNotifier<bool> _renderBusyNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<int> _stageRevisionNotifier = ValueNotifier<int>(0);
   final ValueNotifier<List<ScSymbolInfo>?> _addPanelSymbolsNotifier =
@@ -149,14 +155,16 @@ mixin _ScEditorStateFieldsMixin on BaseEditorState<ScEditorScreen> {
   bool _externalTextureArtifactsDirty = false;
   int _renderTicket = 0;
   double _stageRenderScale = 1.0;
-  final TransformationController _stageTransformController = TransformationController();
+  final TransformationController _stageTransformController =
+      TransformationController();
 
   int _stageQualityDimension = 2048;
   int _stageImageQualityDimension = 2048;
   int _stageImageFrameIndex = -1;
   Timer? _stageQualityRenderTimer;
   ScrollController? _timelineRulerScrollController;
-  final Map<int, ScrollController> _timelineLayerScrollControllers = <int, ScrollController>{};
+  final Map<int, ScrollController> _timelineLayerScrollControllers =
+      <int, ScrollController>{};
   bool _syncingTimelineScroll = false;
   double _timelineScrollOffset = 0.0;
   final Set<int> _stagePointers = <int>{};
@@ -183,5 +191,4 @@ mixin _ScEditorStateFieldsMixin on BaseEditorState<ScEditorScreen> {
   bool _frameSelectionMode = false;
   int? _frameSelectionAnchor;
   List<_ScFrameSnapshot> _frameClipboard = <_ScFrameSnapshot>[];
-
 }

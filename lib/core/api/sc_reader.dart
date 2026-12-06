@@ -1,4 +1,4 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 
 class ScReader {
   ScReader(Uint8List bytes) : _data = ByteData.sublistView(bytes);
@@ -31,7 +31,10 @@ class ScReader {
   }
 
   Uint8List readBytes(int length) {
-    final bytes = _data.buffer.asUint8List(_data.offsetInBytes + _offset, length);
+    final bytes = _data.buffer.asUint8List(
+      _data.offsetInBytes + _offset,
+      length,
+    );
     _offset += length;
     return Uint8List.fromList(bytes);
   }

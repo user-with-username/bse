@@ -33,9 +33,15 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
   Color _applyColorTransform(Color source, ScRenderedTextField placement) {
     int channel(double value) => value.round().clamp(0, 255).toInt();
     final alpha = channel((source.a * 255.0) * placement.alpha);
-    final red = channel((source.r * 255.0) * placement.multiplyRed + placement.addRed);
-    final green = channel((source.g * 255.0) * placement.multiplyGreen + placement.addGreen);
-    final blue = channel((source.b * 255.0) * placement.multiplyBlue + placement.addBlue);
+    final red = channel(
+      (source.r * 255.0) * placement.multiplyRed + placement.addRed,
+    );
+    final green = channel(
+      (source.g * 255.0) * placement.multiplyGreen + placement.addGreen,
+    );
+    final blue = channel(
+      (source.b * 255.0) * placement.multiplyBlue + placement.addBlue,
+    );
     return Color.fromARGB(alpha, red, green, blue);
   }
 
@@ -51,7 +57,8 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
       case 0:
         return math.max(bounds.top, bounds.bottom - textHeight).toDouble();
       case 1:
-        return bounds.top + math.max(0, (bounds.height - textHeight) / 2).toDouble();
+        return bounds.top +
+            math.max(0, (bounds.height - textHeight) / 2).toDouble();
       default:
         return bounds.top;
     }
@@ -92,8 +99,11 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
   }) {
     final top = _verticalOffset(field.verticalAlign, bounds, painter.height);
     final bendDegrees = field.bendAngle;
-    if (bendDegrees.abs() < 0.1 || field.isMultiline || field.text.contains('\n') ||
-        field.text.contains('\r') || painter.width <= 1) {
+    if (bendDegrees.abs() < 0.1 ||
+        field.isMultiline ||
+        field.text.contains('\n') ||
+        field.text.contains('\r') ||
+        painter.width <= 1) {
       painter.paint(canvas, Offset(bounds.left, top));
       return;
     }
@@ -111,13 +121,19 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
     }
     final direction = bendDegrees.isNegative ? -1.0 : 1.0;
     final lineMetrics = painter.computeLineMetrics();
-    final baseline = lineMetrics.isEmpty ? painter.height : lineMetrics.first.baseline;
+    final baseline = lineMetrics.isEmpty
+        ? painter.height
+        : lineMetrics.first.baseline;
     var codeUnitOffset = 0;
     for (final rune in runes) {
       final glyphText = String.fromCharCode(rune);
-      final startX = painter.getOffsetForCaret(TextPosition(offset: codeUnitOffset), Rect.zero).dx;
+      final startX = painter
+          .getOffsetForCaret(TextPosition(offset: codeUnitOffset), Rect.zero)
+          .dx;
       codeUnitOffset += glyphText.length;
-      final endX = painter.getOffsetForCaret(TextPosition(offset: codeUnitOffset), Rect.zero).dx;
+      final endX = painter
+          .getOffsetForCaret(TextPosition(offset: codeUnitOffset), Rect.zero)
+          .dx;
       final centerX = (startX + endX) / 2.0;
       final theta = ((centerX / painter.width) - 0.5) * angle;
       final x = bounds.left + painter.width / 2.0 + radius * math.sin(theta);
@@ -147,8 +163,11 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
     canvas.scale(scale);
     canvas.translate(sceneTranslation.dx, sceneTranslation.dy);
     final scaleAnchor = sceneScaleAnchor;
-    if (scaleAnchor != null && sceneScaleX.isFinite && sceneScaleY.isFinite &&
-        sceneScaleX > 0 && sceneScaleY > 0) {
+    if (scaleAnchor != null &&
+        sceneScaleX.isFinite &&
+        sceneScaleY.isFinite &&
+        sceneScaleX > 0 &&
+        sceneScaleY > 0) {
       canvas.translate(scaleAnchor.dx, scaleAnchor.dy);
       canvas.scale(sceneScaleX, sceneScaleY);
       canvas.translate(-scaleAnchor.dx, -scaleAnchor.dy);
@@ -157,22 +176,43 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
     for (final placement in textFields) {
       final field = placement.field;
       final bounds = field.bounds;
-      if (field.text.isEmpty || bounds.width <= 0 || bounds.height <= 0) continue;
+      if (field.text.isEmpty || bounds.width <= 0 || bounds.height <= 0)
+        continue;
       final matrix = placement.transform;
       canvas.save();
       final maskPath = maskPaths[placement.maskIndex];
       if (maskPath != null) canvas.clipPath(maskPath);
-      canvas.transform(Float64List.fromList(<double>[
-        matrix.a, matrix.b, 0, 0,
-        matrix.c, matrix.d, 0, 0,
-        0, 0, 1, 0,
-        matrix.x, matrix.y, 0, 1,
-      ]));
+      canvas.transform(
+        Float64List.fromList(<double>[
+          matrix.a,
+          matrix.b,
+          0,
+          0,
+          matrix.c,
+          matrix.d,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          matrix.x,
+          matrix.y,
+          0,
+          1,
+        ]),
+      );
       canvas.clipRect(bounds);
 
       final fontSize = math.max(1.0, field.fontSize.toDouble()).toDouble();
-      final textColor = _applyColorTransform(_rgbaColor(field.fontColor), placement);
-      final outlineColor = _applyColorTransform(_rgbaColor(field.outlineColor), placement);
+      final textColor = _applyColorTransform(
+        _rgbaColor(field.fontColor),
+        placement,
+      );
+      final outlineColor = _applyColorTransform(
+        _rgbaColor(field.outlineColor),
+        placement,
+      );
       final maxWidth = math.max(1.0, bounds.width).toDouble();
 
       if (outlineColor.a > 0) {
@@ -187,7 +227,14 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
           fontSize: fontSize,
           foreground: outlinePaint,
         )..layout(maxWidth: maxWidth);
-        _paintPainter(outlinePainter, field, bounds, canvas, color: outlineColor, foreground: outlinePaint);
+        _paintPainter(
+          outlinePainter,
+          field,
+          bounds,
+          canvas,
+          color: outlineColor,
+          foreground: outlinePaint,
+        );
         outlinePainter.dispose();
       }
 

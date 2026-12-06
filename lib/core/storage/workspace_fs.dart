@@ -95,7 +95,8 @@ class WorkspaceFs {
     } on MissingPluginException {
       await legacyFallback();
     } on PlatformException catch (error) {
-      if (error.code != 'not_implemented' && error.code != 'notImplemented') rethrow;
+      if (error.code != 'not_implemented' && error.code != 'notImplemented')
+        rethrow;
       await legacyFallback();
     }
   }

@@ -2,7 +2,9 @@ part of '../sc_editor_screen.dart';
 
 mixin _ScEditorTimelinePanelMixin on _ScEditorScreenStateBase {
   @override
-  Widget _buildTimelinePanel({required TextEditingController frameLabelController}) => Material(
+  Widget _buildTimelinePanel({
+    required TextEditingController frameLabelController,
+  }) => Material(
     color: widget.theme.surface,
     child: Column(
       children: [

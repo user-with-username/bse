@@ -29,8 +29,13 @@ mixin _ScEditorStageSelectionOverlaysMixin on _ScEditorScreenStateBase {
                 const SizedBox(width: 6),
               ],
               Text(
-                _layersLoading ? tr('sc_loadingObjects') : tr('sc_tapObjectToSelect'),
-                style: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
+                _layersLoading
+                    ? tr('sc_loadingObjects')
+                    : tr('sc_tapObjectToSelect'),
+                style: TextStyle(
+                  color: widget.theme.textSecondary,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),

@@ -22,28 +22,45 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         _frameIndex = displayedFrame;
         _transform = _selectedLayer == null
             ? null
-            : document.layerTransform(_clipIndex, displayedFrame, _selectedLayer!);
+            : document.layerTransform(
+                _clipIndex,
+                displayedFrame,
+                _selectedLayer!,
+              );
         _alpha = _selectedLayer == null
             ? 100.0
-            : (document.layerAlpha(_clipIndex, displayedFrame, _selectedLayer!) ?? 100.0);
+            : (document.layerAlpha(
+                    _clipIndex,
+                    displayedFrame,
+                    _selectedLayer!,
+                  ) ??
+                  100.0);
       });
     }
     _stageInteractionActive = true;
   }
 
-  _StageResizeHandle? _hitStageResizeHandle(Offset globalPosition, double fitScale) {
+  _StageResizeHandle? _hitStageResizeHandle(
+    Offset globalPosition,
+    double fitScale,
+  ) {
     if (fitScale <= 0 || _selectedLayer == null) return null;
     final imageBounds = _selectedBoundsInImage();
     final layerBox = _stageImageKey.currentContext?.findRenderObject();
-    if (imageBounds == null || imageBounds.isEmpty ||
-        layerBox is! RenderBox || !layerBox.hasSize) {
+    if (imageBounds == null ||
+        imageBounds.isEmpty ||
+        layerBox is! RenderBox ||
+        !layerBox.hasSize) {
       return null;
     }
 
-    final pointerInChild = layerBox.globalToLocal(globalPosition) -
+    final pointerInChild =
+        layerBox.globalToLocal(globalPosition) -
         _stageVisualOffsetNotifier.value;
     final zoom = _stageTransformController.value
-        .getMaxScaleOnAxis().clamp(0.01, 100.0).toDouble();
+        .getMaxScaleOnAxis()
+        .clamp(0.01, 100.0)
+        .toDouble();
     final hitRadius = 18.0 / zoom;
     final bounds = Rect.fromLTRB(
       imageBounds.left * fitScale,
@@ -81,9 +98,13 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
 
   @override
   void _stagePointerDown(PointerDownEvent event, double fitScale) {
-
-    if ((_rendering && !_playing) || _clipLoading || _saving || _shapeProcessing ||
-        _pendingPreviewPlayback || _stageDragFinishPending) return;
+    if ((_rendering && !_playing) ||
+        _clipLoading ||
+        _saving ||
+        _shapeProcessing ||
+        _pendingPreviewPlayback ||
+        _stageDragFinishPending)
+      return;
 
     if (_document != null &&
         (_stageViewportAspectDocument != _document ||
@@ -97,7 +118,10 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
       if (!_stageInteractionActive) return;
     }
 
-    final requestedResizeHandle = _hitStageResizeHandle(event.position, fitScale);
+    final requestedResizeHandle = _hitStageResizeHandle(
+      event.position,
+      fitScale,
+    );
     _stagePointers.add(event.pointer);
     if (_stagePointers.length == 1) {
       _lastStagePointer = event.localPosition;
@@ -117,10 +141,11 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         'resizeHandle': activeResizeHandle?.name,
         'fitScale': fitScale,
       });
-      final canStartTransform = pickedLayer >= 0 && previouslySelectedLayer == pickedLayer;
+      final canStartTransform =
+          pickedLayer >= 0 && previouslySelectedLayer == pickedLayer;
       _stageSelectionOnlyGesture = pickedLayer >= 0 && !canStartTransform;
-      _stageDragRecordEnabled = _recordTransforms && canStartTransform &&
-          activeResizeHandle == null;
+      _stageDragRecordEnabled =
+          _recordTransforms && canStartTransform && activeResizeHandle == null;
       _stageDragRecordStart = event.timeStamp;
       _stageDragRecordSamples
         ..clear()
@@ -129,11 +154,18 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
       final document = _document;
       ScTransform? initialTransform;
       if (canStartTransform && document != null) {
-        initialTransform = document.layerTransform(_clipIndex, _frameIndex, pickedLayer);
-        _stageLog('down.initial', {'nullBeforeEnsure': initialTransform == null});
+        initialTransform = document.layerTransform(
+          _clipIndex,
+          _frameIndex,
+          pickedLayer,
+        );
+        _stageLog('down.initial', {
+          'nullBeforeEnsure': initialTransform == null,
+        });
         if (initialTransform == null) {
           _ensureLayerVisibleAtFrame(pickedLayer, _frameIndex);
-          initialTransform = document.layerTransform(_clipIndex, _frameIndex, pickedLayer) ??
+          initialTransform =
+              document.layerTransform(_clipIndex, _frameIndex, pickedLayer) ??
               ScTransform.identity();
         }
       }
@@ -146,8 +178,11 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         } else {
           final resizeHandle = activeResizeHandle;
           if (resizeHandle != null) {
-            final sceneBounds = document.layerFrameBounds(
-                  _clipIndex, _frameIndex, pickedLayer,
+            final sceneBounds =
+                document.layerFrameBounds(
+                  _clipIndex,
+                  _frameIndex,
+                  pickedLayer,
                 ) ??
                 Rect.fromLTRB(
                   _stageOriginX + imageBounds.left / _stageRenderScale,
@@ -158,13 +193,19 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
             _stageResizeHandle = resizeHandle;
             _stageResizeInitialBoundsInImage = imageBounds;
             _stageResizePreviewBoundsInImage = imageBounds;
-            _stageResizeAnchorInScene = _stageResizeAnchor(sceneBounds, resizeHandle);
+            _stageResizeAnchorInScene = _stageResizeAnchor(
+              sceneBounds,
+              resizeHandle,
+            );
           }
         }
       }
 
       if (canStartTransform && fitScale > 0) {
-        _stageDragPreparationFuture = _prepareStageDragPreview(pickedLayer, fitScale);
+        _stageDragPreparationFuture = _prepareStageDragPreview(
+          pickedLayer,
+          fitScale,
+        );
       }
       _stageLongPressLayer = pickedLayer >= 0 && activeResizeHandle == null
           ? pickedLayer
@@ -174,8 +215,11 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         _stageLongPressTimer?.cancel();
         _stageLongPressTimer = Timer(const Duration(milliseconds: 560), () {
           _stageLongPressTimer = null;
-          if (!mounted || _stagePointers.length != 1 || _stageDragChanged ||
-              _stageLongPressLayer != pickedLayer || _selectedLayer != pickedLayer) {
+          if (!mounted ||
+              _stagePointers.length != 1 ||
+              _stageDragChanged ||
+              _stageLongPressLayer != pickedLayer ||
+              _selectedLayer != pickedLayer) {
             return;
           }
           _stageLongPressTriggered = true;
@@ -183,7 +227,6 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         });
       }
     } else {
-
       _stageLongPressTimer?.cancel();
       _stageLongPressTimer = null;
       _stageLongPressLayer = null;
@@ -205,7 +248,8 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
 
   @override
   void _stagePointerMove(PointerMoveEvent event, double fitScale) {
-    if (_stageLongPressTriggered || _stagePointers.length != 1 || fitScale <= 0) return;
+    if (_stageLongPressTriggered || _stagePointers.length != 1 || fitScale <= 0)
+      return;
     final pointerStart = _stagePointerStartLocal;
     if (pointerStart == null) return;
 
@@ -240,9 +284,14 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         _stageLog('move.no-initial', {'target': targetLayer});
         return;
       }
-      if (isFirstDragUpdate && _stageDragPreviewImage == null &&
-          _stageDragUnderlayImage == null && !_stageDragPreviewPending) {
-        _stageDragPreparationFuture = _prepareStageDragPreview(targetLayer, fitScale);
+      if (isFirstDragUpdate &&
+          _stageDragPreviewImage == null &&
+          _stageDragUnderlayImage == null &&
+          !_stageDragPreviewPending) {
+        _stageDragPreparationFuture = _prepareStageDragPreview(
+          targetLayer,
+          fitScale,
+        );
       }
       final zoom = _stageTransformController.value.getMaxScaleOnAxis();
       _stageDragScale ??= Offset(
@@ -255,9 +304,11 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         final initialBounds = _stageResizeInitialBoundsInImage;
         if (initialBounds == null || initialBounds.isEmpty) return;
         final deltaInImage = totalDelta / (fitScale * zoom);
-        final growsRight = resizeHandle == _StageResizeHandle.topRight ||
+        final growsRight =
+            resizeHandle == _StageResizeHandle.topRight ||
             resizeHandle == _StageResizeHandle.bottomRight;
-        final growsDown = resizeHandle == _StageResizeHandle.bottomLeft ||
+        final growsDown =
+            resizeHandle == _StageResizeHandle.bottomLeft ||
             resizeHandle == _StageResizeHandle.bottomRight;
         final minWidth = math.max(0.1, initialBounds.width * 0.02).toDouble();
         final minHeight = math.max(0.1, initialBounds.height * 0.02).toDouble();
@@ -266,7 +317,9 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
         var maxWidth = initialBounds.width * 100.0;
         var maxHeight = initialBounds.height * 100.0;
         final stageBounds = _stageSceneBounds();
-        if (stageBounds != null && _stageRenderScale.isFinite && _stageRenderScale > 0) {
+        if (stageBounds != null &&
+            _stageRenderScale.isFinite &&
+            _stageRenderScale > 0) {
           final stageInImage = Rect.fromLTRB(
             (stageBounds.left - _stageOriginX) * _stageRenderScale,
             (stageBounds.top - _stageOriginY) * _stageRenderScale,
@@ -279,19 +332,33 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
           final availableHeight = growsDown
               ? stageInImage.bottom - anchorY
               : anchorY - stageInImage.top;
-          maxWidth = math.min(maxWidth, math.max(minWidth, availableWidth)).toDouble();
-          maxHeight = math.min(maxHeight, math.max(minHeight, availableHeight)).toDouble();
+          maxWidth = math
+              .min(maxWidth, math.max(minWidth, availableWidth))
+              .toDouble();
+          maxHeight = math
+              .min(maxHeight, math.max(minHeight, availableHeight))
+              .toDouble();
         }
-        final newWidth = math.min(
-          maxWidth,
-          math.max(minWidth, initialBounds.width +
-              (growsRight ? deltaInImage.dx : -deltaInImage.dx)),
-        ).toDouble();
-        final newHeight = math.min(
-          maxHeight,
-          math.max(minHeight, initialBounds.height +
-              (growsDown ? deltaInImage.dy : -deltaInImage.dy)),
-        ).toDouble();
+        final newWidth = math
+            .min(
+              maxWidth,
+              math.max(
+                minWidth,
+                initialBounds.width +
+                    (growsRight ? deltaInImage.dx : -deltaInImage.dx),
+              ),
+            )
+            .toDouble();
+        final newHeight = math
+            .min(
+              maxHeight,
+              math.max(
+                minHeight,
+                initialBounds.height +
+                    (growsDown ? deltaInImage.dy : -deltaInImage.dy),
+              ),
+            )
+            .toDouble();
         final nextBounds = Rect.fromLTRB(
           growsRight ? anchorX : anchorX - newWidth,
           growsDown ? anchorY : anchorY - newHeight,
@@ -315,7 +382,11 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
           });
         }
       } else {
-        final constrainedDelta = _clampStageDragDelta(targetLayer, totalDelta, _stageDragScale!);
+        final constrainedDelta = _clampStageDragDelta(
+          targetLayer,
+          totalDelta,
+          _stageDragScale!,
+        );
         _stageDragDeltaNotifier.value = constrainedDelta;
         if (isFirstDragUpdate) {
           _stageLog('move.start', {
@@ -327,10 +398,10 @@ mixin _ScEditorStagePointerGesturesMixin on _ScEditorScreenStateBase {
             'sceneScale': '(${_stageDragScale!.dx},${_stageDragScale!.dy})',
           });
         }
-        if (_stageDragRecordEnabled) _captureStageDragSample(event, constrainedDelta);
+        if (_stageDragRecordEnabled)
+          _captureStageDragSample(event, constrainedDelta);
       }
     } else {
-
       final delta = isFirstDragUpdate
           ? totalDelta
           : event.localPosition - (_lastStagePointer ?? event.localPosition);

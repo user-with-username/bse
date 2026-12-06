@@ -143,31 +143,33 @@ class _ProjectScreenState extends State<ProjectScreen>
       });
     } else if (node.name.toLowerCase().endsWith('.sc') &&
         !RegExp(r'_tex\.sc$', caseSensitive: false).hasMatch(node.name)) {
-      await _openDownloadedFile(
-        node,
-        (filePath) {
-          return ScEditorScreen(
-            fileName: node.name,
-            filePath: filePath,
-            projectDirectoryUri: widget.projectDir,
-            fullPath: node.fullPath,
-            theme: widget.theme,
-            language: widget.language,
-          );
-        },
-        extraRemotePaths: _companionScPaths(node.fullPath),
-      );
+      await _openDownloadedFile(node, (filePath) {
+        return ScEditorScreen(
+          fileName: node.name,
+          filePath: filePath,
+          projectDirectoryUri: widget.projectDir,
+          fullPath: node.fullPath,
+          theme: widget.theme,
+          language: widget.language,
+        );
+      }, extraRemotePaths: _companionScPaths(node.fullPath));
     }
   }
 
   List<String> _companionScPaths(String fullPath) {
-    if (RegExp(r'_tex\.sc$', caseSensitive: false).hasMatch(fullPath)) return const [];
+    if (RegExp(r'_tex\.sc$', caseSensitive: false).hasMatch(fullPath))
+      return const [];
     if (!fullPath.toLowerCase().endsWith('.sc')) return const [];
-    return [fullPath.replaceFirst(RegExp(r'\.sc$', caseSensitive: false), '_tex.sc')];
+    return [
+      fullPath.replaceFirst(RegExp(r'\.sc$', caseSensitive: false), '_tex.sc'),
+    ];
   }
 
   bool _isScCompanionName(String candidateName, String mainFileName) {
-    final stem = mainFileName.replaceFirst(RegExp(r'\.sc$', caseSensitive: false), '');
+    final stem = mainFileName.replaceFirst(
+      RegExp(r'\.sc$', caseSensitive: false),
+      '',
+    );
     final escaped = RegExp.escape(stem);
     return RegExp(
       '^$escaped(?:_(?:(?:highres|lowres)_)?tex\\.sc|(?:_lowres)?_\\d+\\.(?:bin|ktx|zktx|sctx))\$',
@@ -177,7 +179,9 @@ class _ProjectScreenState extends State<ProjectScreen>
 
   String _siblingPath(String fullPath, String fileName) {
     final slash = fullPath.lastIndexOf('/');
-    return slash < 0 ? fileName : '${fullPath.substring(0, slash + 1)}$fileName';
+    return slash < 0
+        ? fileName
+        : '${fullPath.substring(0, slash + 1)}$fileName';
   }
 
   Future<void> _clearCachedScCompanions(
@@ -189,7 +193,9 @@ class _ProjectScreenState extends State<ProjectScreen>
     if (!await directory.exists()) return;
     await for (final entity in directory.list(followLinks: false)) {
       if (entity is! File) continue;
-      final name = entity.uri.pathSegments.isEmpty ? '' : entity.uri.pathSegments.last;
+      final name = entity.uri.pathSegments.isEmpty
+          ? ''
+          : entity.uri.pathSegments.last;
       if (_isScCompanionName(name, mainFileName) &&
           !keepNames.contains(name.toLowerCase())) {
         await entity.delete();
@@ -231,20 +237,21 @@ class _ProjectScreenState extends State<ProjectScreen>
           ? null
           : await _contentManager.resolveResourceDirectoryUri(node.fullPath);
       if (isCsvFile) {
-        final legacyDirectoryUri =
-            await _contentManager.resolveResourceDirectoryUri(node.fullPath);
+        final legacyDirectoryUri = await _contentManager
+            .resolveResourceDirectoryUri(node.fullPath);
         if (legacyDirectoryUri != null &&
             await workspaceFs.exists(legacyDirectoryUri, node.name)) {
           await FileCache.remove('${widget.projectDir}/${node.fullPath}');
         }
       }
       var workspaceResourceDirectoryUri = resourceDirectoryUri;
-      var hasWorkspaceCopy = resourceDirectoryUri != null &&
+      var hasWorkspaceCopy =
+          resourceDirectoryUri != null &&
           await workspaceFs.exists(resourceDirectoryUri, node.name);
 
       if (!hasWorkspaceCopy && isScFile) {
-        final legacyScDirectoryUri =
-            await _contentManager.resolveScDirectoryUri();
+        final legacyScDirectoryUri = await _contentManager
+            .resolveScDirectoryUri();
         if (legacyScDirectoryUri != null &&
             await workspaceFs.exists(legacyScDirectoryUri, node.name)) {
           workspaceResourceDirectoryUri = legacyScDirectoryUri;
@@ -253,8 +260,8 @@ class _ProjectScreenState extends State<ProjectScreen>
       }
 
       if (!hasWorkspaceCopy && isScFile) {
-        final legacyRootDirectoryUri =
-            await _contentManager.resolveResourceRootDirectoryUri();
+        final legacyRootDirectoryUri = await _contentManager
+            .resolveResourceRootDirectoryUri();
         if (legacyRootDirectoryUri != null &&
             await workspaceFs.exists(legacyRootDirectoryUri, node.name)) {
           workspaceResourceDirectoryUri = legacyRootDirectoryUri;
@@ -276,8 +283,10 @@ class _ProjectScreenState extends State<ProjectScreen>
             workspaceResourceDirectoryUri,
           );
           final workspaceCompanionNames = workspaceEntries
-              .where((entry) =>
-                  !entry.isDir && _isScCompanionName(entry.name, node.name))
+              .where(
+                (entry) =>
+                    !entry.isDir && _isScCompanionName(entry.name, node.name),
+              )
               .map((entry) => entry.name.toLowerCase())
               .toSet();
           await _clearCachedScCompanions(

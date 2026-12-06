@@ -35,7 +35,11 @@ class ScClient {
     int build = 0,
     int minor = 0,
   }) async {
-    final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 10));
+    final socket = await Socket.connect(
+      host,
+      port,
+      timeout: const Duration(seconds: 10),
+    );
     try {
       final payload = _buildHello(major: major, build: build, minor: minor);
       final response = await _exchange(socket, 10100, payload);
@@ -45,7 +49,11 @@ class ScClient {
     }
   }
 
-  Uint8List _buildHello({required int major, required int build, required int minor}) {
+  Uint8List _buildHello({
+    required int major,
+    required int build,
+    required int minor,
+  }) {
     final w = ScWriter();
     w.writeUint32(0);
     w.writeUint32(11);
@@ -58,7 +66,11 @@ class ScClient {
     return w.toBytes();
   }
 
-  Future<Uint8List> _exchange(Socket socket, int messageId, Uint8List payload) async {
+  Future<Uint8List> _exchange(
+    Socket socket,
+    int messageId,
+    Uint8List payload,
+  ) async {
     final packet = BytesBuilder();
     packet.add(_u16be(messageId));
     packet.add(_u24be(payload.length));
@@ -113,13 +125,11 @@ class ScClient {
       if (r.remaining >= 5) r.skip(5);
       final compressedLength = r.readUint32();
       final decompressedLengthBytes = r.readBytes(4);
-      final decompressedLength =
-          ByteData.sublistView(decompressedLengthBytes).getUint32(0, Endian.little);
+      final decompressedLength = ByteData.sublistView(decompressedLengthBytes)
+          .getUint32(0, Endian.little);
       final compressed = r.readBytes(compressedLength);
       final decompressed = zlib.decode(compressed);
-      if (decompressed.length != decompressedLength) {
-
-      }
+      if (decompressed.length != decompressedLength) {}
       fingerprintJson = utf8.decode(decompressed);
     }
 

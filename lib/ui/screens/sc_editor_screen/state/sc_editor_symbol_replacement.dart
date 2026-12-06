@@ -9,20 +9,27 @@ mixin _ScEditorSymbolReplacementMixin on _ScEditorScreenStateBase {
     ScSymbolInfo sourceSymbol,
   ) async {
     final document = _document;
-    if (document == null || _saving || _rendering || _clipLoading ||
-        layerIndex < 0 || layerIndex >= _layers.length) {
+    if (document == null ||
+        _saving ||
+        _rendering ||
+        _clipLoading ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length) {
       return;
     }
-    if (sourceSymbol.id == targetSymbolId || sourceSymbol.kind != targetSymbol.kind) return;
+    if (sourceSymbol.id == targetSymbolId ||
+        sourceSymbol.kind != targetSymbol.kind)
+      return;
     final clipIndex = _clipIndex;
 
     try {
-
       document.replaceLayerSymbol(clipIndex, layerIndex, sourceSymbol.id);
       _pushEditorHistory(
         tr('sc_replaceLayerSymbolHistory'),
-        undo: () => document.replaceLayerSymbol(clipIndex, layerIndex, targetSymbolId),
-        redo: () => document.replaceLayerSymbol(clipIndex, layerIndex, sourceSymbol.id),
+        undo: () =>
+            document.replaceLayerSymbol(clipIndex, layerIndex, targetSymbolId),
+        redo: () =>
+            document.replaceLayerSymbol(clipIndex, layerIndex, sourceSymbol.id),
       );
       await _refreshLayers(keepSelection: true);
       await _renderStage();

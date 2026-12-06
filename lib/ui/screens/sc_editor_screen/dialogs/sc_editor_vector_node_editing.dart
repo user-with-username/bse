@@ -1,16 +1,20 @@
 part of '../sc_editor_screen.dart';
 
 mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
-@override
+  @override
   bool get _canToggleSelectedNodeCurve {
     final index = _selectedNode;
-    if (index == null || index < 0 || index >= _nodes.length || _nodes.length < 3) return false;
+    if (index == null ||
+        index < 0 ||
+        index >= _nodes.length ||
+        _nodes.length < 3)
+      return false;
     final node = _nodes[index];
     if (node.incoming != null || node.outgoing != null) return true;
     return (_closed || index > 0) && (_closed || index < _nodes.length - 1);
   }
 
-@override
+  @override
   void _toggleSelectedNodeCurve() {
     final index = _selectedNode;
     if (!_canToggleSelectedNodeCurve || index == null) return;
@@ -22,7 +26,8 @@ mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
         final hasPrevious = _closed || index > 0;
         final hasNext = _closed || index < _nodes.length - 1;
         if (!hasPrevious || !hasNext) return;
-        final previous = _nodes[(index - 1 + _nodes.length) % _nodes.length].anchor;
+        final previous =
+            _nodes[(index - 1 + _nodes.length) % _nodes.length].anchor;
         final next = _nodes[(index + 1) % _nodes.length].anchor;
         final tangent = next - previous;
         final length = tangent.distance;
@@ -38,7 +43,7 @@ mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
     });
   }
 
-@override
+  @override
   void _onTapUp(TapUpDetails details, Size size) {
     final point = _pointFromLocal(details.localPosition, size);
     if (_tool == _ScVectorEditorTool.pen) {
@@ -56,7 +61,7 @@ mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
     }
   }
 
-@override
+  @override
   void _onPanStart(DragStartDetails details, Size size) {
     final point = _pointFromLocal(details.localPosition, size);
     if (_tool == _ScVectorEditorTool.pen) {
@@ -81,12 +86,13 @@ mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
     });
   }
 
-@override
+  @override
   void _onPanUpdate(DragUpdateDetails details, Size size) {
     final index = _dragNode;
     final target = _dragTarget;
     final previous = _lastDragPoint;
-    if (index == null || target == null || index < 0 || index >= _nodes.length) return;
+    if (index == null || target == null || index < 0 || index >= _nodes.length)
+      return;
     final point = _pointFromLocal(details.localPosition, size);
     final delta = previous == null ? Offset.zero : point - previous;
     setState(() {
@@ -124,7 +130,7 @@ mixin _ScVectorNodeEditingMixin on _ScVectorShapeEditorDialogStateBase {
     });
   }
 
-@override
+  @override
   void _onPanEnd(DragEndDetails details) {
     _dragNode = null;
     _dragTarget = null;

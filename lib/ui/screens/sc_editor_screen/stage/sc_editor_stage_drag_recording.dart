@@ -27,11 +27,17 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
       }
       _stageDragPreparationFuture = null;
 
-      while (mounted && document != null && document == _document && _rendering) {
+      while (mounted &&
+          document != null &&
+          document == _document &&
+          _rendering) {
         await Future<void>.delayed(const Duration(milliseconds: 12));
       }
-      if (!mounted || document == null || document != _document ||
-          clipIndex != _clipIndex || frameIndex != _frameIndex) {
+      if (!mounted ||
+          document == null ||
+          document != _document ||
+          clipIndex != _clipIndex ||
+          frameIndex != _frameIndex) {
         _clearStageDragPreview();
         return;
       }
@@ -42,15 +48,27 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
           return;
         }
         _commitStageObjectResize(
-          layerIndex, initial, resizeScaleX, resizeScaleY, anchor,
+          layerIndex,
+          initial,
+          resizeScaleX,
+          resizeScaleY,
+          anchor,
         );
       } else if (record) {
-        _commitStageObjectDragRecording(layerIndex, initial, sceneScale, samples);
+        _commitStageObjectDragRecording(
+          layerIndex,
+          initial,
+          sceneScale,
+          samples,
+        );
       } else {
         _commitStageObjectDrag(layerIndex, initial, delta, sceneScale);
       }
 
-      while (mounted && document != null && document == _document && _rendering) {
+      while (mounted &&
+          document != null &&
+          document == _document &&
+          _rendering) {
         await Future<void>.delayed(const Duration(milliseconds: 12));
       }
     } finally {
@@ -82,13 +100,23 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
       final resizeInitialBounds = _stageResizeInitialBoundsInImage;
       final resizePreviewBounds = _stageResizePreviewBoundsInImage;
       final resizeAnchor = _stageResizeAnchorInScene;
-      final resizeScaleX = resize && resizeInitialBounds != null &&
-              resizePreviewBounds != null && resizeInitialBounds.width > 0
-          ? (resizePreviewBounds.width / resizeInitialBounds.width).clamp(0.02, 100.0).toDouble()
+      final resizeScaleX =
+          resize &&
+              resizeInitialBounds != null &&
+              resizePreviewBounds != null &&
+              resizeInitialBounds.width > 0
+          ? (resizePreviewBounds.width / resizeInitialBounds.width)
+                .clamp(0.02, 100.0)
+                .toDouble()
           : 1.0;
-      final resizeScaleY = resize && resizeInitialBounds != null &&
-              resizePreviewBounds != null && resizeInitialBounds.height > 0
-          ? (resizePreviewBounds.height / resizeInitialBounds.height).clamp(0.02, 100.0).toDouble()
+      final resizeScaleY =
+          resize &&
+              resizeInitialBounds != null &&
+              resizePreviewBounds != null &&
+              resizeInitialBounds.height > 0
+          ? (resizePreviewBounds.height / resizeInitialBounds.height)
+                .clamp(0.02, 100.0)
+                .toDouble()
           : 1.0;
       _stageLog('up', {
         'wasDrag': wasDrag,
@@ -101,7 +129,10 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
         'resize': resize,
         'resizeScale': '($resizeScaleX,$resizeScaleY)',
       });
-      if (recordThisDrag && !wasCancelled && pointerStart != null && recordStart != null) {
+      if (recordThisDrag &&
+          !wasCancelled &&
+          pointerStart != null &&
+          recordStart != null) {
         final elapsed = event.timeStamp - recordStart;
         final safeElapsed = elapsed < Duration.zero ? Duration.zero : elapsed;
         final rawFinalDelta = event.localPosition - pointerStart;
@@ -110,11 +141,14 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
             : rawFinalDelta;
         if (recordSamples.isEmpty || safeElapsed > recordSamples.last.elapsed) {
           recordSamples.add(_StageDragSample(safeElapsed, finalDelta));
-        } else if ((finalDelta - recordSamples.last.delta).distanceSquared > 0.01) {
-          recordSamples.add(_StageDragSample(
-            recordSamples.last.elapsed + const Duration(microseconds: 1),
-            finalDelta,
-          ));
+        } else if ((finalDelta - recordSamples.last.delta).distanceSquared >
+            0.01) {
+          recordSamples.add(
+            _StageDragSample(
+              recordSamples.last.elapsed + const Duration(microseconds: 1),
+              finalDelta,
+            ),
+          );
         }
       }
 
@@ -131,26 +165,38 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
 
       _stageLongPressTriggered = false;
 
-      if (wasDrag && targetLayer != null && initial != null &&
-          sceneScale != null && sceneScale.dx.isFinite && sceneScale.dy.isFinite &&
-          sceneScale.dx > 0 && sceneScale.dy > 0 && !(resize && wasCancelled)) {
+      if (wasDrag &&
+          targetLayer != null &&
+          initial != null &&
+          sceneScale != null &&
+          sceneScale.dx.isFinite &&
+          sceneScale.dy.isFinite &&
+          sceneScale.dx > 0 &&
+          sceneScale.dy > 0 &&
+          !(resize && wasCancelled)) {
         _stageDragFinishPending = true;
         _stageRevisionNotifier.value++;
-        unawaited(_finishStageObjectDrag(
-          targetLayer,
-          initial,
-          delta,
-          sceneScale,
-          record: !resize && recordThisDrag && !wasCancelled && recordSamples.length > 1,
-          samples: recordSamples,
-          document: _document,
-          clipIndex: _clipIndex,
-          frameIndex: _frameIndex,
-          resize: resize,
-          resizeScaleX: resizeScaleX,
-          resizeScaleY: resizeScaleY,
-          resizeAnchor: resizeAnchor,
-        ));
+        unawaited(
+          _finishStageObjectDrag(
+            targetLayer,
+            initial,
+            delta,
+            sceneScale,
+            record:
+                !resize &&
+                recordThisDrag &&
+                !wasCancelled &&
+                recordSamples.length > 1,
+            samples: recordSamples,
+            document: _document,
+            clipIndex: _clipIndex,
+            frameIndex: _frameIndex,
+            resize: resize,
+            resizeScaleX: resizeScaleX,
+            resizeScaleY: resizeScaleY,
+            resizeAnchor: resizeAnchor,
+          ),
+        );
       } else {
         final wasHoldingPlayback = _stageInteractionActive;
         _stageInteractionActive = false;
@@ -168,11 +214,14 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
     final safeElapsed = elapsed < Duration.zero ? Duration.zero : elapsed;
     final samples = _stageDragRecordSamples;
     if (samples.isNotEmpty && safeElapsed <= samples.last.elapsed) {
-      if ((delta - samples.last.delta).distanceSquared > 0.01 && samples.length < 2400) {
-        samples.add(_StageDragSample(
-          samples.last.elapsed + const Duration(microseconds: 1),
-          delta,
-        ));
+      if ((delta - samples.last.delta).distanceSquared > 0.01 &&
+          samples.length < 2400) {
+        samples.add(
+          _StageDragSample(
+            samples.last.elapsed + const Duration(microseconds: 1),
+            delta,
+          ),
+        );
       }
       return;
     }
@@ -193,7 +242,9 @@ mixin _ScEditorStageDragRecordingMixin on _ScEditorScreenStateBase {
         final span = (next.elapsed - previous.elapsed).inMicroseconds;
         final progress = span <= 0
             ? 1.0
-            : ((target - previous.elapsed).inMicroseconds / span).clamp(0.0, 1.0).toDouble();
+            : ((target - previous.elapsed).inMicroseconds / span)
+                  .clamp(0.0, 1.0)
+                  .toDouble();
         return Offset(
           previous.delta.dx + (next.delta.dx - previous.delta.dx) * progress,
           previous.delta.dy + (next.delta.dy - previous.delta.dy) * progress,

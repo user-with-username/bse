@@ -32,10 +32,11 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
     final document = _document;
     if (document == null || _saving || _rendering || _clipLoading) return;
     final clip = _clipIndex;
-    final selected = _selectedLayerIndices
-        .where((index) => index >= 0 && index < _layers.length)
-        .toList()
-      ..sort();
+    final selected =
+        _selectedLayerIndices
+            .where((index) => index >= 0 && index < _layers.length)
+            .toList()
+          ..sort();
     if (selected.isEmpty) return;
 
     final confirmed = await showDialog<bool>(
@@ -48,25 +49,44 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: widget.theme.border),
         ),
-        title: Text(tr('sc_deleteObjectTitle'), style: TextStyle(
-          color: widget.theme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600,
-        )),
-        content: Text(tr('sc_deleteLayersMessage', args: [selected.length.toString()]),
-          style: TextStyle(color: widget.theme.textSecondary)),
+        title: Text(
+          tr('sc_deleteObjectTitle'),
+          style: TextStyle(
+            color: widget.theme.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        content: Text(
+          tr('sc_deleteLayersMessage', args: [selected.length.toString()]),
+          style: TextStyle(color: widget.theme.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(tr('sc_cancel'), style: TextStyle(color: widget.theme.textSecondary)),
+            child: Text(
+              tr('sc_cancel'),
+              style: TextStyle(color: widget.theme.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(tr('sc_deleteObject'), style: const TextStyle(color: Colors.red)),
+            child: Text(
+              tr('sc_deleteObject'),
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
     );
-    if (confirmed != true || !mounted || _document != document || _clipIndex != clip ||
-        _saving || _rendering || _clipLoading) return;
+    if (confirmed != true ||
+        !mounted ||
+        _document != document ||
+        _clipIndex != clip ||
+        _saving ||
+        _rendering ||
+        _clipLoading)
+      return;
 
     final frameCount = document.currentFrameCount(clip);
     final records = <_ScDeletedLayerRecord>[];
@@ -75,25 +95,32 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
       for (var frame = 0; frame < frameCount; frame++) {
         final visible = document.isLayerVisible(clip, frame, index);
 
-        states.add(_ScFrameLayerSnapshot(
-          visible: visible,
-          transform: document.layerTransform(clip, frame, index),
-          alpha: document.layerAlpha(clip, frame, index) ?? 100.0,
-        ));
+        states.add(
+          _ScFrameLayerSnapshot(
+            visible: visible,
+            transform: document.layerTransform(clip, frame, index),
+            alpha: document.layerAlpha(clip, frame, index) ?? 100.0,
+          ),
+        );
       }
-      records.add(_ScDeletedLayerRecord(
-        originalIndex: index,
-        layer: _layers[index],
-        frameStates: states,
-      ));
+      records.add(
+        _ScDeletedLayerRecord(
+          originalIndex: index,
+          layer: _layers[index],
+          frameStates: states,
+        ),
+      );
     }
 
     void restoreRecords(Iterable<_ScDeletedLayerRecord> sourceRecords) {
-      final ordered = sourceRecords.toList()..sort((a, b) => a.originalIndex.compareTo(b.originalIndex));
+      final ordered = sourceRecords.toList()
+        ..sort((a, b) => a.originalIndex.compareTo(b.originalIndex));
       for (final record in ordered) {
         var restoredIndex = document.addLayer(
           clip,
-          _frameIndex.clamp(0, math.max(0, document.currentFrameCount(clip) - 1)).toInt(),
+          _frameIndex
+              .clamp(0, math.max(0, document.currentFrameCount(clip) - 1))
+              .toInt(),
           record.layer.symbolId,
           record.layer.name,
         );
@@ -106,20 +133,45 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
 
         for (var frame = 0; frame < record.frameStates.length; frame++) {
           final state = record.frameStates[frame];
-          final visibleNow = document.isLayerVisible(clip, frame, record.originalIndex);
+          final visibleNow = document.isLayerVisible(
+            clip,
+            frame,
+            record.originalIndex,
+          );
           if (state.visible) {
-            if (!visibleNow) document.setLayerVisible(clip, frame, record.originalIndex, true);
+            if (!visibleNow)
+              document.setLayerVisible(clip, frame, record.originalIndex, true);
             if (state.transform != null) {
-              document.setLayerTransform(clip, frame, record.originalIndex, state.transform!);
+              document.setLayerTransform(
+                clip,
+                frame,
+                record.originalIndex,
+                state.transform!,
+              );
             }
-            document.setLayerAlpha(clip, frame, record.originalIndex, state.alpha);
+            document.setLayerAlpha(
+              clip,
+              frame,
+              record.originalIndex,
+              state.alpha,
+            );
           } else {
-
-            if (!visibleNow) document.setLayerVisible(clip, frame, record.originalIndex, true);
+            if (!visibleNow)
+              document.setLayerVisible(clip, frame, record.originalIndex, true);
             if (state.transform != null) {
-              document.setLayerTransform(clip, frame, record.originalIndex, state.transform!);
+              document.setLayerTransform(
+                clip,
+                frame,
+                record.originalIndex,
+                state.transform!,
+              );
             }
-            document.setLayerAlpha(clip, frame, record.originalIndex, state.alpha);
+            document.setLayerAlpha(
+              clip,
+              frame,
+              record.originalIndex,
+              state.alpha,
+            );
             document.setLayerVisible(clip, frame, record.originalIndex, false);
           }
         }
@@ -156,33 +208,42 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
       await _renderStage(maxDimension: 2048);
       if (mounted) showEditorSnackBar(tr('sc_objectDeleted'));
     } catch (error) {
-
       if (!historyCommitted) {
         try {
           restoreRecords(deletedSuccessfully);
-        } catch (_) {
-
-        }
+        } catch (_) {}
       }
       if (mounted) showEditorSnackBar(_localizedError(error), isError: true);
       await _refreshLayers(keepSelection: false);
     }
   }
 
-  Future<void> _reorderLayerSelectionBefore(Set<int> sourceIndices, int targetIndex) async {
+  Future<void> _reorderLayerSelectionBefore(
+    Set<int> sourceIndices,
+    int targetIndex,
+  ) async {
     final document = _document;
     if (document == null || _saving || _rendering || _clipLoading) return;
     final clip = _clipIndex;
-    final selected = sourceIndices.where((index) => index >= 0 && index < _layers.length).toSet();
-    if (selected.isEmpty || targetIndex < 0 || targetIndex > _layers.length ||
-        (targetIndex < _layers.length && selected.contains(targetIndex))) return;
+    final selected = sourceIndices
+        .where((index) => index >= 0 && index < _layers.length)
+        .toSet();
+    if (selected.isEmpty ||
+        targetIndex < 0 ||
+        targetIndex > _layers.length ||
+        (targetIndex < _layers.length && selected.contains(targetIndex)))
+      return;
 
     final previousSelectedIndices = Set<int>.from(_selectedLayerIndices);
     final previousSelectionMode = _layerMultiSelectMode;
     final previousActiveLayer = _selectedLayer;
     final originalTokens = List<int>.generate(_layers.length, (index) => index);
-    final desired = originalTokens.where((token) => !selected.contains(token)).toList();
-    final insertAt = targetIndex == _layers.length ? desired.length : desired.indexOf(targetIndex);
+    final desired = originalTokens
+        .where((token) => !selected.contains(token))
+        .toList();
+    final insertAt = targetIndex == _layers.length
+        ? desired.length
+        : desired.indexOf(targetIndex);
     if (insertAt < 0) return;
     final selectedInOrder = selected.toList()..sort();
     desired.insertAll(insertAt, selectedInOrder);
@@ -213,41 +274,72 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
       }
       if (steps.isEmpty) return;
 
-      final newSelected = selected.map((token) => desired.indexOf(token)).where((i) => i >= 0).toSet();
+      final newSelected = selected
+          .map((token) => desired.indexOf(token))
+          .where((i) => i >= 0)
+          .toSet();
       final keepMultiSelection = _layerMultiSelectMode || selected.length > 1;
       final newActiveLayer = newSelected.isEmpty ? null : newSelected.first;
 
       void syncSelection(Set<int> indices, bool multiMode, int? activeLayer) {
         if (!mounted || _document != document || _clipIndex != clip) return;
-        final valid = indices.where((index) => index >= 0 && index < _layers.length).toSet();
-        final active = activeLayer != null && activeLayer >= 0 && activeLayer < _layers.length
+        final valid = indices
+            .where((index) => index >= 0 && index < _layers.length)
+            .toSet();
+        final active =
+            activeLayer != null &&
+                activeLayer >= 0 &&
+                activeLayer < _layers.length
             ? activeLayer
             : null;
-        final frame = _frameIndex.clamp(0, math.max(0, document.currentFrameCount(clip) - 1)).toInt();
+        final frame = _frameIndex
+            .clamp(0, math.max(0, document.currentFrameCount(clip) - 1))
+            .toInt();
         setState(() {
           _selectedLayerIndices
             ..clear()
             ..addAll(valid);
           _layerMultiSelectMode = multiMode && valid.isNotEmpty;
           _selectedLayer = active;
-          _transform = active == null ? null : document.layerTransform(clip, frame, active);
-          _alpha = active == null ? 100.0 : (document.layerAlpha(clip, frame, active) ?? 100.0);
+          _transform = active == null
+              ? null
+              : document.layerTransform(clip, frame, active);
+          _alpha = active == null
+              ? 100.0
+              : (document.layerAlpha(clip, frame, active) ?? 100.0);
         });
       }
 
       void undoOrder() {
         for (final step in steps.reversed) {
-          final moved = document.moveLayer(clip, step.fromIndex + step.direction, -step.direction);
+          final moved = document.moveLayer(
+            clip,
+            step.fromIndex + step.direction,
+            -step.direction,
+          );
           if (moved < 0) throw StateError(tr('sc_operationFailed'));
         }
-        syncSelection(previousSelectedIndices, previousSelectionMode, previousActiveLayer);
+        syncSelection(
+          previousSelectedIndices,
+          previousSelectionMode,
+          previousActiveLayer,
+        );
       }
+
       void redoOrder() {
         for (final step in steps) {
-          final moved = document.moveLayer(clip, step.fromIndex, step.direction);
+          final moved = document.moveLayer(
+            clip,
+            step.fromIndex,
+            step.direction,
+          );
           if (moved < 0) throw StateError(tr('sc_operationFailed'));
         }
-        syncSelection(keepMultiSelection ? newSelected : const <int>{}, keepMultiSelection, newActiveLayer);
+        syncSelection(
+          keepMultiSelection ? newSelected : const <int>{},
+          keepMultiSelection,
+          newActiveLayer,
+        );
       }
 
       _pushEditorHistory(tr('sc_moveLayer'), undo: undoOrder, redo: redoOrder);
@@ -259,20 +351,27 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
           ..clear()
           ..addAll(keepMultiSelection ? newSelected : const <int>{});
         _layerMultiSelectMode = keepMultiSelection;
-        _selectedLayer = newSelected.isEmpty ? desired.indexOf(targetIndex) : newSelected.first;
+        _selectedLayer = newSelected.isEmpty
+            ? desired.indexOf(targetIndex)
+            : newSelected.first;
         _transform = _selectedLayer == null
             ? null
             : document.layerTransform(clip, _frameIndex, _selectedLayer!);
         _alpha = _selectedLayer == null
             ? 100.0
-            : (document.layerAlpha(clip, _frameIndex, _selectedLayer!) ?? 100.0);
+            : (document.layerAlpha(clip, _frameIndex, _selectedLayer!) ??
+                  100.0);
       });
       await _renderStage(maxDimension: 2048);
     } catch (error) {
       if (!historyCommitted) {
         try {
           for (final step in steps.reversed) {
-            document.moveLayer(clip, step.fromIndex + step.direction, -step.direction);
+            document.moveLayer(
+              clip,
+              step.fromIndex + step.direction,
+              -step.direction,
+            );
           }
         } catch (_) {}
       }
@@ -280,6 +379,4 @@ mixin _ScEditorLayerMultiActionsMixin on _ScEditorScreenStateBase {
       await _refreshLayers(keepSelection: false);
     }
   }
-
-
 }

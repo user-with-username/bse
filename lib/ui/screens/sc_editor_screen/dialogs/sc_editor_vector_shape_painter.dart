@@ -38,7 +38,8 @@ class _ScVectorShapePainter extends CustomPainter {
       (size.width - inset * 2) / 512,
       (size.height - inset * 2) / 512,
     );
-    final background = Paint()..color = const Color(0xFF8A8A8A).withValues(alpha: 0.08);
+    final background = Paint()
+      ..color = const Color(0xFF8A8A8A).withValues(alpha: 0.08);
     canvas.drawRect(const Rect.fromLTWH(0, 0, 512, 512), background);
     final grid = Paint()
       ..color = const Color(0xFF888888).withValues(alpha: 0.12)
@@ -51,7 +52,12 @@ class _ScVectorShapePainter extends CustomPainter {
     if (nodes.isNotEmpty) {
       final path = _createPath();
       if (closed) {
-        canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.75)..style = PaintingStyle.fill);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = color.withValues(alpha: 0.75)
+            ..style = PaintingStyle.fill,
+        );
       }
       final outlinePaint = Paint()
         ..color = color.computeLuminance() < 0.3 ? Colors.white : Colors.black
@@ -64,19 +70,42 @@ class _ScVectorShapePainter extends CustomPainter {
     for (var i = 0; i < nodes.length; i++) {
       final node = nodes[i];
       if (node.incoming != null) {
-        canvas.drawLine(node.anchor, node.incoming!, grid..color = Colors.lightBlueAccent.withValues(alpha: 0.9));
-        canvas.drawCircle(node.incoming!, 5, Paint()..color = Colors.lightBlueAccent);
+        canvas.drawLine(
+          node.anchor,
+          node.incoming!,
+          grid..color = Colors.lightBlueAccent.withValues(alpha: 0.9),
+        );
+        canvas.drawCircle(
+          node.incoming!,
+          5,
+          Paint()..color = Colors.lightBlueAccent,
+        );
       }
       if (node.outgoing != null) {
-        canvas.drawLine(node.anchor, node.outgoing!, grid..color = Colors.lightBlueAccent.withValues(alpha: 0.9));
-        canvas.drawCircle(node.outgoing!, 5, Paint()..color = Colors.lightBlueAccent);
+        canvas.drawLine(
+          node.anchor,
+          node.outgoing!,
+          grid..color = Colors.lightBlueAccent.withValues(alpha: 0.9),
+        );
+        canvas.drawCircle(
+          node.outgoing!,
+          5,
+          Paint()..color = Colors.lightBlueAccent,
+        );
       }
       canvas.drawCircle(
         node.anchor,
         i == selectedNode ? 8 : 6,
         Paint()..color = i == selectedNode ? Colors.orangeAccent : Colors.white,
       );
-      canvas.drawCircle(node.anchor, i == selectedNode ? 8 : 6, Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 1.4);
+      canvas.drawCircle(
+        node.anchor,
+        i == selectedNode ? 8 : 6,
+        Paint()
+          ..color = Colors.black
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
     }
     canvas.restore();
   }

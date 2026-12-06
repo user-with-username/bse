@@ -10,25 +10,51 @@ mixin _ScEditorAnimationPoseSelectionMixin on _ScEditorScreenStateBase {
     if (targetFrame < 0 || targetFrame >= _frameCount) return;
     try {
       final clip = _clipIndex;
-      final beforeVisibility = _captureLayerSnapshot(document, clip, targetFrame, layer);
+      final beforeVisibility = _captureLayerSnapshot(
+        document,
+        clip,
+        targetFrame,
+        layer,
+      );
       _ensureLayerVisibleAtFrame(layer, targetFrame);
-      final afterVisibility = _captureLayerSnapshot(document, clip, targetFrame, layer);
+      final afterVisibility = _captureLayerSnapshot(
+        document,
+        clip,
+        targetFrame,
+        layer,
+      );
       if (!beforeVisibility.visible && afterVisibility.visible) {
         _pushEditorHistory(
           tr('sc_changeVisibility'),
-          undo: () => _applyLayerSnapshot(document, clip, targetFrame, layer, beforeVisibility),
-          redo: () => _applyLayerSnapshot(document, clip, targetFrame, layer, afterVisibility),
+          undo: () => _applyLayerSnapshot(
+            document,
+            clip,
+            targetFrame,
+            layer,
+            beforeVisibility,
+          ),
+          redo: () => _applyLayerSnapshot(
+            document,
+            clip,
+            targetFrame,
+            layer,
+            afterVisibility,
+          ),
         );
       }
       setState(() {
         if (start) {
           _animationStartFrame = targetFrame;
-          if (_animationEndFrame != null && _animationEndFrame! <= targetFrame) {
+          if (_animationEndFrame != null &&
+              _animationEndFrame! <= targetFrame) {
             _animationEndFrame = null;
           }
         } else {
-          if (_animationStartFrame == null || _animationStartFrame! >= targetFrame) {
-            _animationStartFrame = targetFrame > 0 ? targetFrame - 1 : targetFrame;
+          if (_animationStartFrame == null ||
+              _animationStartFrame! >= targetFrame) {
+            _animationStartFrame = targetFrame > 0
+                ? targetFrame - 1
+                : targetFrame;
           }
           if (_animationStartFrame == targetFrame) {
             _animationEndFrame = null;
@@ -55,9 +81,15 @@ mixin _ScEditorAnimationPoseSelectionMixin on _ScEditorScreenStateBase {
     final layer = _selectedLayer;
     final start = _animationStartFrame;
     final end = _animationEndFrame;
-    if (document == null || layer == null || start == null || end == null ||
-        start < 0 || end <= start || end >= _frameCount ||
-        layer < 0 || layer >= _layers.length) {
+    if (document == null ||
+        layer == null ||
+        start == null ||
+        end == null ||
+        start < 0 ||
+        end <= start ||
+        end >= _frameCount ||
+        layer < 0 ||
+        layer >= _layers.length) {
       return false;
     }
     return document.isLayerVisible(_clipIndex, start, layer) &&

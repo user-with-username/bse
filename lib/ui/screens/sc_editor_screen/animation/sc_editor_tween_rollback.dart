@@ -21,11 +21,22 @@ mixin _ScEditorTweenRollbackMixin on _ScEditorScreenStateBase {
       final frame = entry.key;
       final snapshot = entry.value;
       try {
-        final visibleNow = document.isLayerVisible(clipIndex, frame, layerIndex);
+        final visibleNow = document.isLayerVisible(
+          clipIndex,
+          frame,
+          layerIndex,
+        );
         if (snapshot.visible) {
-          if (!visibleNow) document.setLayerVisible(clipIndex, frame, layerIndex, true);
+          if (!visibleNow)
+            document.setLayerVisible(clipIndex, frame, layerIndex, true);
           final oldTransform = snapshot.transform;
-          if (oldTransform != null) document.setLayerTransform(clipIndex, frame, layerIndex, oldTransform);
+          if (oldTransform != null)
+            document.setLayerTransform(
+              clipIndex,
+              frame,
+              layerIndex,
+              oldTransform,
+            );
           document.setLayerAlpha(clipIndex, frame, layerIndex, snapshot.alpha);
         } else if (visibleNow) {
           document.setLayerVisible(clipIndex, frame, layerIndex, false);

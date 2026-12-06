@@ -49,7 +49,14 @@ class _ScTextPromptDialogState extends State<_ScTextPromptDialog> {
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: widget.theme.border),
     ),
-    title: Text(widget.title, style: TextStyle(color: widget.theme.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
+    title: Text(
+      widget.title,
+      style: TextStyle(
+        color: widget.theme.textPrimary,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
     content: TextField(
       controller: _controller,
       autofocus: true,
@@ -63,16 +70,38 @@ class _ScTextPromptDialogState extends State<_ScTextPromptDialog> {
         filled: true,
         fillColor: widget.theme.bg,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: widget.theme.border)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: widget.theme.border)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: widget.theme.textSecondary)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 11,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: widget.theme.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: widget.theme.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: widget.theme.textSecondary),
+        ),
       ),
       onSubmitted: (_) => _submit(),
     ),
     actions: [
-      TextButton(style: TextButton.styleFrom(foregroundColor: widget.theme.textSecondary), onPressed: () => Navigator.of(context).pop(), child: Text(widget.cancelLabel)),
-      TextButton(style: TextButton.styleFrom(foregroundColor: widget.theme.textPrimary), onPressed: _submit, child: Text(widget.confirmLabel)),
+      TextButton(
+        style: TextButton.styleFrom(
+          foregroundColor: widget.theme.textSecondary,
+        ),
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(widget.cancelLabel),
+      ),
+      TextButton(
+        style: TextButton.styleFrom(foregroundColor: widget.theme.textPrimary),
+        onPressed: _submit,
+        child: Text(widget.confirmLabel),
+      ),
     ],
   );
 }

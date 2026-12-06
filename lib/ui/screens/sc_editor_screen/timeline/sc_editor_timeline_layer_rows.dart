@@ -8,7 +8,11 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
       child: Row(
         children: [
           const SizedBox(width: 10),
-          Icon(Icons.layers_outlined, size: 15, color: widget.theme.textSecondary),
+          Icon(
+            Icons.layers_outlined,
+            size: 15,
+            color: widget.theme.textSecondary,
+          ),
           const SizedBox(width: 6),
           Text(
             tr('sc_layersUpper'),
@@ -25,7 +29,10 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
               style: TextStyle(color: widget.theme.textSecondary, fontSize: 9),
             ),
           ),
-          Text('${_layers.length}', style: TextStyle(color: widget.theme.textSecondary, fontSize: 10)),
+          Text(
+            '${_layers.length}',
+            style: TextStyle(color: widget.theme.textSecondary, fontSize: 10),
+          ),
           IconButton(
             tooltip: tr('sc_addLayerFromSymbol'),
             visualDensity: VisualDensity.compact,
@@ -45,7 +52,10 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
           ? Center(
               child: Text(
                 tr('sc_noLayersInClip'),
-                style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
+                style: TextStyle(
+                  color: widget.theme.textSecondary,
+                  fontSize: 12,
+                ),
               ),
             )
           : ListView.builder(
@@ -56,10 +66,18 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
               itemBuilder: (context, index) {
                 final layer = _layers[index];
                 final active = index == _selectedLayer;
-                final visible = _document!.isLayerVisible(_clipIndex, _frameIndex, index);
-                final nestedClipIndex = _document!.movieClipIndexById(layer.symbolId);
+                final visible = _document!.isLayerVisible(
+                  _clipIndex,
+                  _frameIndex,
+                  index,
+                );
+                final nestedClipIndex = _document!.movieClipIndexById(
+                  layer.symbolId,
+                );
                 return Material(
-                  color: active ? widget.theme.textPrimary.withValues(alpha: 0.08) : Colors.transparent,
+                  color: active
+                      ? widget.theme.textPrimary.withValues(alpha: 0.08)
+                      : Colors.transparent,
                   child: SizedBox(
                     height: 48,
                     child: Row(
@@ -74,19 +92,29 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                                 child: Text(
                                   '${index + 1}',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: widget.theme.textSecondary, fontSize: 9),
+                                  style: TextStyle(
+                                    color: widget.theme.textSecondary,
+                                    fontSize: 9,
+                                  ),
                                 ),
                               ),
                               IconButton(
                                 padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints.tightFor(width: 32, height: 38),
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 32,
+                                  height: 38,
+                                ),
                                 onPressed: () => _toggleVisibility(index),
                                 icon: Icon(
-                                  visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                  visible
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
                                   size: 15,
                                   color: visible
                                       ? widget.theme.textSecondary
-                                      : widget.theme.textSecondary.withValues(alpha: 0.4),
+                                      : widget.theme.textSecondary.withValues(
+                                          alpha: 0.4,
+                                        ),
                                 ),
                               ),
                               Expanded(
@@ -94,7 +122,9 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                                   onTap: () => _selectLayer(index),
                                   onDoubleTap: nestedClipIndex == null
                                       ? null
-                                      : () => unawaited(_activateClip(nestedClipIndex!)),
+                                      : () => unawaited(
+                                          _activateClip(nestedClipIndex!),
+                                        ),
                                   onLongPress: () => _renameLayer(index),
                                   child: Align(
                                     alignment: Alignment.centerLeft,
@@ -103,9 +133,13 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: active ? widget.theme.textPrimary : widget.theme.textSecondary,
+                                        color: active
+                                            ? widget.theme.textPrimary
+                                            : widget.theme.textSecondary,
                                         fontSize: 11,
-                                        fontWeight: active ? FontWeight.w600 : FontWeight.normal,
+                                        fontWeight: active
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
                                       ),
                                     ),
                                   ),
@@ -116,9 +150,18 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                                   tooltip: tr('sc_animationOpenPart'),
                                   visualDensity: VisualDensity.compact,
                                   padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints.tightFor(width: 22, height: 32),
-                                  onPressed: () => unawaited(_activateClip(nestedClipIndex!)),
-                                  icon: Icon(Icons.chevron_right, size: 15, color: widget.theme.textSecondary),
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 22,
+                                    height: 32,
+                                  ),
+                                  onPressed: () => unawaited(
+                                    _activateClip(nestedClipIndex!),
+                                  ),
+                                  icon: Icon(
+                                    Icons.chevron_right,
+                                    size: 15,
+                                    color: widget.theme.textSecondary,
+                                  ),
                                 ),
                               const SizedBox(width: 3),
                             ],
@@ -130,25 +173,45 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                             scrollDirection: Axis.horizontal,
                             itemCount: _frameCount,
                             itemBuilder: (context, frameIndex) {
-                              final hasInstance = _document!.isLayerVisible(_clipIndex, frameIndex, index);
+                              final hasInstance = _document!.isLayerVisible(
+                                _clipIndex,
+                                frameIndex,
+                                index,
+                              );
                               final selectedFrame = frameIndex == _frameIndex;
                               return GestureDetector(
                                 onTap: () {
                                   _selectLayer(index);
                                   _selectFrame(frameIndex);
                                 },
-                                onLongPress: () => _toggleLayerVisibilityAtFrame(index, frameIndex),
+                                onLongPress: () =>
+                                    _toggleLayerVisibilityAtFrame(
+                                      index,
+                                      frameIndex,
+                                    ),
                                 child: Container(
                                   width: 42,
-                                  margin: const EdgeInsets.only(right: 2, top: 3, bottom: 3),
+                                  margin: const EdgeInsets.only(
+                                    right: 2,
+                                    top: 3,
+                                    bottom: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: selectedFrame
-                                        ? widget.theme.textPrimary.withValues(alpha: 0.14)
+                                        ? widget.theme.textPrimary.withValues(
+                                            alpha: 0.14,
+                                          )
                                         : hasInstance
-                                            ? widget.theme.textPrimary.withValues(alpha: 0.07)
-                                            : widget.theme.bg.withValues(alpha: 0.55),
+                                        ? widget.theme.textPrimary.withValues(
+                                            alpha: 0.07,
+                                          )
+                                        : widget.theme.bg.withValues(
+                                            alpha: 0.55,
+                                          ),
                                     border: Border.all(
-                                      color: selectedFrame ? widget.theme.textPrimary : widget.theme.border,
+                                      color: selectedFrame
+                                          ? widget.theme.textPrimary
+                                          : widget.theme.border,
                                       width: selectedFrame ? 1.3 : 0.7,
                                     ),
                                     borderRadius: BorderRadius.circular(4),
@@ -159,7 +222,9 @@ mixin _ScEditorTimelineLayerRowsMixin on _ScEditorScreenStateBase {
                                             width: 7,
                                             height: 7,
                                             decoration: BoxDecoration(
-                                              color: active ? widget.theme.textPrimary : widget.theme.textSecondary,
+                                              color: active
+                                                  ? widget.theme.textPrimary
+                                                  : widget.theme.textSecondary,
                                               shape: BoxShape.circle,
                                             ),
                                           )

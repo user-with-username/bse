@@ -10,12 +10,17 @@ void _disposeScStageImageAfterFrame(ui.Image? image) {
 mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
   @override
   Future<void> _prepareStageDragPreview(int layerIndex, double fitScale) async {
-    if (_stageDragPreviewPending || _stageDragPreviewImage != null ||
-        _stageDragUnderlayImage != null) return;
+    if (_stageDragPreviewPending ||
+        _stageDragPreviewImage != null ||
+        _stageDragUnderlayImage != null)
+      return;
     final source = _stageImage;
     final bounds = _selectedBoundsInImage();
     final document = _document;
-    if (source == null || bounds == null || bounds.isEmpty || document == null) {
+    if (source == null ||
+        bounds == null ||
+        bounds.isEmpty ||
+        document == null) {
       _stageLog('preview.skip', {
         'layer': layerIndex,
         'hasImage': source != null,
@@ -34,10 +39,15 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
     final int left = bounds.left.floor().clamp(0, source.width - 1).toInt();
     final int top = bounds.top.floor().clamp(0, source.height - 1).toInt();
     final int right = bounds.right.ceil().clamp(left + 1, source.width).toInt();
-    final int bottom = bounds.bottom.ceil().clamp(top + 1, source.height).toInt();
+    final int bottom = bounds.bottom
+        .ceil()
+        .clamp(top + 1, source.height)
+        .toInt();
     final int width = (right - left).clamp(1, source.width - left).toInt();
     final int height = (bottom - top).clamp(1, source.height - top).toInt();
-    final int maxDragPreviewDimension = _stageQualityDimension.clamp(2048, 4096).toInt();
+    final int maxDragPreviewDimension = _stageQualityDimension
+        .clamp(2048, 4096)
+        .toInt();
     final previewScale = math.min(
       1.0,
       maxDragPreviewDimension / math.max(width, height),
@@ -60,13 +70,14 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
     ui.Image? isolatedImage;
     ui.Image? underlayImage;
     ui.Image? cropped;
-    List<ScRenderedTextField> framesTextFieldsForUnderlay = const <ScRenderedTextField>[];
-    List<ScRenderedTextField> framesTextFieldsForPreview = const <ScRenderedTextField>[];
+    List<ScRenderedTextField> framesTextFieldsForUnderlay =
+        const <ScRenderedTextField>[];
+    List<ScRenderedTextField> framesTextFieldsForPreview =
+        const <ScRenderedTextField>[];
     Map<int, ui.Path> framesMaskPathsForUnderlay = const <int, ui.Path>{};
     Map<int, ui.Path> framesMaskPathsForPreview = const <int, ui.Path>{};
     ui.Picture? picture;
     try {
-
       final frames = await Future.wait<ScRenderedFrame>([
         document.renderFrameExcludingLayer(
           clipIndex,
@@ -92,8 +103,10 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
       if (underlayImage == null || isolatedImage == null) {
         throw StateError('Could not prepare drag underlay');
       }
-      if (underlayImage.width != source.width || underlayImage.height != source.height ||
-          isolatedImage.width != source.width || isolatedImage.height != source.height) {
+      if (underlayImage.width != source.width ||
+          underlayImage.height != source.height ||
+          isolatedImage.width != source.width ||
+          isolatedImage.height != source.height) {
         throw StateError('Drag preview frame bounds do not match the stage');
       }
 
@@ -108,7 +121,10 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
       picture = recorder.endRecording();
       cropped = await picture.toImage(previewWidth, previewHeight);
     } catch (error) {
-      _stageLog('preview.error', {'layer': layerIndex, 'error': error.toString()});
+      _stageLog('preview.error', {
+        'layer': layerIndex,
+        'error': error.toString(),
+      });
       cropped?.dispose();
       underlayImage?.dispose();
       cropped = null;
@@ -118,9 +134,14 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
       isolatedImage?.dispose();
     }
 
-    final canFinishPendingDrag = _stageDragFinishPending && _selectedLayer == layerIndex;
-    final stillCurrent = mounted && preparationTicket == _stageDragPreparationTicket &&
-        document == _document && clipIndex == _clipIndex && frameIndex == _frameIndex &&
+    final canFinishPendingDrag =
+        _stageDragFinishPending && _selectedLayer == layerIndex;
+    final stillCurrent =
+        mounted &&
+        preparationTicket == _stageDragPreparationTicket &&
+        document == _document &&
+        clipIndex == _clipIndex &&
+        frameIndex == _frameIndex &&
         (_stageDragTargetLayer == layerIndex || canFinishPendingDrag);
     if (!stillCurrent || cropped == null || underlayImage == null) {
       _stageLog('preview.abort', {
@@ -196,8 +217,10 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
       _clearStageDragPreview();
       return;
     }
-    if (!scaleX.isFinite || !scaleY.isFinite ||
-        !anchor.dx.isFinite || !anchor.dy.isFinite) {
+    if (!scaleX.isFinite ||
+        !scaleY.isFinite ||
+        !anchor.dx.isFinite ||
+        !anchor.dy.isFinite) {
       _clearStageDragPreview();
       return;
     }
@@ -219,13 +242,19 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
         y: anchor.dy + (initial.y - anchor.dy) * sy,
       );
       final updated = _setLayerTransformWithinStage(
-        document, clip, frame, layerIndex, requested,
+        document,
+        clip,
+        frame,
+        layerIndex,
+        requested,
       );
       final after = _captureLayerSnapshot(document, clip, frame, layerIndex);
       _pushEditorHistory(
         tr('sc_changeTransform'),
-        undo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, before),
-        redo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, after),
+        undo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, before),
+        redo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, after),
       );
       _transform = updated;
       _stageCommittedDragDelta = null;
@@ -272,7 +301,11 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
         y: initial.y + delta.dy / sceneScale.dy,
       );
       final updated = _setLayerTransformWithinStage(
-        document, clip, frame, layerIndex, requested,
+        document,
+        clip,
+        frame,
+        layerIndex,
+        requested,
       );
       final appliedDelta = Offset(
         (updated.x - initial.x) * sceneScale.dx,
@@ -292,9 +325,13 @@ mixin _ScEditorStageDragOperationsMixin on _ScEditorScreenStateBase {
         'read': readBack == null ? null : '(${readBack.x},${readBack.y})',
       });
       final after = _captureLayerSnapshot(document, clip, frame, layerIndex);
-      _pushEditorHistory(tr('sc_changeTransform'),
-        undo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, before),
-        redo: () => _applyLayerSnapshot(document, clip, frame, layerIndex, after));
+      _pushEditorHistory(
+        tr('sc_changeTransform'),
+        undo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, before),
+        redo: () =>
+            _applyLayerSnapshot(document, clip, frame, layerIndex, after),
+      );
       _transform = updated;
       _stageCommittedDragDelta = appliedDelta;
 

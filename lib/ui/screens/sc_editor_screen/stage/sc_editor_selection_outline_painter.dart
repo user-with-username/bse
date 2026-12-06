@@ -24,7 +24,10 @@ class _ScSelectionOutlinePainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.fill;
     for (final point in <Offset>[
-      rect.topLeft, rect.topRight, rect.bottomLeft, rect.bottomRight,
+      rect.topLeft,
+      rect.topRight,
+      rect.bottomLeft,
+      rect.bottomRight,
     ]) {
       canvas.drawCircle(point, 3.0, handle);
     }

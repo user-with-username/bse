@@ -61,10 +61,12 @@ abstract class AppStrings {
       'csv_noSelection': 'Ничего не выбрано',
       'csv_saveError': 'Не удалось сохранить изменения',
       'csv_saveTooltip': 'Сохранить',
-      'editor_backAgainToClose': 'Нажми «Назад» ещё раз, чтобы закрыть редактор',
+      'editor_backAgainToClose':
+          'Нажми «Назад» ещё раз, чтобы закрыть редактор',
       'editor_saving': 'Сохраняю изменения…',
       'editor_unsavedTitle': 'Сохранить изменения?',
-      'editor_unsavedMessage': 'Есть несохранённые изменения. Сохранить их перед закрытием?',
+      'editor_unsavedMessage':
+          'Есть несохранённые изменения. Сохранить их перед закрытием?',
       'editor_discard': 'Не сохранять',
       'sc_vectorPenMode': 'Перо',
       'sc_vectorNodeMode': 'Узлы',
@@ -95,22 +97,28 @@ abstract class AppStrings {
       'sc_savingHint': 'Не закрывай редактор, пока файл не сохранится.',
       'sc_saveOptionsTitle': 'Настройки сохранения',
       'sc_saveDefaultTitle': 'По умолчанию',
-      'sc_saveFormatSc1': 'Сохранить исходный формат SC1 и структуру документа.',
-      'sc_saveFormatSc2': 'Сохранить исходный формат SC2 и структуру документа.',
+      'sc_saveFormatSc1':
+          'Сохранить исходный формат SC1 и структуру документа.',
+      'sc_saveFormatSc2':
+          'Сохранить исходный формат SC2 и структуру документа.',
       'sc_saveAdvancedOptions': 'Дополнительные параметры',
-      'sc_saveAdvancedHint': 'Эти настройки нужны не всем. Обычно их можно не менять.',
+      'sc_saveAdvancedHint':
+          'Эти настройки нужны не всем. Обычно их можно не менять.',
       'sc_saveSc2Version': 'Версия SC2',
       'sc_saveExperimental': 'экспериментально',
       'sc_saveHalfPrecision': 'Матрицы половинной точности',
-      'sc_saveHalfPrecisionHint': 'Уменьшает размер матриц, но немного снижает точность трансформаций.',
+      'sc_saveHalfPrecisionHint':
+          'Уменьшает размер матриц, но немного снижает точность трансформаций.',
       'sc_saveShortFrames': 'Компактные кадры',
       'sc_saveShortFramesHint': 'Хранит данные кадров в более компактном виде.',
       'sc_saveCompression': 'Метод сжатия SC1',
       'sc_saveHighPrecisionMatrices': 'Матрицы повышенной точности',
       'sc_saveHighPrecisionMatricesHint': 'Повышает точность трансформаций, но файл может стать немного больше.',
       'sc_saveLowResTextures': 'Записывать текстуры в низком разрешении',
-      'sc_saveLowResTexturesHint': 'Обновляет существующую версию атласа в низком разрешении.',
-      'sc_saveFormatCannotConvert': 'Формат файла не изменится: SC1 останется SC1, а SC2 — SC2',
+      'sc_saveLowResTexturesHint':
+          'Обновляет существующую версию атласа в низком разрешении.',
+      'sc_saveFormatCannotConvert':
+          'Формат файла не изменится: SC1 останется SC1, а SC2 — SC2',
       'sc_close': 'Закрыть',
       'sc_timeline': 'Таймлайн',
       'sc_framesButton': 'Кадры',
@@ -120,7 +128,8 @@ abstract class AppStrings {
       'sc_clipPreparing': 'Подготовка клипа',
       'sc_properties': 'Свойства',
       'sc_previewPausedPrefix': 'Предпросмотр остановлен: ',
-      'sc_previewPausedFrameError': 'Предпросмотр остановлен из-за ошибки кадра.',
+      'sc_previewPausedFrameError':
+          'Предпросмотр остановлен из-за ошибки кадра.',
       'sc_renderFrameFailed': 'Не удалось отобразить кадр',
       'sc_renderContentFailed': 'Не удалось отобразить содержимое кадра',
       'sc_emptyFrame': 'Пустой кадр',
@@ -141,7 +150,8 @@ abstract class AppStrings {
       'sc_saveProjectCopyUnavailable': 'Файл .sc сохранён на устройстве, но эта версия Android не умеет записывать его прямо в рабочую папку. Обнови Android-код и пересобери приложение.',
       'sc_deleteObject': 'Удалить объект',
       'sc_deleteObjectTitle': 'Удалить объект со сцены?',
-      'sc_deleteObjectMessage': 'Объект будет удалён из всех кадров этого MovieClip.',
+      'sc_deleteObjectMessage':
+          'Объект будет удалён из всех кадров этого MovieClip.',
       'sc_replaceObject': 'Заменить объект',
       'sc_objectDeleted': 'Объект удалён',
       'sc_saveFailed': 'Не удалось сохранить',
@@ -156,7 +166,8 @@ abstract class AppStrings {
       'sc_shapeCreated': 'Shape добавлен на сцену',
       'sc_replaceFromLibrary': 'Заменить объект из библиотеки',
       'sc_replaceLayerFromLibrary': 'Заменить выбранный объект',
-      'sc_replaceLayerInstanceHint': 'Заменится только этот экземпляр. Остальные не изменятся.',
+      'sc_replaceLayerInstanceHint':
+          'Заменится только этот экземпляр. Остальные не изменятся.',
       'sc_replaceLayerSymbolHistory': 'Замена объекта',
       'sc_layerSymbolReplaced': 'Объект заменён на {0}',
       'sc_replaceMovieClipContents': 'Заменить содержимое MovieClip',
@@ -165,14 +176,17 @@ abstract class AppStrings {
       'sc_replaceSymbolNotFound': 'Выбранный символ не найден',
       'sc_errorReplaceSymbol': 'Не удалось заменить содержимое символа',
       'sc_errorReplaceType': 'Можно заменять только символы одного типа',
-      'sc_holdObjectForActions': 'Удерживай объект, чтобы заменить или удалить его.',
+      'sc_holdObjectForActions':
+          'Удерживай объект, чтобы заменить или удалить его.',
       'sc_importAndReplace': 'Заменить выбранный объект изображением',
-      'sc_objectReplaced': 'Содержимое символа заменено во всех его экземплярах',
+      'sc_objectReplaced':
+          'Содержимое символа заменено во всех его экземплярах',
       'sc_confirmReplaceSymbolTitle': 'Заменить содержимое символа?',
       'sc_confirmReplaceSymbolMessage': 'Содержимое «{0}» заменится содержимым «{1}». Все экземпляры «{0}» в документе тоже изменятся. Новый объект на сцене не появится.',
       'sc_replaceAllInstances': 'Заменить все экземпляры',
       'sc_undoNow': 'ОТМЕНИТЬ',
-      'sc_replaceImageNeedsShape': 'Изображением можно заменить Shape, но не MovieClip и не текст.',
+      'sc_replaceImageNeedsShape':
+          'Изображением можно заменить Shape, но не MovieClip и не текст.',
       'sc_errorReplaceShape': 'Не удалось заменить содержимое шейпа',
       'sc_previewNeedsFrames': 'Для предпросмотра нужно хотя бы два кадра.',
       'sc_importImage': 'Импортировать изображение',
@@ -225,7 +239,8 @@ abstract class AppStrings {
       'sc_animationEaseBounce': 'Отскок',
       'sc_animationEaseElastic': 'Пружина',
       'sc_animationCustomCurve': 'СВОЯ КРИВАЯ ПЛАВНОСТИ',
-      'sc_animationCustomCurveHint': 'Перемещай точки, чтобы настроить ускорение и замедление.',
+      'sc_animationCustomCurveHint':
+          'Перемещай точки, чтобы настроить ускорение и замедление.',
       'sc_animationProperties': 'ЧТО ИНТЕРПОЛИРОВАТЬ',
       'sc_animationPosition': 'Позиция',
       'sc_animationX': 'X',
@@ -240,7 +255,8 @@ abstract class AppStrings {
       'sc_animationClassicHint': 'Меняются только выбранные свойства. Остальные параметры не затрагиваются.',
       'sc_animationOpacity': 'Прозрачность',
       'sc_animationPathBend': 'Изгиб траектории',
-      'sc_animationPathDragHint': 'Перетащи точку на траектории, чтобы изменить дугу движения.',
+      'sc_animationPathDragHint':
+          'Перетащи точку на траектории, чтобы изменить дугу движения.',
       'sc_animationNeedTwoPoses': 'Назначь позы A и B на разных кадрах.',
       'sc_animationPoseNotVisible': 'Объект должен быть виден в обеих позах.',
       'sc_animationNoChange': 'Выбранные свойства одинаковы в обеих позах.',
@@ -275,9 +291,11 @@ abstract class AppStrings {
       'sc_tweenEndpointHint': 'Текущий кадр — начальный. Выбери конечный кадр. Если он пустой, объект добавится автоматически.',
       'sc_tweenNeedsRange': 'Выбери два разных кадра.',
       'sc_tweenInsertFrameFailed': 'Не удалось добавить промежуточный кадр',
-      'sc_tweenAutoMiddleFrame': 'Между позами автоматически добавится промежуточный кадр.',
+      'sc_tweenAutoMiddleFrame':
+          'Между позами автоматически добавится промежуточный кадр.',
       'sc_tweenTooLong': 'Твин не может охватывать больше 600 кадров.',
-      'sc_tweenLayerMissing': 'Выбранный объект должен быть на начальном кадре.',
+      'sc_tweenLayerMissing':
+          'Выбранный объект должен быть на начальном кадре.',
       'sc_tweenWriteVerificationFailed': 'Не удалось записать матрицы твина в кадры клипа. Попробуй выбрать другой диапазон кадров.',
       'sc_tweenType': 'ТИП АНИМАЦИИ',
       'sc_tweenClassic': 'Классический',
@@ -302,7 +320,8 @@ abstract class AppStrings {
       'sc_tweenCreate': 'Создать tween',
       'sc_tweenCreated': 'Твин создан. Промежуточных кадров: {0}',
       'sc_apply': 'Применить',
-      'sc_selectObjectHint': 'Нажми на объект на сцене или выбери слой на таймлайне.',
+      'sc_selectObjectHint':
+          'Нажми на объект на сцене или выбери слой на таймлайне.',
       'sc_hideLayer': 'Скрыть слой',
       'sc_showLayer': 'Показать слой',
       'sc_rename': 'Переименовать',
@@ -329,13 +348,15 @@ abstract class AppStrings {
       'sc_deleteLayersMessage': 'Будут удалены {0} слоёв. Они исчезнут из всех кадров этого MovieClip.',
       'sc_moveLayersToEnd': 'Переместить в конец списка',
       'sc_selectLayers': 'Выбрать несколько слоёв',
-      'sc_layerDragHint': 'Выбери несколько кнопкой списка · тяни за ручку, чтобы переместить.',
+      'sc_layerDragHint':
+          'Выбери несколько кнопкой списка · тяни за ручку, чтобы переместить.',
       'sc_selectAllLayers': 'Выбрать все слои',
       'sc_clearLayerSelection': 'Снять выделение',
       'sc_frameExposure': 'Ключи по кадрам',
       'sc_addLayerFromSymbol': 'Добавить слой из символа',
       'sc_noLayersInClip': 'В этом клипе пока нет слоёв',
-      'sc_noMovieClipTimeline': 'В этом файле нет таймлайна MovieClip — только символы и текстуры.',
+      'sc_noMovieClipTimeline':
+          'В этом файле нет таймлайна MovieClip — только символы и текстуры.',
       'sc_readImageFailed': 'Не удалось прочитать изображение',
       'sc_decodeImageFailed': 'Не удалось декодировать изображение',
       'sc_importedImageName': 'Импортированное изображение',
@@ -398,7 +419,8 @@ abstract class AppStrings {
       'sc_errorOpenDocument': 'Не удалось открыть .sc-файл',
       'sc_errorAndroidOnly': 'SC Editor доступен только на Android',
       'sc_errorDocumentClosed': 'Документ .sc уже закрыт',
-      'sc_errorFrameNoBitmap': 'В этом кадре нет изображения, которое можно преобразовать в растр',
+      'sc_errorFrameNoBitmap':
+          'В этом кадре нет изображения, которое можно преобразовать в растр',
       'sc_errorTransform': 'Не удалось изменить трансформацию слоя',
       'sc_errorOpacity': 'Непрозрачность должна быть от 0 до 100 %',
       'sc_errorVisibility': 'Не удалось изменить видимость слоя',
@@ -411,7 +433,8 @@ abstract class AppStrings {
       'sc_errorImportBitmap': 'Не удалось импортировать изображение в .sc-файл',
       'sc_operationFailed': 'Не удалось выполнить операцию',
       'sc_errorSaveDocument': 'Не удалось сохранить .sc-файл',
-      'sc_errorUnsupportedScVersion': 'Эта версия SC новее тех, которые поддерживает SupercellFlash',
+      'sc_errorUnsupportedScVersion':
+          'Эта версия SC новее тех, которые поддерживает SupercellFlash',
       'sc_undo': 'Отменить',
       'sc_redo': 'Повторить',
       'sc_undoDone': 'Отменено: {0}',
@@ -474,7 +497,8 @@ abstract class AppStrings {
       'closeProject': 'Close project',
       'filesCount': '{0} files',
       'noFilesFound': 'No files to display',
-      'selectApkHint': 'No internet connection. Check your connection and try again.',
+      'selectApkHint':
+          'No internet connection. Check your connection and try again.',
       'csv_loading': 'Loading...',
       'csv_error': 'Error',
       'csv_noData': 'No data',
@@ -504,7 +528,8 @@ abstract class AppStrings {
       'editor_backAgainToClose': 'Press Back again to close the editor',
       'editor_saving': 'Saving changes…',
       'editor_unsavedTitle': 'Save changes?',
-      'editor_unsavedMessage': 'There are unsaved changes. Save them before closing?',
+      'editor_unsavedMessage':
+          'There are unsaved changes. Save them before closing?',
       'editor_discard': 'Discard',
       'sc_vectorPenMode': 'Pen',
       'sc_vectorNodeMode': 'Nodes',
@@ -515,7 +540,8 @@ abstract class AppStrings {
       'sc_vectorMakeCorner': 'Make corner',
       'sc_vectorFill': 'Fill',
       'sc_vectorShapeHint': 'In Pen mode, tap to add anchors and drag while placing one to create a curve. In Nodes mode, move points or tap a segment to insert a node.',
-      'sc_vectorShapeInvalid': 'Use a closed, non-intersecting contour with at least three anchors.',
+      'sc_vectorShapeInvalid':
+          'Use a closed, non-intersecting contour with at least three anchors.',
       'sc_editVectorShape': 'Edit vector outline',
       'sc_vectorShapeUpdated': 'Vector outline updated',
       'sc_errorVectorShape': 'Could not create or update the vector Shape',
@@ -542,15 +568,19 @@ abstract class AppStrings {
       'sc_saveSc2Version': 'SC2 version',
       'sc_saveExperimental': 'experimental',
       'sc_saveHalfPrecision': 'Half-precision matrices',
-      'sc_saveHalfPrecisionHint': 'Reduces matrix size with a small loss of transform precision.',
+      'sc_saveHalfPrecisionHint':
+          'Reduces matrix size with a small loss of transform precision.',
       'sc_saveShortFrames': 'Compact frames',
       'sc_saveShortFramesHint': 'Uses a shorter representation for frame data.',
       'sc_saveCompression': 'SC1 compression method',
       'sc_saveHighPrecisionMatrices': 'High-precision matrices',
-      'sc_saveHighPrecisionMatricesHint': 'Keeps transforms more precise; the file may become slightly larger.',
+      'sc_saveHighPrecisionMatricesHint':
+          'Keeps transforms more precise; the file may become slightly larger.',
       'sc_saveLowResTextures': 'Write low-resolution textures',
-      'sc_saveLowResTexturesHint': 'Refreshes the existing low-resolution atlas companion.',
-      'sc_saveFormatCannotConvert': 'The SC1/SC2 format stays the same as the source document.',
+      'sc_saveLowResTexturesHint':
+          'Refreshes the existing low-resolution atlas companion.',
+      'sc_saveFormatCannotConvert':
+          'The SC1/SC2 format stays the same as the source document.',
       'sc_close': 'Close',
       'sc_timeline': 'Timeline',
       'sc_framesButton': 'Frames',
@@ -560,7 +590,8 @@ abstract class AppStrings {
       'sc_clipPreparing': 'Preparing clip',
       'sc_properties': 'Properties',
       'sc_previewPausedPrefix': 'Preview paused: ',
-      'sc_previewPausedFrameError': 'Preview paused because this frame failed to render.',
+      'sc_previewPausedFrameError':
+          'Preview paused because this frame failed to render.',
       'sc_renderFrameFailed': 'Could not render this frame',
       'sc_renderContentFailed': 'Frame content could not be displayed',
       'sc_emptyFrame': 'Empty frame',
@@ -581,7 +612,8 @@ abstract class AppStrings {
       'sc_saveProjectCopyUnavailable': 'The .sc file is saved locally, but this Android build does not support streamed Workspace writes. Update the Android host code and rebuild the app.',
       'sc_deleteObject': 'Delete object',
       'sc_deleteObjectTitle': 'Remove object from the stage?',
-      'sc_deleteObjectMessage': 'The object will be removed from every frame of this MovieClip.',
+      'sc_deleteObjectMessage':
+          'The object will be removed from every frame of this MovieClip.',
       'sc_replaceObject': 'Replace object',
       'sc_objectDeleted': 'Object deleted',
       'sc_saveFailed': 'Save failed',
@@ -596,7 +628,8 @@ abstract class AppStrings {
       'sc_shapeCreated': 'Shape added to the stage',
       'sc_replaceFromLibrary': 'Replace object from library',
       'sc_replaceLayerFromLibrary': 'Replace selected object',
-      'sc_replaceLayerInstanceHint': 'Only this instance changes. All other objects stay untouched.',
+      'sc_replaceLayerInstanceHint':
+          'Only this instance changes. All other objects stay untouched.',
       'sc_replaceLayerSymbolHistory': 'Replace object',
       'sc_layerSymbolReplaced': 'Object replaced with {0}',
       'sc_replaceMovieClipContents': 'Replace MovieClip contents',
@@ -604,7 +637,8 @@ abstract class AppStrings {
       'sc_noReplacementSymbols': 'No other symbols of this type',
       'sc_replaceSymbolNotFound': 'Could not find the selected symbol',
       'sc_errorReplaceSymbol': 'Could not replace symbol contents',
-      'sc_errorReplaceType': 'Only symbols of the same type can replace each other',
+      'sc_errorReplaceType':
+          'Only symbols of the same type can replace each other',
       'sc_holdObjectForActions': 'Hold an object to replace or delete it',
       'sc_importAndReplace': 'Replace selected object with image',
       'sc_objectReplaced': 'Symbol contents replaced in all its instances',
@@ -612,7 +646,8 @@ abstract class AppStrings {
       'sc_confirmReplaceSymbolMessage': 'The contents of “{0}” will be replaced with “{1}”. Every instance of “{0}” in this document will change. This does not place a new object on the stage.',
       'sc_replaceAllInstances': 'Replace all instances',
       'sc_undoNow': 'UNDO',
-      'sc_replaceImageNeedsShape': 'Image replacement works on Shape symbols, not MovieClips or text',
+      'sc_replaceImageNeedsShape':
+          'Image replacement works on Shape symbols, not MovieClips or text',
       'sc_errorReplaceShape': 'Could not replace Shape contents',
       'sc_previewNeedsFrames': 'Add at least two frames to preview animation',
       'sc_importImage': 'Import image from device',
@@ -652,7 +687,8 @@ abstract class AppStrings {
       'sc_animationEndPose': 'POSE B · END',
       'sc_animationUseCurrent': 'Use current frame',
       'sc_animationPropertyTracks': 'PROPERTY TRACKS',
-      'sc_animationTimelineHint': 'Tap to select a frame. Hold for frame actions.',
+      'sc_animationTimelineHint':
+          'Tap to select a frame. Hold for frame actions.',
       'sc_animationFrameActions': 'Frame actions',
       'sc_selectedFrameActions': 'Selected frame actions',
       'sc_animationSetStartAtFrame': 'Set as pose A · start',
@@ -665,7 +701,8 @@ abstract class AppStrings {
       'sc_animationEaseBounce': 'Bounce',
       'sc_animationEaseElastic': 'Elastic',
       'sc_animationCustomCurve': 'CUSTOM EASING CURVE',
-      'sc_animationCustomCurveHint': 'Drag the two control points to shape acceleration and deceleration.',
+      'sc_animationCustomCurveHint':
+          'Drag the two control points to shape acceleration and deceleration.',
       'sc_animationProperties': 'PROPERTIES TO INTERPOLATE',
       'sc_animationPosition': 'Position',
       'sc_animationX': 'X',
@@ -680,10 +717,14 @@ abstract class AppStrings {
       'sc_animationClassicHint': 'Interpolate selected properties between poses. Other parts stay independent.',
       'sc_animationOpacity': 'Opacity',
       'sc_animationPathBend': 'Path bend',
-      'sc_animationPathDragHint': 'Drag the point on the path to bend the motion.',
-      'sc_animationNeedTwoPoses': 'Assign pose A and pose B on different frames.',
-      'sc_animationPoseNotVisible': 'The selected object must be visible in both poses.',
-      'sc_animationNoChange': 'The selected properties do not differ between these poses.',
+      'sc_animationPathDragHint':
+          'Drag the point on the path to bend the motion.',
+      'sc_animationNeedTwoPoses':
+          'Assign pose A and pose B on different frames.',
+      'sc_animationPoseNotVisible':
+          'The selected object must be visible in both poses.',
+      'sc_animationNoChange':
+          'The selected properties do not differ between these poses.',
       'sc_animationApplyTween': 'Create tween',
       'sc_animationAddPose': 'New pose',
       'sc_animationPoseAdded': 'Pose added at frame {0}',
@@ -715,9 +756,11 @@ abstract class AppStrings {
       'sc_tweenEndpointHint': 'The start uses the current frame. Choose an end frame; an empty frame will be filled with this object automatically.',
       'sc_tweenNeedsRange': 'Choose two different frames',
       'sc_tweenInsertFrameFailed': 'Could not insert an intermediate frame',
-      'sc_tweenAutoMiddleFrame': 'An intermediate frame will be inserted automatically.',
+      'sc_tweenAutoMiddleFrame':
+          'An intermediate frame will be inserted automatically.',
       'sc_tweenTooLong': 'A single tween cannot span more than 600 frames',
-      'sc_tweenLayerMissing': 'The selected object must exist on the start frame.',
+      'sc_tweenLayerMissing':
+          'The selected object must exist on the start frame.',
       'sc_tweenWriteVerificationFailed': 'The tween matrices were not committed to the clip frames. Try another frame range.',
       'sc_tweenType': 'ANIMATION TYPE',
       'sc_tweenClassic': 'Classic',
@@ -742,7 +785,8 @@ abstract class AppStrings {
       'sc_tweenCreate': 'Create tween',
       'sc_tweenCreated': 'Tween created: {0} intermediate frames',
       'sc_apply': 'Apply',
-      'sc_selectObjectHint': 'Tap an object on stage or choose a layer in the timeline',
+      'sc_selectObjectHint':
+          'Tap an object on stage or choose a layer in the timeline',
       'sc_hideLayer': 'Hide layer',
       'sc_showLayer': 'Show layer',
       'sc_rename': 'Rename',
@@ -766,10 +810,12 @@ abstract class AppStrings {
       'sc_frameLabelHint': 'frame label',
       'sc_layersUpper': 'LAYERS',
       'sc_layersSelectedCount': 'Selected layers: {0}',
-      'sc_deleteLayersMessage': '{0} layers will be removed from every frame of this MovieClip.',
+      'sc_deleteLayersMessage':
+          '{0} layers will be removed from every frame of this MovieClip.',
       'sc_moveLayersToEnd': 'Move to end of list',
       'sc_selectLayers': 'Select multiple layers',
-      'sc_layerDragHint': 'Use the list button to multi-select · drag the handle to reorder.',
+      'sc_layerDragHint':
+          'Use the list button to multi-select · drag the handle to reorder.',
       'sc_selectAllLayers': 'Select all layers',
       'sc_clearLayerSelection': 'Clear selection',
       'sc_frameExposure': 'Frame exposure',
@@ -829,7 +875,8 @@ abstract class AppStrings {
       'sc_diagnosticMissingTextures': 'textures: {0}',
       'sc_diagnosticEmptyShapes': 'empty shapes: {0}',
       'sc_diagnosticInvalidGeometry': 'geometry: {0}',
-      'sc_diagnosticUnsupportedBlendModes': 'Some objects are shown with normal blending in the preview',
+      'sc_diagnosticUnsupportedBlendModes':
+          'Some objects are shown with normal blending in the preview',
       'sc_diagnosticRenderError': 'render error',
       'sc_diagnosticFullyTransparent': 'content is fully transparent',
       'sc_errorCreateFrame': 'Could not create frame',
@@ -871,7 +918,8 @@ abstract class AppStrings {
       'sc_selectFrames': 'Select frames',
       'sc_exitFrameSelection': 'Exit frame selection',
       'sc_frameSelectionHint': 'Tap to toggle. Long-press and drag or double-tap to select a range from the active frame.',
-      'sc_selectObjectBeforeMoving': 'Object selected. Lift your finger, then drag again to move it.',
+      'sc_selectObjectBeforeMoving':
+          'Object selected. Lift your finger, then drag again to move it.',
       'sc_duplicateSelectedFrames': 'Duplicate selected',
       'sc_deleteSelectedFrames': 'Delete selected',
       'sc_clearFrameSelection': 'Clear selection',

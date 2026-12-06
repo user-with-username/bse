@@ -32,7 +32,11 @@ class CsvDataManager {
       final currentRow = rawCsvData[rowIndex];
       final originalRow = savedCsvData[rowIndex];
       if (currentRow.length != originalRow.length) return true;
-      for (var columnIndex = 0; columnIndex < currentRow.length; columnIndex++) {
+      for (
+        var columnIndex = 0;
+        columnIndex < currentRow.length;
+        columnIndex++
+      ) {
         if (currentRow[columnIndex] != originalRow[columnIndex]) return true;
       }
     }
@@ -77,9 +81,7 @@ class CsvDataManager {
       }
 
       await _loadAndApplyDelta();
-      savedCsvData = rawCsvData
-          .map((row) => List<String>.from(row))
-          .toList();
+      savedCsvData = rawCsvData.map((row) => List<String>.from(row)).toList();
 
       collapse.recomputeParents(rawCsvData);
       _updateVisibleData();

@@ -41,7 +41,11 @@ mixin _ScEditorSymbolLibraryPanelMixin on _ScEditorScreenStateBase {
         ),
         title: Text(
           symbol.name,
-          style: TextStyle(color: widget.theme.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: widget.theme.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Text(
           '${_symbolTypeLabel(symbol)}  ·  ${tr('sc_id')} ${symbol.id}',
@@ -50,7 +54,10 @@ mixin _ScEditorSymbolLibraryPanelMixin on _ScEditorScreenStateBase {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(tr('sc_close'), style: TextStyle(color: widget.theme.textPrimary)),
+            child: Text(
+              tr('sc_close'),
+              style: TextStyle(color: widget.theme.textPrimary),
+            ),
           ),
         ],
       ),
@@ -67,11 +74,21 @@ mixin _ScEditorSymbolLibraryPanelMixin on _ScEditorScreenStateBase {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(tr('sc_symbolLibrary'), style: TextStyle(color: widget.theme.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
+          child: Text(
+            tr('sc_symbolLibrary'),
+            style: TextStyle(
+              color: widget.theme.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(_stageError ?? '', style: TextStyle(color: widget.theme.textSecondary, fontSize: 12)),
+          child: Text(
+            _stageError ?? '',
+            style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
+          ),
         ),
         Expanded(
           child: ListView.builder(
@@ -82,9 +99,21 @@ mixin _ScEditorSymbolLibraryPanelMixin on _ScEditorScreenStateBase {
             itemBuilder: (context, index) {
               final symbol = librarySymbols[index];
               return ListTile(
-                leading: Icon(_symbolTypeIcon(symbol), color: widget.theme.textSecondary),
-                title: Text(symbol.name, style: TextStyle(color: widget.theme.textPrimary)),
-                subtitle: Text('${tr('sc_id')} ${symbol.id}', style: TextStyle(color: widget.theme.textSecondary, fontSize: 11)),
+                leading: Icon(
+                  _symbolTypeIcon(symbol),
+                  color: widget.theme.textSecondary,
+                ),
+                title: Text(
+                  symbol.name,
+                  style: TextStyle(color: widget.theme.textPrimary),
+                ),
+                subtitle: Text(
+                  '${tr('sc_id')} ${symbol.id}',
+                  style: TextStyle(
+                    color: widget.theme.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
                 onTap: () => _showSymbolDetails(symbol),
               );
             },

@@ -56,7 +56,9 @@ abstract class BaseEditorState<E extends BaseEditor> extends State<E> {
           content: Row(
             children: [
               Icon(
-                isError ? Icons.error_outline_rounded : Icons.info_outline_rounded,
+                isError
+                    ? Icons.error_outline_rounded
+                    : Icons.info_outline_rounded,
                 color: widget.theme.textSecondary,
                 size: 18,
               ),

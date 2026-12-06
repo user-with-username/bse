@@ -1,17 +1,27 @@
 part of '../sc_editor_screen.dart';
 
 mixin _ScVectorCurveGeometryMixin on _ScVectorShapeEditorDialogStateBase {
-@override
+  @override
   Offset _pointFromLocal(Offset local, Size size) {
-    final usableWidth = (size.width - _scVectorCanvasInset * 2).clamp(1.0, double.infinity);
-    final usableHeight = (size.height - _scVectorCanvasInset * 2).clamp(1.0, double.infinity);
+    final usableWidth = (size.width - _scVectorCanvasInset * 2).clamp(
+      1.0,
+      double.infinity,
+    );
+    final usableHeight = (size.height - _scVectorCanvasInset * 2).clamp(
+      1.0,
+      double.infinity,
+    );
     return Offset(
-      ((local.dx - _scVectorCanvasInset) / usableWidth * _scVectorDesignSize).clamp(0, _scVectorDesignSize).toDouble(),
-      ((local.dy - _scVectorCanvasInset) / usableHeight * _scVectorDesignSize).clamp(0, _scVectorDesignSize).toDouble(),
+      ((local.dx - _scVectorCanvasInset) / usableWidth * _scVectorDesignSize)
+          .clamp(0, _scVectorDesignSize)
+          .toDouble(),
+      ((local.dy - _scVectorCanvasInset) / usableHeight * _scVectorDesignSize)
+          .clamp(0, _scVectorDesignSize)
+          .toDouble(),
     );
   }
 
-@override
+  @override
   void _addNode(Offset point) {
     if (_closed || _nodes.length >= 64) return;
     setState(() {
@@ -21,7 +31,7 @@ mixin _ScVectorCurveGeometryMixin on _ScVectorShapeEditorDialogStateBase {
     });
   }
 
-@override
+  @override
   (int, _ScVectorDragTarget)? _hitTestNode(Offset point) {
     const threshold = 26.0;
     var bestDistance = threshold;
@@ -46,7 +56,7 @@ mixin _ScVectorCurveGeometryMixin on _ScVectorShapeEditorDialogStateBase {
     return best;
   }
 
-Offset _cubicPoint(Offset p0, Offset p1, Offset p2, Offset p3, double t) {
+  Offset _cubicPoint(Offset p0, Offset p1, Offset p2, Offset p3, double t) {
     final u = 1 - t;
     return p0 * (u * u * u) +
         p1 * (3 * u * u * t) +
@@ -54,9 +64,9 @@ Offset _cubicPoint(Offset p0, Offset p1, Offset p2, Offset p3, double t) {
         p3 * (t * t * t);
   }
 
-Offset _lerpPoint(Offset a, Offset b, double t) => a + (b - a) * t;
+  Offset _lerpPoint(Offset a, Offset b, double t) => a + (b - a) * t;
 
-@override
+  @override
   void _insertNodeOnNearestSegment(Offset point) {
     if (_nodes.length < 2 || _nodes.length >= 64) return;
     const samples = 32;

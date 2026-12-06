@@ -34,11 +34,14 @@ class _TweenMotionPathPainter extends CustomPainter {
     final curve = Path()
       ..moveTo(p0.dx, p0.dy)
       ..quadraticBezierTo(p1.dx, p1.dy, p2.dx, p2.dy);
-    canvas.drawPath(curve, Paint()
-      ..color = pathColor
-      ..strokeWidth = 2.2
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round);
+    canvas.drawPath(
+      curve,
+      Paint()
+        ..color = pathColor
+        ..strokeWidth = 2.2
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round,
+    );
     canvas.drawCircle(p1, 4, Paint()..color = pathColor);
     final endpoint = Paint()
       ..color = pathColor
@@ -52,5 +55,6 @@ class _TweenMotionPathPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TweenMotionPathPainter oldDelegate) =>
       pathColor != oldDelegate.pathColor ||
-      gridColor != oldDelegate.gridColor || bend != oldDelegate.bend;
+      gridColor != oldDelegate.gridColor ||
+      bend != oldDelegate.bend;
 }

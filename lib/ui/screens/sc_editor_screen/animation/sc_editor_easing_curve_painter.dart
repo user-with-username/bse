@@ -70,6 +70,8 @@ class _TweenEaseCurvePainter extends CustomPainter {
   bool shouldRepaint(covariant _TweenEaseCurvePainter oldDelegate) =>
       curveColor != oldDelegate.curveColor ||
       gridColor != oldDelegate.gridColor ||
-      x1 != oldDelegate.x1 || y1 != oldDelegate.y1 ||
-      x2 != oldDelegate.x2 || y2 != oldDelegate.y2;
+      x1 != oldDelegate.x1 ||
+      y1 != oldDelegate.y1 ||
+      x2 != oldDelegate.x2 ||
+      y2 != oldDelegate.y2;
 }

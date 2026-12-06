@@ -103,7 +103,10 @@ double _tweenEase(
       return n1 * x * x + 0.984375;
     case 'elastic':
       if (t == 0 || t == 1) return t;
-      return (math.pow(2, -10 * t) * math.sin((t * 10 - 0.75) * (2 * math.pi / 3)) + 1).toDouble();
+      return (math.pow(2, -10 * t) *
+                  math.sin((t * 10 - 0.75) * (2 * math.pi / 3)) +
+              1)
+          .toDouble();
     case 'custom':
       return _cubicBezierEase(
         t,

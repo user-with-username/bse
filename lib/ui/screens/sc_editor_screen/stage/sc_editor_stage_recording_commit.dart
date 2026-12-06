@@ -28,7 +28,6 @@ mixin _ScEditorStageRecordingCommitMixin on _ScEditorScreenStateBase {
 
     try {
       for (var i = 1; i <= frameCount; i++) {
-
         final sampleTimeUs = (i * durationUs / frameCount).round();
         final pointerDelta = _sampleRecordedDelta(samples, sampleTimeUs);
         final transform = initial.withPosition(
@@ -39,7 +38,11 @@ mixin _ScEditorStageRecordingCommitMixin on _ScEditorScreenStateBase {
         if (newFrame < 0) throw StateError(tr('sc_errorDuplicateFrame'));
         addedFrames++;
         final constrained = _setLayerTransformWithinStage(
-          document, _clipIndex, newFrame, layerIndex, transform,
+          document,
+          _clipIndex,
+          newFrame,
+          layerIndex,
+          transform,
         );
         previousFrame = newFrame;
         lastTransform = constrained;
@@ -47,8 +50,13 @@ mixin _ScEditorStageRecordingCommitMixin on _ScEditorScreenStateBase {
 
       final recordedTransforms = <ScTransform>[];
       for (var frame = originalFrame + 1; frame <= previousFrame; frame++) {
-        final transform = document.layerTransform(_clipIndex, frame, layerIndex);
-        if (transform == null) throw StateError(tr('sc_tweenWriteVerificationFailed'));
+        final transform = document.layerTransform(
+          _clipIndex,
+          frame,
+          layerIndex,
+        );
+        if (transform == null)
+          throw StateError(tr('sc_tweenWriteVerificationFailed'));
         recordedTransforms.add(transform);
       }
       final clip = _clipIndex;
@@ -79,9 +87,10 @@ mixin _ScEditorStageRecordingCommitMixin on _ScEditorScreenStateBase {
       unawaited(_refreshLayers());
       _clearStageDragPreview();
       unawaited(_renderStage(maxDimension: 2048));
-      showEditorSnackBar(tr('sc_recordedFrames', args: [addedFrames.toString()]));
+      showEditorSnackBar(
+        tr('sc_recordedFrames', args: [addedFrames.toString()]),
+      );
     } catch (e) {
-
       for (var i = 0; i < addedFrames; i++) {
         try {
           document.deleteFrame(_clipIndex, originalFrame + 1);

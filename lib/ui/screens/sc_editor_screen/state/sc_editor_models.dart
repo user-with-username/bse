@@ -76,7 +76,8 @@ class _CachedStageFrame {
       diagnostics: frame.diagnostics,
       textFields: frame.textFields,
       maskPaths: frame.maskPaths,
-      byteSize: (image == null ? 0 : image.width * image.height * 4) +
+      byteSize:
+          (image == null ? 0 : image.width * image.height * 4) +
           frame.textFields.length * 192 +
           frame.maskPaths.length * 256,
     );

@@ -1,8 +1,14 @@
 part of '../sc_editor_screen.dart';
 
 abstract class _ScEditorScreenStateBase extends BaseEditorState<ScEditorScreen>
-    with _ScEditorStateFieldsMixin, _ScEditorCoreActionsContract, _ScEditorPanelsTimelineContract, _ScEditorAnimationActionsContract, _ScEditorAnimationUiApiContract, _ScEditorStageUiApiContract, _ScEditorTimelineUiApiContract {
-
+    with
+        _ScEditorStateFieldsMixin,
+        _ScEditorCoreActionsContract,
+        _ScEditorPanelsTimelineContract,
+        _ScEditorAnimationActionsContract,
+        _ScEditorAnimationUiApiContract,
+        _ScEditorStageUiApiContract,
+        _ScEditorTimelineUiApiContract {
   Future<void> _handleSystemBack();
 
   Future<void> _requestEditorClose();
@@ -11,7 +17,10 @@ abstract class _ScEditorScreenStateBase extends BaseEditorState<ScEditorScreen>
 
   Future<void> _deleteMultiSelectedLayers();
 
-  Future<void> _reorderLayerSelectionBefore(Set<int> sourceIndices, int targetIndex);
+  Future<void> _reorderLayerSelectionBefore(
+    Set<int> sourceIndices,
+    int targetIndex,
+  );
 
   String _symbolTypeLabel(ScSymbolInfo symbol) {
     switch (symbol.kind) {

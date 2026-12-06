@@ -22,7 +22,10 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
                   onPressed: () {
                     _setActiveDockPanel(null);
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted && !_rendering && !_clipLoading && !_shapeProcessing) {
+                      if (mounted &&
+                          !_rendering &&
+                          !_clipLoading &&
+                          !_shapeProcessing) {
                         _createMovieClip();
                       }
                     });
@@ -35,7 +38,10 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
                   onPressed: () {
                     _setActiveDockPanel(null);
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted && !_rendering && !_clipLoading && !_shapeProcessing) {
+                      if (mounted &&
+                          !_rendering &&
+                          !_clipLoading &&
+                          !_shapeProcessing) {
                         _createTextField();
                       }
                     });
@@ -48,7 +54,10 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
                   onPressed: () {
                     _setActiveDockPanel(null);
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted && !_rendering && !_clipLoading && !_shapeProcessing) {
+                      if (mounted &&
+                          !_rendering &&
+                          !_clipLoading &&
+                          !_shapeProcessing) {
                         _importImageFromDevice();
                       }
                     });
@@ -128,7 +137,12 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
   @override
   Future<void> _addSymbolToStage(ScSymbolInfo symbol) async {
     final document = _document;
-    if (document == null || _rendering || _clipLoading || _shapeProcessing || _saving) return;
+    if (document == null ||
+        _rendering ||
+        _clipLoading ||
+        _shapeProcessing ||
+        _saving)
+      return;
     try {
       final clip = _clipIndex;
       final frame = _frameIndex;
@@ -137,17 +151,22 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
       if (index < 0) throw StateError(tr('sc_errorAddSymbol'));
       _centerLayerOnStage(document, clip, frame, index);
       final after = _captureLayerSnapshot(document, clip, frame, index);
-      _pushEditorHistory(tr('sc_addLayerFromSymbol'),
+      _pushEditorHistory(
+        tr('sc_addLayerFromSymbol'),
         undo: () => document.deleteLayer(clip, index),
         redo: () {
-          final restored = document.addLayer(clip, frame, symbol.id, symbol.name);
+          final restored = document.addLayer(
+            clip,
+            frame,
+            symbol.id,
+            symbol.name,
+          );
           if (restored < 0) throw StateError(tr('sc_errorAddSymbol'));
           _applyLayerSnapshot(document, clip, frame, restored, after);
         },
       );
       _setActiveDockPanel(null);
       if (layersWereLoaded) {
-
         final layers = await document.layersForAsync(clip);
         if (!mounted || _document != document || _clipIndex != clip) return;
         _ensureTimelineScrollControllers(layers.length);
@@ -159,7 +178,6 @@ mixin _ScEditorAddSymbolPanelMixin on _ScEditorScreenStateBase {
           _alpha = document.layerAlpha(clip, frame, index) ?? 100.0;
         });
       } else {
-
         setState(() {
           _selectedLayer = null;
           _transform = null;

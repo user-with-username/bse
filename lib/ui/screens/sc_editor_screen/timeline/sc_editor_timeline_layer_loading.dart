@@ -14,7 +14,9 @@ mixin _ScEditorTimelineLayerLoadingMixin on _ScEditorScreenStateBase {
       ];
       for (final controller in controllers) {
         if (identical(controller, source) || !controller.hasClients) continue;
-        final target = offset.clamp(0.0, controller.position.maxScrollExtent).toDouble();
+        final target = offset
+            .clamp(0.0, controller.position.maxScrollExtent)
+            .toDouble();
         if ((controller.offset - target).abs() > 0.5) controller.jumpTo(target);
       }
     } finally {
@@ -45,14 +47,20 @@ mixin _ScEditorTimelineLayerLoadingMixin on _ScEditorScreenStateBase {
     Future<void> load() async {
       if (mounted) setState(() => _layersLoading = true);
       try {
-
         final layers = await document.layersForAsync(
           clip,
           chunkSize: 512,
-          shouldCancel: () => !mounted || _document != document ||
-              _clipIndex != clip || ticket != _layersRefreshTicket,
+          shouldCancel: () =>
+              !mounted ||
+              _document != document ||
+              _clipIndex != clip ||
+              ticket != _layersRefreshTicket,
         );
-        if (!mounted || _document != document || clip != _clipIndex || ticket != _layersRefreshTicket) return;
+        if (!mounted ||
+            _document != document ||
+            clip != _clipIndex ||
+            ticket != _layersRefreshTicket)
+          return;
         _ensureTimelineScrollControllers(layers.length);
         setState(() {
           _layers = layers;
@@ -95,9 +103,14 @@ mixin _ScEditorTimelineLayerLoadingMixin on _ScEditorScreenStateBase {
     final ticket = ++_layersRefreshTicket;
     final previousSelection = _selectedLayer;
     final layers = await document.layersForAsync(clip);
-    if (!mounted || _document != document || clip != _clipIndex || ticket != _layersRefreshTicket) return;
+    if (!mounted ||
+        _document != document ||
+        clip != _clipIndex ||
+        ticket != _layersRefreshTicket)
+      return;
     _ensureTimelineScrollControllers(layers.length);
-    final selected = keepSelection && previousSelection != null && layers.isNotEmpty
+    final selected =
+        keepSelection && previousSelection != null && layers.isNotEmpty
         ? previousSelection.clamp(0, layers.length - 1).toInt()
         : null;
     setState(() {
@@ -105,7 +118,9 @@ mixin _ScEditorTimelineLayerLoadingMixin on _ScEditorScreenStateBase {
       _layersLoadedClipIndex = clip;
       _layersLoading = false;
       _selectedLayer = selected;
-      _selectedLayerIndices.removeWhere((index) => index < 0 || index >= layers.length);
+      _selectedLayerIndices.removeWhere(
+        (index) => index < 0 || index >= layers.length,
+      );
       if (_selectedLayerIndices.isEmpty) _layerMultiSelectMode = false;
       _transform = _selectedLayer == null
           ? null
@@ -124,7 +139,10 @@ mixin _ScEditorTimelineLayerLoadingMixin on _ScEditorScreenStateBase {
       _frameCount = _readFrameCount();
       _frameIndex = frame.clamp(0, _frameCount - 1).toInt();
       if (_dockFrameLabelController != null) {
-        _dockFrameLabelController!.text = document.frameLabel(_clipIndex, _frameIndex);
+        _dockFrameLabelController!.text = document.frameLabel(
+          _clipIndex,
+          _frameIndex,
+        );
       }
     });
     unawaited(_refreshLayers());

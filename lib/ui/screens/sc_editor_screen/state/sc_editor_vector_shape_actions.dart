@@ -6,7 +6,11 @@ mixin _ScEditorVectorShapeActionsMixin on _ScEditorScreenStateBase {
     if (_saving || _rendering || _clipLoading || _shapeProcessing) return;
     final document = _document;
     final layerIndex = _selectedLayer;
-    if (document == null || layerIndex == null || layerIndex < 0 || layerIndex >= _layers.length) return;
+    if (document == null ||
+        layerIndex == null ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length)
+      return;
     final activeDocument = document;
     if (_playing) _stopPlayback();
     final symbolId = _layers[layerIndex].symbolId;
@@ -43,7 +47,9 @@ mixin _ScEditorVectorShapeActionsMixin on _ScEditorScreenStateBase {
     try {
       final clip = _clipIndex;
       final previousLayerName = _layers[layerIndex].name;
-      final nextLayerName = edited.name.trim().isEmpty ? previousLayerName : edited.name.trim();
+      final nextLayerName = edited.name.trim().isEmpty
+          ? previousLayerName
+          : edited.name.trim();
       setState(() {
         _shapeProcessing = true;
         _shapeProcessingMessage = tr('sc_processingShape');
@@ -56,29 +62,37 @@ mixin _ScEditorVectorShapeActionsMixin on _ScEditorScreenStateBase {
         undo: () async {
           if (mounted) {
             setState(() {
-            _shapeProcessing = true;
-            _shapeProcessingMessage = tr('sc_processingShape');
-          });
+              _shapeProcessing = true;
+              _shapeProcessingMessage = tr('sc_processingShape');
+            });
           }
           try {
             await activeDocument.updateVectorShapeAsync(symbolId, initial);
             activeDocument.renameLayer(clip, layerIndex, previousLayerName);
           } finally {
-            if (mounted) setState(() { _shapeProcessing = false; _shapeProcessingMessage = null; });
+            if (mounted)
+              setState(() {
+                _shapeProcessing = false;
+                _shapeProcessingMessage = null;
+              });
           }
         },
         redo: () async {
           if (mounted) {
             setState(() {
-            _shapeProcessing = true;
-            _shapeProcessingMessage = tr('sc_processingShape');
-          });
+              _shapeProcessing = true;
+              _shapeProcessingMessage = tr('sc_processingShape');
+            });
           }
           try {
             await activeDocument.updateVectorShapeAsync(symbolId, edited);
             activeDocument.renameLayer(clip, layerIndex, nextLayerName);
           } finally {
-            if (mounted) setState(() { _shapeProcessing = false; _shapeProcessingMessage = null; });
+            if (mounted)
+              setState(() {
+                _shapeProcessing = false;
+                _shapeProcessingMessage = null;
+              });
           }
         },
       );
@@ -88,7 +102,11 @@ mixin _ScEditorVectorShapeActionsMixin on _ScEditorScreenStateBase {
     } catch (e) {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     } finally {
-      if (mounted) setState(() { _shapeProcessing = false; _shapeProcessingMessage = null; });
+      if (mounted)
+        setState(() {
+          _shapeProcessing = false;
+          _shapeProcessingMessage = null;
+        });
     }
   }
 }

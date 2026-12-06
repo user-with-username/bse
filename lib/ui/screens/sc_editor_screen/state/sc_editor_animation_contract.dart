@@ -1,7 +1,7 @@
 part of '../sc_editor_screen.dart';
 
 mixin _ScEditorAnimationActionsContract on BaseEditorState<ScEditorScreen> {
-Widget _animationFooterButton({
+  Widget _animationFooterButton({
     required IconData icon,
     required String label,
     required VoidCallback? onTap,
@@ -10,19 +10,23 @@ Widget _animationFooterButton({
     Color? iconColor,
   });
 
-void _applyAnimationScalePreset(double xFactor, double yFactor);
+  void _applyAnimationScalePreset(double xFactor, double yFactor);
 
-void _setAnimationPose({required bool start, int? frame});
+  void _setAnimationPose({required bool start, int? frame});
 
-bool _hasValidSelectedTweenRange();
+  bool _hasValidSelectedTweenRange();
 
-Future<void> _createSelectedTween();
+  Future<void> _createSelectedTween();
 
-bool _animationTrackEnabled(int lane);
+  bool _animationTrackEnabled(int lane);
 
-List<bool> _animationTrackKeys(ScFlashDocument document, int layerIndex, int frame);
+  List<bool> _animationTrackKeys(
+    ScFlashDocument document,
+    int layerIndex,
+    int frame,
+  );
 
-bool _animationHasSelectedChanges(
+  bool _animationHasSelectedChanges(
     ScTransform start,
     ScTransform end,
     double startAlpha,
@@ -36,5 +40,8 @@ bool _animationHasSelectedChanges(
     required bool alpha,
   });
 
-Future<void> _applyAnimationTween(_AnimationStudioResult options, int layerIndex);
+  Future<void> _applyAnimationTween(
+    _AnimationStudioResult options,
+    int layerIndex,
+  );
 }

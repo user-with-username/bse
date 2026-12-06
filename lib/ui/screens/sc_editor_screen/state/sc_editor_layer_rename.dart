@@ -5,7 +5,8 @@ mixin _ScEditorLayerRenameMixin on _ScEditorScreenStateBase {
   Future<void> _renameLayer(int layerIndex) async {
     if (_saving || _rendering || _clipLoading) return;
     final document = _document;
-    if (document == null || layerIndex < 0 || layerIndex >= _layers.length) return;
+    if (document == null || layerIndex < 0 || layerIndex >= _layers.length)
+      return;
     final value = await showDialog<String>(
       context: context,
       builder: (_) => _ScTextPromptDialog(
@@ -17,7 +18,14 @@ mixin _ScEditorLayerRenameMixin on _ScEditorScreenStateBase {
         confirmLabel: tr('sc_save'),
       ),
     );
-    if (value == null || value.isEmpty || !mounted || _saving || _rendering || _clipLoading || _document != document) return;
+    if (value == null ||
+        value.isEmpty ||
+        !mounted ||
+        _saving ||
+        _rendering ||
+        _clipLoading ||
+        _document != document)
+      return;
     try {
       final clip = _clipIndex;
       final previousName = _layers[layerIndex].name;

@@ -96,9 +96,7 @@ class CsvSearchManager {
     }
 
     transformationController.value = Matrix4.identity()
-
       ..translate(targetTx, targetTy)
-
       ..scale(currentScale);
   }
 

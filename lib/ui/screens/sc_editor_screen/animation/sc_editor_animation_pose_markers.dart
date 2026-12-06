@@ -23,24 +23,33 @@ mixin _ScEditorAnimationPoseMarkersMixin on _ScEditorScreenStateBase {
                   : widget.theme.border,
             ),
           ),
-          child: Row(children: [
-            Text(setLabel, style: TextStyle(
-              color: widget.theme.textSecondary,
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-            )),
-            const Spacer(),
-            Text(
-              frame == null ? '—' : '${frame + 1}',
-              style: TextStyle(
-                color: widget.theme.textPrimary,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
+          child: Row(
+            children: [
+              Text(
+                setLabel,
+                style: TextStyle(
+                  color: widget.theme.textSecondary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Icons.my_location, size: 11, color: widget.theme.textSecondary),
-          ]),
+              const Spacer(),
+              Text(
+                frame == null ? '—' : '${frame + 1}',
+                style: TextStyle(
+                  color: widget.theme.textPrimary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.my_location,
+                size: 11,
+                color: widget.theme.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -58,15 +67,15 @@ mixin _ScEditorAnimationPoseMarkersMixin on _ScEditorScreenStateBase {
             ),
           )
         : active
-            ? Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: _animationAccent,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: widget.theme.surface, width: 1.2),
-                ),
-              )
-            : const SizedBox.shrink(),
+        ? Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: _animationAccent,
+              shape: BoxShape.circle,
+              border: Border.all(color: widget.theme.surface, width: 1.2),
+            ),
+          )
+        : const SizedBox.shrink(),
   );
 }

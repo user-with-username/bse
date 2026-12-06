@@ -1,152 +1,153 @@
 part of '../sc_editor_screen.dart';
 
 mixin _ScEditorCoreActionsContract on BaseEditorState<ScEditorScreen> {
-String _stageFrameCacheKey(int clip, int frame, int maxDimension);
+  String _stageFrameCacheKey(int clip, int frame, int maxDimension);
 
-void _clearStageFrameCache();
+  void _clearStageFrameCache();
 
-void _clearEditorHistory();
+  void _clearEditorHistory();
 
-_CachedStageFrame? _takeStageFrameCache(String key);
+  _CachedStageFrame? _takeStageFrameCache(String key);
 
-bool _storeStageFrameCache(String key, ScRenderedFrame frame);
+  bool _storeStageFrameCache(String key, ScRenderedFrame frame);
 
-void _setActiveDockPanel(String? panel);
+  void _setActiveDockPanel(String? panel);
 
-void _invalidateAddPanelSymbols();
+  void _invalidateAddPanelSymbols();
 
-void _prepareAddPanelSymbols();
+  void _prepareAddPanelSymbols();
 
-bool get _canUndoEditor;
+  bool get _canUndoEditor;
 
-bool get _canRedoEditor;
+  bool get _canRedoEditor;
 
-void _pushEditorHistory(
+  void _pushEditorHistory(
     String label, {
     required FutureOr<void> Function() undo,
     required FutureOr<void> Function() redo,
     String? mergeKey,
   });
 
-Future<void> _undoEditor();
+  Future<void> _undoEditor();
 
-Future<void> _redoEditor();
+  Future<void> _redoEditor();
 
-String _localizedError(Object error);
+  String _localizedError(Object error);
 
-Future<void> _importImageFromDevice({bool replaceSelected = false});
+  Future<void> _importImageFromDevice({bool replaceSelected = false});
 
-Future<void> _createMovieClip();
+  Future<void> _createMovieClip();
 
-Future<void> _createTextField();
+  Future<void> _createTextField();
 
-Future<void> _createMovieClipModifier(int type);
+  Future<void> _createMovieClipModifier(int type);
 
-Future<void> _updateSelectedTextFieldString(int symbolId, int which, String value);
+  Future<void> _updateSelectedTextFieldString(
+    int symbolId,
+    int which,
+    String value,
+  );
 
-Future<void> _updateSelectedTextFieldInfo(ScTextFieldInfo value);
+  Future<void> _updateSelectedTextFieldInfo(ScTextFieldInfo value);
 
-void _updateMovieClipModifierType(int symbolId, int type);
+  void _updateMovieClipModifierType(int symbolId, int type);
 
-Future<void> _editSelectedVectorShape();
+  Future<void> _editSelectedVectorShape();
 
-Future<void> _previewMovieClip(int index);
+  Future<void> _previewMovieClip(int index);
 
-Future<void> _activateClip(
-    int index, {
-    bool render = true,
-  });
+  Future<void> _activateClip(int index, {bool render = true});
 
-Future<void> _selectFrame(
+  Future<void> _selectFrame(
     int index, {
     bool fromPlayback = false,
     int maxDimension = 2048,
   });
 
-void _selectLayer(int index);
+  void _selectLayer(int index);
 
-Future<void> _deleteSelectedLayer();
+  Future<void> _deleteSelectedLayer();
 
-Future<void> _replaceLayerFromLibrary();
+  Future<void> _replaceLayerFromLibrary();
 
-Future<void> _replaceLayerInstanceSymbol(
+  Future<void> _replaceLayerInstanceSymbol(
     int layerIndex,
     int targetSymbolId,
     ScSymbolInfo targetSymbol,
     ScSymbolInfo sourceSymbol,
   );
 
-void _updatePosition({double? x, double? y});
+  void _updatePosition({double? x, double? y});
 
-void _updateScaleRotation({double? scaleX, double? scaleY, double? rotation});
+  void _updateScaleRotation({double? scaleX, double? scaleY, double? rotation});
 
-void _updateShear(double value);
+  void _updateShear(double value);
 
-void _updateAlpha(double value);
+  void _updateAlpha(double value);
 
-void _toggleVisibility(int layerIndex);
+  void _toggleVisibility(int layerIndex);
 
-void _toggleLayerVisibilityAtFrame(int layerIndex, int frameIndex);
+  void _toggleLayerVisibilityAtFrame(int layerIndex, int frameIndex);
 
-Future<void> _moveLayer(int layerIndex, int direction);
+  Future<void> _moveLayer(int layerIndex, int direction);
 
-Future<void> _renameLayer(int layerIndex);
+  Future<void> _renameLayer(int layerIndex);
 
-void _togglePlayback();
+  void _togglePlayback();
 
-void _stopPlayback();
+  void _stopPlayback();
 
-void _stageLog(String event, [Map<String, Object?> data = const {}]);
+  void _stageLog(String event, [Map<String, Object?> data = const {}]);
 
-Widget _buildHeader();
+  Widget _buildHeader();
 
-Widget _buildBottomDock();
+  Widget _buildBottomDock();
 
-Widget _sheetHeader(String title);
+  Widget _sheetHeader(String title);
 
-Future<void> _renderStage({
+  Future<void> _renderStage({
     bool stopPlaybackOnError = false,
     int maxDimension = 2048,
     bool invalidateFrameCache = true,
   });
 
-void _stagePointerDown(PointerDownEvent event, double fitScale);
+  void _stagePointerDown(PointerDownEvent event, double fitScale);
 
-void _stagePointerMove(PointerMoveEvent event, double fitScale);
+  void _stagePointerMove(PointerMoveEvent event, double fitScale);
 
-void _stagePointerEnd(PointerEvent event);
+  void _stagePointerEnd(PointerEvent event);
 
-void _captureStageDragSample(PointerEvent event, Offset delta);
+  void _captureStageDragSample(PointerEvent event, Offset delta);
 
-Offset _sampleRecordedDelta(List<_StageDragSample> samples, int timeUs);
+  Offset _sampleRecordedDelta(List<_StageDragSample> samples, int timeUs);
 
-void _commitStageObjectDragRecording(
+  void _commitStageObjectDragRecording(
     int layerIndex,
     ScTransform initial,
     Offset sceneScale,
     List<_StageDragSample> samples,
   );
 
-Future<void> _prepareStageDragPreview(int layerIndex, double fitScale);
+  Future<void> _prepareStageDragPreview(int layerIndex, double fitScale);
 
-void _clearStageDragPreview();
+  void _clearStageDragPreview();
 
-void _toggleTransformRecording();
+  void _toggleTransformRecording();
 
-void _commitStageObjectDrag(
+  void _commitStageObjectDrag(
     int layerIndex,
     ScTransform initial,
     Offset delta,
     Offset sceneScale,
   );
 
-void _commitStageObjectResize(
-  int layerIndex,
-  ScTransform initial,
-  double scaleX,
-  double scaleY,
-  Offset anchor,
-);
+  void _commitStageObjectResize(
+    int layerIndex,
+    ScTransform initial,
+    double scaleX,
+    double scaleY,
+    Offset anchor,
+  );
 
-int _pickLayerAt(Offset globalPosition);
+  int _pickLayerAt(Offset globalPosition);
 }

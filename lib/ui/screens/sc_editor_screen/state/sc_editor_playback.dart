@@ -3,7 +3,6 @@ part of '../sc_editor_screen.dart';
 mixin _ScEditorPlaybackMixin on _ScEditorScreenStateBase {
   @override
   void _togglePlayback() {
-
     if (_playing || _pendingPreviewPlayback) {
       if (_pendingPreviewPlayback && mounted) {
         setState(() => _pendingPreviewPlayback = false);
@@ -16,7 +15,6 @@ mixin _ScEditorPlaybackMixin on _ScEditorScreenStateBase {
       setState(() => _recordTransforms = false);
     }
     if (!_playbackFramesPrepared) {
-
       _playbackFramesPrepared = true;
       setState(() => _pendingPreviewPlayback = true);
       unawaited(_renderStage(maxDimension: 2048, invalidateFrameCache: false));
@@ -31,8 +29,11 @@ mixin _ScEditorPlaybackMixin on _ScEditorScreenStateBase {
     _playTimer = Timer.periodic(
       Duration(milliseconds: (1000 / _fps).round().clamp(8, 1000).toInt()),
       (_) {
-
-        if (_rendering || _stageInteractionActive || _stagePointers.isNotEmpty || _stageDragFinishPending) return;
+        if (_rendering ||
+            _stageInteractionActive ||
+            _stagePointers.isNotEmpty ||
+            _stageDragFinishPending)
+          return;
         _selectFrame(
           (_frameIndex + 1) % _frameCount,
           fromPlayback: true,
@@ -50,7 +51,6 @@ mixin _ScEditorPlaybackMixin on _ScEditorScreenStateBase {
     _pendingPreviewPlayback = false;
     _stageInteractionActive = false;
     if (wasPlaying) {
-
       _renderTicket++;
       _renderQueued = false;
       _queuedRenderMaxDimension = null;
@@ -59,12 +59,15 @@ mixin _ScEditorPlaybackMixin on _ScEditorScreenStateBase {
     }
 
     if (mounted && wasPlaying) setState(() => _playing = false);
-    if (wasPlaying && _document != null &&
+    if (wasPlaying &&
+        _document != null &&
         _stageQualityDimension > _stageImageQualityDimension) {
-      unawaited(_renderStage(
-        maxDimension: _stageQualityDimension,
-        invalidateFrameCache: false,
-      ));
+      unawaited(
+        _renderStage(
+          maxDimension: _stageQualityDimension,
+          invalidateFrameCache: false,
+        ),
+      );
     }
   }
 }

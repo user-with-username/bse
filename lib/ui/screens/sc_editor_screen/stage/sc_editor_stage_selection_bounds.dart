@@ -13,7 +13,9 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
     }
     _pendingStageViewportAspectDocument = document;
     _pendingStageViewportAspect = aspect;
-    if (_stageViewportAspectUpdateScheduled || _stageViewportAspectUpdateRunning) return;
+    if (_stageViewportAspectUpdateScheduled ||
+        _stageViewportAspectUpdateRunning)
+      return;
     _stageViewportAspectUpdateScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _stageViewportAspectUpdateScheduled = false;
@@ -53,7 +55,8 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
       }
     } finally {
       _stageViewportAspectUpdateRunning = false;
-      if (mounted && _pendingStageViewportAspect != null &&
+      if (mounted &&
+          _pendingStageViewportAspect != null &&
           !_stageViewportAspectUpdateScheduled) {
         _stageViewportAspectUpdateScheduled = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -68,7 +71,6 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
   Rect? _stageSceneBounds() {
     final document = _document;
     if (document != null) {
-
       final nativeBounds = document.stageBounds(_clipIndex);
       if (nativeBounds != null && !nativeBounds.isEmpty) return nativeBounds;
     }
@@ -77,8 +79,12 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
     if (image == null || !scale.isFinite || scale <= 0) return null;
     final width = image.width / scale;
     final height = image.height / scale;
-    if (!width.isFinite || !height.isFinite || width <= 0 || height <= 0 ||
-        !_stageOriginX.isFinite || !_stageOriginY.isFinite) {
+    if (!width.isFinite ||
+        !height.isFinite ||
+        width <= 0 ||
+        height <= 0 ||
+        !_stageOriginX.isFinite ||
+        !_stageOriginY.isFinite) {
       return null;
     }
     return Rect.fromLTWH(_stageOriginX, _stageOriginY, width, height);
@@ -94,17 +100,19 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
   ) {
     document.setLayerTransform(clipIndex, frameIndex, layerIndex, transform);
 
-    transform = document.layerTransform(clipIndex, frameIndex, layerIndex) ?? transform;
+    transform =
+        document.layerTransform(clipIndex, frameIndex, layerIndex) ?? transform;
     final stage = _stageSceneBounds();
     if (stage == null) return transform;
     var bounds = document.layerBounds(clipIndex, frameIndex, layerIndex);
     if (bounds == null || bounds.isEmpty) return transform;
 
     if (bounds.width > stage.width || bounds.height > stage.height) {
-      final fitScale = math.min(
-        stage.width / bounds.width,
-        stage.height / bounds.height,
-      ).toDouble() * 0.98;
+      final fitScale =
+          math
+              .min(stage.width / bounds.width, stage.height / bounds.height)
+              .toDouble() *
+          0.98;
       if (fitScale.isFinite && fitScale > 0 && fitScale < 0.9999) {
         transform = ScTransform(
           a: transform.a * fitScale,
@@ -114,8 +122,15 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
           x: transform.x,
           y: transform.y,
         );
-        document.setLayerTransform(clipIndex, frameIndex, layerIndex, transform);
-        transform = document.layerTransform(clipIndex, frameIndex, layerIndex) ?? transform;
+        document.setLayerTransform(
+          clipIndex,
+          frameIndex,
+          layerIndex,
+          transform,
+        );
+        transform =
+            document.layerTransform(clipIndex, frameIndex, layerIndex) ??
+            transform;
         bounds = document.layerBounds(clipIndex, frameIndex, layerIndex);
         if (bounds == null || bounds.isEmpty) return transform;
       }
@@ -139,9 +154,13 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
     }
 
     if (dx.abs() < 0.0001 && dy.abs() < 0.0001) return transform;
-    final constrained = transform.withPosition(x: transform.x + dx, y: transform.y + dy);
+    final constrained = transform.withPosition(
+      x: transform.x + dx,
+      y: transform.y + dy,
+    );
     document.setLayerTransform(clipIndex, frameIndex, layerIndex, constrained);
-    return document.layerTransform(clipIndex, frameIndex, layerIndex) ?? constrained;
+    return document.layerTransform(clipIndex, frameIndex, layerIndex) ??
+        constrained;
   }
 
   @override
@@ -153,15 +172,19 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
   ) {
     final stage = _stageSceneBounds();
     if (stage == null) return;
-    var transform = document.layerTransform(clipIndex, frameIndex, layerIndex) ??
+    var transform =
+        document.layerTransform(clipIndex, frameIndex, layerIndex) ??
         ScTransform.identity();
     var bounds = document.layerBounds(clipIndex, frameIndex, layerIndex);
     if (bounds == null || bounds.isEmpty) return;
 
-    final fitScale = math.min(
-      1.0,
-      math.min(stage.width / bounds.width, stage.height / bounds.height) * 0.98,
-    ).toDouble();
+    final fitScale = math
+        .min(
+          1.0,
+          math.min(stage.width / bounds.width, stage.height / bounds.height) *
+              0.98,
+        )
+        .toDouble();
     if (fitScale.isFinite && fitScale > 0 && fitScale < 0.9999) {
       transform = ScTransform(
         a: transform.a * fitScale,
@@ -172,7 +195,9 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
         y: transform.y,
       );
       document.setLayerTransform(clipIndex, frameIndex, layerIndex, transform);
-      transform = document.layerTransform(clipIndex, frameIndex, layerIndex) ?? transform;
+      transform =
+          document.layerTransform(clipIndex, frameIndex, layerIndex) ??
+          transform;
       bounds = document.layerBounds(clipIndex, frameIndex, layerIndex);
       if (bounds == null || bounds.isEmpty) return;
     }
@@ -192,17 +217,26 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
 
   @override
   Offset _clampStageDragDelta(int layerIndex, Offset delta, Offset sceneScale) {
-    if (!sceneScale.dx.isFinite || !sceneScale.dy.isFinite ||
-        sceneScale.dx <= 0 || sceneScale.dy <= 0) return delta;
+    if (!sceneScale.dx.isFinite ||
+        !sceneScale.dy.isFinite ||
+        sceneScale.dx <= 0 ||
+        sceneScale.dy <= 0)
+      return delta;
     final document = _document;
     final stage = _stageSceneBounds();
-    if (document == null || stage == null || layerIndex < 0 || layerIndex >= _layers.length) {
+    if (document == null ||
+        stage == null ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length) {
       return delta;
     }
     final bounds = document.layerBounds(_clipIndex, _frameIndex, layerIndex);
     if (bounds == null || bounds.isEmpty) return delta;
 
-    final requested = Offset(delta.dx / sceneScale.dx, delta.dy / sceneScale.dy);
+    final requested = Offset(
+      delta.dx / sceneScale.dx,
+      delta.dy / sceneScale.dy,
+    );
     double dx = requested.dx;
     double dy = requested.dy;
     final movedLeft = bounds.left + dx;
@@ -231,7 +265,10 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
     if (_clipLoading || _pendingPreviewPlayback) return null;
     final document = _document;
     final layer = _selectedLayer;
-    if (document == null || layer == null || layer < 0 || layer >= _layers.length) {
+    if (document == null ||
+        layer == null ||
+        layer < 0 ||
+        layer >= _layers.length) {
       _stageLastSelectionBoundsInImage = null;
       _stageLastSelectionDocument = null;
       _stageLastSelectionClipIndex = -1;
@@ -241,32 +278,36 @@ mixin _ScEditorStageSelectionBoundsMixin on _ScEditorScreenStateBase {
       return null;
     }
 
-    final hasDisplayedImage = _stageImage != null &&
+    final hasDisplayedImage =
+        _stageImage != null &&
         _stageImageClipIndex == _clipIndex &&
         _stageImageFrameIndex >= 0;
-    final displayedFrame = hasDisplayedImage ? _stageImageFrameIndex : _frameIndex;
+    final displayedFrame = hasDisplayedImage
+        ? _stageImageFrameIndex
+        : _frameIndex;
     final cacheMatchesSelection =
         _stageLastSelectionBoundsInImage != null &&
         _stageLastSelectionDocument == document &&
         _stageLastSelectionClipIndex == _clipIndex &&
         _stageLastSelectionLayerIndex == layer;
-    final cacheMatchesDisplayedImage = cacheMatchesSelection &&
+    final cacheMatchesDisplayedImage =
+        cacheMatchesSelection &&
         _stageLastSelectionFrameIndex == displayedFrame &&
         _stageLastSelectionImageRevision == _stageImageRevision;
 
-    final currentRenderHasNotReplacedImage = _rendering &&
-        _stageImageRevision == _stageRenderImageRevisionAtStart;
+    final currentRenderHasNotReplacedImage =
+        _rendering && _stageImageRevision == _stageRenderImageRevisionAtStart;
     if (currentRenderHasNotReplacedImage) {
-
       if (_playing && cacheMatchesSelection) {
         return _stageLastSelectionBoundsInImage;
       }
-      return cacheMatchesDisplayedImage ? _stageLastSelectionBoundsInImage : null;
+      return cacheMatchesDisplayedImage
+          ? _stageLastSelectionBoundsInImage
+          : null;
     }
 
     final bounds = document.layerFrameBounds(_clipIndex, displayedFrame, layer);
     if (bounds == null || bounds.isEmpty) {
-
       if (_playing && cacheMatchesSelection) {
         return _stageLastSelectionBoundsInImage;
       }

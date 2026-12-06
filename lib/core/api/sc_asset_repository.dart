@@ -24,7 +24,11 @@ class ScFingerprintFile {
 }
 
 class ScFingerprint {
-  ScFingerprint({required this.sha, required this.version, required this.files});
+  ScFingerprint({
+    required this.sha,
+    required this.version,
+    required this.files,
+  });
 
   final String sha;
   final String version;
@@ -111,7 +115,9 @@ class ScAssetDownloader {
     }
 
     for (final base in contentUrls) {
-      final cleanBase = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+      final cleanBase = base.endsWith('/')
+          ? base.substring(0, base.length - 1)
+          : base;
       final uri = Uri.parse('$cleanBase/$contentHash/${item.file}');
       try {
         final res = await client.get(uri);
@@ -133,10 +139,13 @@ class ScAssetDownloader {
       jsonEncode({
         'sha': fingerprint.sha,
         'version': fingerprint.version,
-        'files': fingerprint.files.map((e) => {'file': e.file, 'sha': e.sha}).toList(),
+        'files': fingerprint.files
+            .map((e) => {'file': e.file, 'sha': e.sha})
+            .toList(),
       }),
     );
-    await File(p.join(outputDir, 'version.number')).writeAsString(fingerprint.version);
+    await File(p.join(outputDir, 'version.number'))
+        .writeAsString(fingerprint.version);
   }
 
   static String _sha1Hex(Uint8List bytes) => _Sha1.hash(bytes);
@@ -157,12 +166,17 @@ class _Sha1 {
     buf.add(lenData.buffer.asUint8List());
     final data = buf.toBytes();
 
-    int h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+    int h0 = 0x67452301,
+        h1 = 0xEFCDAB89,
+        h2 = 0x98BADCFE,
+        h3 = 0x10325476,
+        h4 = 0xC3D2E1F0;
     final w = List<int>.filled(80, 0);
     for (var i = 0; i < data.length; i += 64) {
       for (var j = 0; j < 16; j++) {
         final idx = i + j * 4;
-        w[j] = ((data[idx] & 0xFF) << 24) |
+        w[j] =
+            ((data[idx] & 0xFF) << 24) |
             ((data[idx + 1] & 0xFF) << 16) |
             ((data[idx + 2] & 0xFF) << 8) |
             (data[idx + 3] & 0xFF);
@@ -199,14 +213,21 @@ class _Sha1 {
       h3 = (h3 + d) & 0xFFFFFFFF;
       h4 = (h4 + e) & 0xFFFFFFFF;
     }
-    return [h0, h1, h2, h3, h4].map((v) => v.toRadixString(16).padLeft(8, '0')).join();
+    return [
+      h0,
+      h1,
+      h2,
+      h3,
+      h4,
+    ].map((v) => v.toRadixString(16).padLeft(8, '0')).join();
   }
 
   static int _rotl(int v, int n) => ((v << n) & 0xFFFFFFFF) | (v >>> (32 - n));
 }
 
 class ScAssetRepository {
-  ScAssetRepository({http.Client? httpClient}) : _http = httpClient ?? http.Client();
+  ScAssetRepository({http.Client? httpClient})
+    : _http = httpClient ?? http.Client();
 
   final http.Client _http;
   ScFingerprint? _fingerprint;
@@ -225,9 +246,11 @@ class ScAssetRepository {
     final fp = ScFingerprint.fromJson(hello.fingerprintJson);
     _fingerprint = fp;
     _contentHash = fp.sha;
-    _contentUrls = [hello.contentUrl, hello.assetsUrl, hello.assetsUrl2]
-        .where((u) => u.isNotEmpty)
-        .toList();
+    _contentUrls = [
+      hello.contentUrl,
+      hello.assetsUrl,
+      hello.assetsUrl2,
+    ].where((u) => u.isNotEmpty).toList();
     return fp;
   }
 
@@ -241,7 +264,9 @@ class ScAssetRepository {
     final hash = _contentHash.isNotEmpty ? _contentHash : fp.sha;
 
     for (final base in urls) {
-      final cleanBase = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+      final cleanBase = base.endsWith('/')
+          ? base.substring(0, base.length - 1)
+          : base;
       final uri = Uri.parse('$cleanBase/$hash/$filePath');
       try {
         final res = await _http.get(uri);

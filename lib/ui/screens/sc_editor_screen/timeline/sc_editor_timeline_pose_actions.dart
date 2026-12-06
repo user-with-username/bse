@@ -4,27 +4,45 @@ mixin _ScEditorTimelinePoseActionsMixin on _ScEditorScreenStateBase {
   @override
   void _ensureLayerVisibleAtFrame(int layerIndex, int frameIndex) {
     final document = _document;
-    if (document == null || layerIndex < 0 || layerIndex >= _layers.length ||
-        frameIndex < 0 || frameIndex >= document.currentFrameCount(_clipIndex)) {
+    if (document == null ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length ||
+        frameIndex < 0 ||
+        frameIndex >= document.currentFrameCount(_clipIndex)) {
       return;
     }
     final visible = document.isLayerVisible(_clipIndex, frameIndex, layerIndex);
-    final hasTransform = document.layerTransform(_clipIndex, frameIndex, layerIndex) != null;
+    final hasTransform =
+        document.layerTransform(_clipIndex, frameIndex, layerIndex) != null;
     if (visible && hasTransform) return;
 
     ScTransform? inheritedTransform;
     var inheritedAlpha = 100.0;
     for (var frame = frameIndex - 1; frame >= 0; frame--) {
       if (!document.isLayerVisible(_clipIndex, frame, layerIndex)) continue;
-      inheritedTransform = document.layerTransform(_clipIndex, frame, layerIndex);
-      inheritedAlpha = document.layerAlpha(_clipIndex, frame, layerIndex) ?? 100.0;
+      inheritedTransform = document.layerTransform(
+        _clipIndex,
+        frame,
+        layerIndex,
+      );
+      inheritedAlpha =
+          document.layerAlpha(_clipIndex, frame, layerIndex) ?? 100.0;
       if (inheritedTransform != null) break;
     }
     if (inheritedTransform == null) {
-      for (var frame = frameIndex + 1; frame < document.currentFrameCount(_clipIndex); frame++) {
+      for (
+        var frame = frameIndex + 1;
+        frame < document.currentFrameCount(_clipIndex);
+        frame++
+      ) {
         if (!document.isLayerVisible(_clipIndex, frame, layerIndex)) continue;
-        inheritedTransform = document.layerTransform(_clipIndex, frame, layerIndex);
-        inheritedAlpha = document.layerAlpha(_clipIndex, frame, layerIndex) ?? 100.0;
+        inheritedTransform = document.layerTransform(
+          _clipIndex,
+          frame,
+          layerIndex,
+        );
+        inheritedAlpha =
+            document.layerAlpha(_clipIndex, frame, layerIndex) ?? 100.0;
         if (inheritedTransform != null) break;
       }
     }
@@ -39,7 +57,12 @@ mixin _ScEditorTimelinePoseActionsMixin on _ScEditorScreenStateBase {
         layerIndex,
         inheritedTransform ?? ScTransform.identity(),
       );
-      document.setLayerAlpha(_clipIndex, frameIndex, layerIndex, inheritedAlpha);
+      document.setLayerAlpha(
+        _clipIndex,
+        frameIndex,
+        layerIndex,
+        inheritedAlpha,
+      );
     }
   }
 
@@ -47,10 +70,13 @@ mixin _ScEditorTimelinePoseActionsMixin on _ScEditorScreenStateBase {
   Future<void> _addAnimationPose() async {
     final document = _document;
     final layerIndex = _selectedLayer;
-    if (document == null || layerIndex == null || layerIndex < 0 || layerIndex >= _layers.length) return;
+    if (document == null ||
+        layerIndex == null ||
+        layerIndex < 0 ||
+        layerIndex >= _layers.length)
+      return;
     if (_playing) _stopPlayback();
     try {
-
       if (_animationStartFrame == null ||
           _animationEndFrame != null ||
           _animationStartFrame != _frameIndex) {
@@ -82,10 +108,14 @@ mixin _ScEditorTimelinePoseActionsMixin on _ScEditorScreenStateBase {
         _frameIndex = nextFrame;
         _selectedLayer = layerIndex;
         _transform = document.layerTransform(_clipIndex, nextFrame, layerIndex);
-        _alpha = document.layerAlpha(_clipIndex, nextFrame, layerIndex) ?? 100.0;
+        _alpha =
+            document.layerAlpha(_clipIndex, nextFrame, layerIndex) ?? 100.0;
       });
       await _renderStage(maxDimension: 2048);
-      if (mounted) showEditorSnackBar(tr('sc_animationPoseAdded', args: [(nextFrame + 1).toString()]));
+      if (mounted)
+        showEditorSnackBar(
+          tr('sc_animationPoseAdded', args: [(nextFrame + 1).toString()]),
+        );
     } catch (e) {
       if (mounted) showEditorSnackBar(_localizedError(e), isError: true);
     }
@@ -96,7 +126,10 @@ mixin _ScEditorTimelinePoseActionsMixin on _ScEditorScreenStateBase {
     final document = _document;
     if (document == null || document.movieClips.isEmpty) return;
     _dockFrameLabelController ??= TextEditingController();
-    _dockFrameLabelController!.text = document.frameLabel(_clipIndex, _frameIndex);
+    _dockFrameLabelController!.text = document.frameLabel(
+      _clipIndex,
+      _frameIndex,
+    );
     _animationStudioOpen = false;
     final opening = _activeDockPanel != 'timeline';
     _setActiveDockPanel(opening ? 'timeline' : null);

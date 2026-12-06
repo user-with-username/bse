@@ -255,7 +255,8 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
     }
     final now = DateTime.now();
     final previous = _lastSystemBackAt;
-    if (previous == null || now.difference(previous) > const Duration(seconds: 2)) {
+    if (previous == null ||
+        now.difference(previous) > const Duration(seconds: 2)) {
       _lastSystemBackAt = now;
       showEditorSnackBar(tr('editor_backAgainToClose'));
       return;
@@ -593,109 +594,109 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
         if (!didPop) unawaited(_handleSystemBack());
       },
       child: Scaffold(
-      backgroundColor: widget.theme.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.fastOutSlowIn,
-              height: _headerVisibilityManagerInstance.isHeaderVisible
-                  ? 64.0
-                  : 0.0,
-              child: ClipRect(
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: _headerVisibilityManagerInstance.isHeaderVisible
-                      ? 1.0
-                      : 0.0,
-                  child: Container(
-                    height: 64.0,
-                    color: widget.theme.bg,
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    alignment: Alignment.center,
-                    child: CsvEditorUIBuilder.buildTopBar(
-                      fileName: widget.fileName,
-                      isLoading: isLoading,
-                      visibleRowCount: _layout.visibleData.length,
-                      selectedCellCount:
-                          _selection.hasSelection &&
-                              _selection.start != null &&
-                              _selection.end != null
-                          ? _selection.selectedCellCount(
-                              _columns.activeColumnOrder,
-                            )
-                          : 0,
-                      isSearchFieldVisible: _isSearchFieldVisible,
-                      searchTextController: _searchTextFieldController,
-                      searchFocusNode: _searchFocusNode,
-                      searchController: _searchController,
-                      theme: widget.theme,
-                      language: widget.language,
-                      onSearchChanged: (value) {
-                        _searchManagerInstance.performSearch(
-                          value,
-                          _layout.visibleData,
-                        );
-                      },
-                      onToggleSearch: _toggleSearch,
-                      onSave: save,
-                      onShowColumnSettings: () {
-                        final List<String> headers =
-                            _dataManagerInstance.rawCsvData.isNotEmpty
-                            ? List<String>.from(
-                                _dataManagerInstance.rawCsvData.first,
+        backgroundColor: widget.theme.bg,
+        body: SafeArea(
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.fastOutSlowIn,
+                height: _headerVisibilityManagerInstance.isHeaderVisible
+                    ? 64.0
+                    : 0.0,
+                child: ClipRect(
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: _headerVisibilityManagerInstance.isHeaderVisible
+                        ? 1.0
+                        : 0.0,
+                    child: Container(
+                      height: 64.0,
+                      color: widget.theme.bg,
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      alignment: Alignment.center,
+                      child: CsvEditorUIBuilder.buildTopBar(
+                        fileName: widget.fileName,
+                        isLoading: isLoading,
+                        visibleRowCount: _layout.visibleData.length,
+                        selectedCellCount:
+                            _selection.hasSelection &&
+                                _selection.start != null &&
+                                _selection.end != null
+                            ? _selection.selectedCellCount(
+                                _columns.activeColumnOrder,
                               )
-                            : <String>[];
-                        showCsvColumnSettingsSheet(
-                          context: context,
-                          columns: _columns,
-                          headers: headers,
-                          theme: widget.theme,
-                          language: widget.language,
-                          onChanged: _dataManagerInstance.updateVisibleData,
-                        );
-                      },
-                      onClose: _requestEditorClose,
+                            : 0,
+                        isSearchFieldVisible: _isSearchFieldVisible,
+                        searchTextController: _searchTextFieldController,
+                        searchFocusNode: _searchFocusNode,
+                        searchController: _searchController,
+                        theme: widget.theme,
+                        language: widget.language,
+                        onSearchChanged: (value) {
+                          _searchManagerInstance.performSearch(
+                            value,
+                            _layout.visibleData,
+                          );
+                        },
+                        onToggleSearch: _toggleSearch,
+                        onSave: save,
+                        onShowColumnSettings: () {
+                          final List<String> headers =
+                              _dataManagerInstance.rawCsvData.isNotEmpty
+                              ? List<String>.from(
+                                  _dataManagerInstance.rawCsvData.first,
+                                )
+                              : <String>[];
+                          showCsvColumnSettingsSheet(
+                            context: context,
+                            columns: _columns,
+                            headers: headers,
+                            theme: widget.theme,
+                            language: widget.language,
+                            onChanged: _dataManagerInstance.updateVisibleData,
+                          );
+                        },
+                        onClose: _requestEditorClose,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: CsvEditorUIBuilder.buildBody(
-                isLoading: isLoading,
-                errorMessage: errorMessage,
-                visibleData: _layout.visibleData,
-                layout: _layout,
-                columns: _columns,
-                collapse: _collapse,
-                selection: _selection,
-                cellEditor: _cellEditorManagerInstance,
-                searchController: _searchController,
-                searchManager: _searchManagerInstance,
-                transformationController: _transformationController,
-                tableKey: _tableKey,
-                textPainterCache: _textPainterCache,
-                theme: widget.theme,
-                language: widget.language,
-                onTapUp: _handleTableTap,
-                onLongPressStart: _handleLongPressStart,
-                onLongPressMoveUpdate: _handleLongPressMoveUpdate,
-                onLongPressEnd: _handleLongPressEnd,
-                onInteractionStart: _onInteractionStart,
-                onInteractionUpdate: _onInteractionUpdate,
-                onInteractionEnd: _onInteractionEnd,
-                activeEdit: activeEdit,
-                cellEditTextController:
-                    _cellEditorManagerInstance.textController,
-                cellEditFocusNode: _cellEditorManagerInstance.focusNode,
-                onCellEditSubmitted: _cellEditorManagerInstance.commitEditing,
+              Expanded(
+                child: CsvEditorUIBuilder.buildBody(
+                  isLoading: isLoading,
+                  errorMessage: errorMessage,
+                  visibleData: _layout.visibleData,
+                  layout: _layout,
+                  columns: _columns,
+                  collapse: _collapse,
+                  selection: _selection,
+                  cellEditor: _cellEditorManagerInstance,
+                  searchController: _searchController,
+                  searchManager: _searchManagerInstance,
+                  transformationController: _transformationController,
+                  tableKey: _tableKey,
+                  textPainterCache: _textPainterCache,
+                  theme: widget.theme,
+                  language: widget.language,
+                  onTapUp: _handleTableTap,
+                  onLongPressStart: _handleLongPressStart,
+                  onLongPressMoveUpdate: _handleLongPressMoveUpdate,
+                  onLongPressEnd: _handleLongPressEnd,
+                  onInteractionStart: _onInteractionStart,
+                  onInteractionUpdate: _onInteractionUpdate,
+                  onInteractionEnd: _onInteractionEnd,
+                  activeEdit: activeEdit,
+                  cellEditTextController:
+                      _cellEditorManagerInstance.textController,
+                  cellEditFocusNode: _cellEditorManagerInstance.focusNode,
+                  onCellEditSubmitted: _cellEditorManagerInstance.commitEditing,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

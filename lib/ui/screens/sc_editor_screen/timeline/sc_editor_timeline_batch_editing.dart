@@ -14,7 +14,11 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
   }
 
   @override
-  void _deleteFrameIndices(ScFlashDocument document, int clip, List<int> indices) {
+  void _deleteFrameIndices(
+    ScFlashDocument document,
+    int clip,
+    List<int> indices,
+  ) {
     for (final index in indices.reversed) {
       if (document.currentFrameCount(clip) <= 1) break;
       document.deleteFrame(clip, index);
@@ -27,7 +31,11 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
     return marker >= insertAt ? marker + count : marker;
   }
 
-  int? _shiftMarkerForDelete(int? marker, List<int> deleted, int remainingCount) {
+  int? _shiftMarkerForDelete(
+    int? marker,
+    List<int> deleted,
+    int remainingCount,
+  ) {
     if (marker == null) return null;
     if (deleted.contains(marker)) return null;
     final shift = deleted.where((index) => index < marker).length;
@@ -48,8 +56,16 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
     final beforeEnd = _animationEndFrame;
     try {
       _insertFrameSnapshots(document, clip, insertAt, sourceSnapshots);
-      final afterStart = _shiftMarkerForInsert(beforeStart, insertAt, sourceSnapshots.length);
-      final afterEnd = _shiftMarkerForInsert(beforeEnd, insertAt, sourceSnapshots.length);
+      final afterStart = _shiftMarkerForInsert(
+        beforeStart,
+        insertAt,
+        sourceSnapshots.length,
+      );
+      final afterEnd = _shiftMarkerForInsert(
+        beforeEnd,
+        insertAt,
+        sourceSnapshots.length,
+      );
       final insertedIndices = List<int>.generate(
         sourceSnapshots.length,
         (index) => insertAt + index,
@@ -61,8 +77,11 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
         _selectedTimelineFrames
           ..clear()
           ..addAll(insertedIndices);
-        _frameSelectionAnchor = insertedIndices.isEmpty ? null : insertedIndices.first;
+        _frameSelectionAnchor = insertedIndices.isEmpty
+            ? null
+            : insertedIndices.first;
       }
+
       _pushEditorHistory(
         tr('sc_duplicateSelectedFrames'),
         undo: () {
@@ -72,7 +91,9 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
           _selectedTimelineFrames
             ..clear()
             ..addAll(sourceIndices);
-          _frameSelectionAnchor = sourceIndices.isEmpty ? null : sourceIndices.first;
+          _frameSelectionAnchor = sourceIndices.isEmpty
+              ? null
+              : sourceIndices.first;
         },
         redo: () {
           _insertFrameSnapshots(document, clip, insertAt, sourceSnapshots);
@@ -85,7 +106,9 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
         _frameIndex = insertedIndices.first;
       });
       _refreshAfterTimelineEdit(frame: insertedIndices.first);
-      showEditorSnackBar(tr('sc_framesDuplicated', args: [insertedIndices.length.toString()]));
+      showEditorSnackBar(
+        tr('sc_framesDuplicated', args: [insertedIndices.length.toString()]),
+      );
     } catch (e) {
       showEditorSnackBar(_localizedError(e), isError: true);
       _refreshAfterTimelineEdit(frame: _frameIndex);
@@ -110,7 +133,11 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
     try {
       _deleteFrameIndices(document, clip, deletable);
       final afterCount = document.currentFrameCount(clip);
-      final afterStart = _shiftMarkerForDelete(beforeStart, deletable, afterCount);
+      final afterStart = _shiftMarkerForDelete(
+        beforeStart,
+        deletable,
+        afterCount,
+      );
       final afterEnd = _shiftMarkerForDelete(beforeEnd, deletable, afterCount);
       void restoreBeforeSelection() {
         _animationStartFrame = beforeStart;
@@ -120,12 +147,14 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
           ..addAll(deletable);
         _frameSelectionAnchor = deletable.isEmpty ? null : deletable.first;
       }
+
       void restoreAfterSelection() {
         _animationStartFrame = afterStart;
         _animationEndFrame = afterEnd;
         _selectedTimelineFrames.clear();
         _frameSelectionAnchor = null;
       }
+
       _pushEditorHistory(
         tr('sc_deleteSelectedFrames'),
         undo: () {
@@ -142,7 +171,9 @@ mixin _ScEditorTimelineBatchEditingMixin on _ScEditorScreenStateBase {
       setState(restoreAfterSelection);
       final nextFrame = deletable.first.clamp(0, afterCount - 1).toInt();
       _refreshAfterTimelineEdit(frame: nextFrame);
-      showEditorSnackBar(tr('sc_framesDeleted', args: [deletable.length.toString()]));
+      showEditorSnackBar(
+        tr('sc_framesDeleted', args: [deletable.length.toString()]),
+      );
     } catch (e) {
       showEditorSnackBar(_localizedError(e), isError: true);
       _refreshAfterTimelineEdit(frame: _frameIndex);
