@@ -37,4 +37,5 @@ flutter_launcher_icons:
 flutter:
   assets:
     - shorebird.yaml
+    - assets/fonts/
   uses-material-design: true

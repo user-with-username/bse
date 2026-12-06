@@ -54,3 +54,4 @@ android/.cxx/
 android/app/.cxx/
 native/.deps/
 .vscode
+third_party

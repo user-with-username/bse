@@ -10,6 +10,7 @@ import 'package:bse/core/editor/base_editor.dart';
 import 'package:bse/core/editor/editor_exit_dialog.dart';
 import 'package:bse/core/sc/sc_flash.dart';
 import 'package:bse/core/sc/sc_clip_background_preparer.dart';
+import 'package:bse/core/sc/sc_fonts.dart';
 import 'package:bse/core/storage/content_json_manager.dart';
 import 'package:bse/core/theme/app_theme.dart';
 import 'package:bse/core/storage/workspace_fs.dart';

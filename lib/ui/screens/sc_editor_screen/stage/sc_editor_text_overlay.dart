@@ -64,7 +64,11 @@ class _ScTextFieldOverlayPainter extends CustomPainter {
     Paint? foreground,
   }) {
     final style = TextStyle(
-      fontFamily: field.fontName.trim().isEmpty ? null : field.fontName,
+      fontFamily: ScFonts.resolveFamily(
+        field.fontName,
+        typographyFile: field.typographyFile,
+      ),
+      fontFamilyFallback: ScFonts.fallbackFamilies,
       fontSize: fontSize,
       fontWeight: field.isBold ? FontWeight.w700 : FontWeight.w400,
       fontStyle: field.isItalic ? FontStyle.italic : FontStyle.normal,

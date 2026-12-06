@@ -196,13 +196,38 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
         ),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: TextFormField(
-            key: ValueKey('text-font-${field.id}-${field.fontName}'),
-            initialValue: field.fontName,
-            style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
-            decoration: decoration(tr('sc_fontName')),
-            onFieldSubmitted: (value) => unawaited(_updateSelectedTextFieldString(field.id, 1, value)),
-          )),
+          Expanded(child: Builder(builder: (context) {
+            final bundledFont = ScFonts.familyFor(
+              field.fontName,
+              typographyFile: field.typographyFile,
+            );
+            final currentFont = bundledFont ?? (field.fontName.trim().isEmpty ? null : field.fontName.trim());
+            final fonts = <String>{
+              ...ScFonts.families,
+              ?currentFont,
+            }.toList(growable: false);
+            return DropdownButtonFormField<String>(
+              key: ValueKey('text-font-${field.id}-${field.fontName}'),
+              initialValue: currentFont,
+              isExpanded: true,
+              dropdownColor: widget.theme.surface,
+              iconEnabledColor: widget.theme.textSecondary,
+              style: TextStyle(color: widget.theme.textPrimary, fontSize: 11),
+              decoration: decoration(tr('sc_fontName')),
+              items: [
+                for (final font in fonts)
+                  DropdownMenuItem<String>(
+                    value: font,
+                    child: Text(font, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  unawaited(_updateSelectedTextFieldString(field.id, 1, value));
+                }
+              },
+            );
+          })),
           const SizedBox(width: 8),
           Expanded(child: TextFormField(
             key: ValueKey('text-typography-${field.id}-${field.typographyFile}'),
