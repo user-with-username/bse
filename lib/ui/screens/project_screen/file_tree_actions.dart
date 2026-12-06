@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/theme/app_theme.dart';
 
-enum FileTreeAction {
-  importFiles,
-  createFile,
-  createFolder,
-  replaceFile,
-}
+enum FileTreeAction { importFiles, createFile, createFolder, replaceFile }
 
 Future<FileTreeAction?> showFileTreeActionsSheet({
   required BuildContext context,
