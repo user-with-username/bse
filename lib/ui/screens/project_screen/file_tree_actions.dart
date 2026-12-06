@@ -25,12 +25,14 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
     sheetAnimationStyle: AnimationStyle.noAnimation,
     builder: (sheetContext) {
       final actions =
-          <({
-            FileTreeAction action,
-            IconData icon,
-            String label,
-            bool destructive,
-          })>[
+          <
+            ({
+              FileTreeAction action,
+              IconData icon,
+              String label,
+              bool destructive,
+            })
+          >[
             if (isFile)
               (
                 action: FileTreeAction.replaceFile,
@@ -175,11 +177,7 @@ Future<bool> confirmFileTreeDelete({
           language,
           args: [name],
         ),
-        style: TextStyle(
-          color: theme.textSecondary,
-          fontSize: 13,
-          height: 1.4,
-        ),
+        style: TextStyle(color: theme.textSecondary, fontSize: 13, height: 1.4),
       ),
       actions: [
         TextButton(

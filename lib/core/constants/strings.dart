@@ -487,8 +487,7 @@ abstract class AppStrings {
           'Папка «{0}» и её содержимое будут удалены из проекта.',
       'treeDeleted': 'Удалено: {0}',
       'treeDeleteFailed': 'Не удалось удалить',
-      'treeDeleteRemoteBlocked':
-          'Нельзя удалить файл из удалённого проекта. Удаление доступно только для файлов, добавленных или отредактированных вами.',
+      'treeDeleteRemoteBlocked': 'Нельзя удалить файл из удалённого проекта. Удаление доступно только для файлов, добавленных или отредактированных вами.',
       'projectExitHint': 'Нажми «назад» ещё раз, чтобы выйти',
     },
     AppLanguage.en: {
@@ -978,8 +977,7 @@ abstract class AppStrings {
           'Folder "{0}" and its contents will be removed from the project.',
       'treeDeleted': 'Deleted: {0}',
       'treeDeleteFailed': 'Could not delete',
-      'treeDeleteRemoteBlocked':
-          'You cannot delete files from the remote project. Deletion is available only for files you added or edited yourself.',
+      'treeDeleteRemoteBlocked': 'You cannot delete files from the remote project. Deletion is available only for files you added or edited yourself.',
       'projectExitHint': 'Press back again to exit',
     },
   };

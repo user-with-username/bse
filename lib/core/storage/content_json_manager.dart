@@ -169,12 +169,7 @@ class ContentJsonManager {
     final directories = <String>[];
     final resourceRootUri = await resolveResourceRootDirectoryUri();
     if (resourceRootUri == null) return false;
-    await _collectResourceEntries(
-      resourceRootUri,
-      '',
-      files,
-      directories,
-    );
+    await _collectResourceEntries(resourceRootUri, '', files, directories);
     if (directories.contains(relativePath)) return true;
     if (files.contains(relativePath)) return true;
     final prefix = '$relativePath/';
@@ -189,12 +184,7 @@ class ContentJsonManager {
     if (resourceRootUri == null) {
       return (files: files, directories: directories);
     }
-    await _collectResourceEntries(
-      resourceRootUri,
-      '',
-      files,
-      directories,
-    );
+    await _collectResourceEntries(resourceRootUri, '', files, directories);
     return (files: files, directories: directories);
   }
 

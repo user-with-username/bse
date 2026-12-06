@@ -271,9 +271,7 @@ class _ProjectScreenState extends State<ProjectScreen>
     );
     if (!confirmed || !mounted) return;
 
-    final isLocal = await _contentManager.isLocalResourcePath(
-      node.fullPath,
-    );
+    final isLocal = await _contentManager.isLocalResourcePath(node.fullPath);
     if (!isLocal) {
       if (!mounted) return;
       _showMessage(
@@ -291,11 +289,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       await _refreshTreeAfterMutation(_parentPath(node.fullPath));
       if (!mounted) return;
       _showMessage(
-        AppStrings.get(
-          'treeDeleted',
-          widget.language,
-          args: [node.name],
-        ),
+        AppStrings.get('treeDeleted', widget.language, args: [node.name]),
       );
     } catch (e) {
       debugPrint('Cannot delete ${node.fullPath}: $e');
@@ -349,11 +343,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       );
     } else if (failed.isEmpty) {
       _showMessage(
-        AppStrings.get(
-          'treeImported',
-          widget.language,
-          args: ['$imported'],
-        ),
+        AppStrings.get('treeImported', widget.language, args: ['$imported']),
       );
     } else {
       _showMessage(
@@ -388,11 +378,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       await _refreshTreeAfterMutation(_parentPath(node.fullPath));
       if (!mounted) return;
       _showMessage(
-        AppStrings.get(
-          'treeReplaced',
-          widget.language,
-          args: [node.name],
-        ),
+        AppStrings.get('treeReplaced', widget.language, args: [node.name]),
       );
     } catch (e) {
       debugPrint('Cannot replace ${node.name}: $e');
@@ -424,11 +410,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       await _refreshTreeAfterMutation(folderPath);
       if (!mounted) return;
       _showMessage(
-        AppStrings.get(
-          'treeFileCreated',
-          widget.language,
-          args: [name],
-        ),
+        AppStrings.get('treeFileCreated', widget.language, args: [name]),
       );
     } catch (e) {
       debugPrint('Cannot create file $name: $e');
@@ -457,11 +439,7 @@ class _ProjectScreenState extends State<ProjectScreen>
       await _refreshTreeAfterMutation(folderPath);
       if (!mounted) return;
       _showMessage(
-        AppStrings.get(
-          'treeFolderCreated',
-          widget.language,
-          args: [name],
-        ),
+        AppStrings.get('treeFolderCreated', widget.language, args: [name]),
       );
     } catch (e) {
       debugPrint('Cannot create folder $name: $e');
@@ -834,10 +812,7 @@ class _ProjectScreenState extends State<ProjectScreen>
                         ? Center(
                             child: Text(
                               _searchManager.isSearching
-                                  ? AppStrings.get(
-                                      'noResults',
-                                      widget.language,
-                                    )
+                                  ? AppStrings.get('noResults', widget.language)
                                   : AppStrings.get(
                                       'selectApkHint',
                                       widget.language,

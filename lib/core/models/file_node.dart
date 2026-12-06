@@ -28,7 +28,9 @@ class FileNode {
       String currentPath = '';
       for (int i = 0; i < parts.length; i++) {
         if (!includeLast && i == parts.length - 1) break;
-        currentPath = currentPath.isEmpty ? parts[i] : '$currentPath/${parts[i]}';
+        currentPath = currentPath.isEmpty
+            ? parts[i]
+            : '$currentPath/${parts[i]}';
         directorySet.add(currentPath);
       }
     }
