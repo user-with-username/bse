@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/api/api_client.dart';
 import '../../../core/constants/strings.dart';
 import '../../../core/storage/workspace_manager.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/version_utils.dart';
 
 import 'custom_text_field.dart';
 import 'dialog_header.dart';
 import 'submit_button.dart';
-import 'version_dropdown.dart';
 
 class NewProjectDialog extends StatefulWidget {
   final AppTheme theme;
@@ -32,55 +29,32 @@ class NewProjectDialog extends StatefulWidget {
 class _NewProjectDialogState extends State<NewProjectDialog> {
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
+  final _authorController = TextEditingController();
   final _nameFocus = FocusNode();
   final _descFocus = FocusNode();
+  final _authorFocus = FocusNode();
 
-  final _dropdownKey = GlobalKey<VersionDropdownState>();
-
-  late String _selectedVersion;
-  List<String> _versions = [];
-
-  bool _isLoadingVersions = true;
   bool _isLoading = false;
 
   String? _nameErrorText;
   String? _descErrorText;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedVersion = AppStrings.get("latestVersion", widget.language);
-    _loadVersions();
-  }
+  String? _authorErrorText;
 
   @override
   void dispose() {
     _nameController.dispose();
     _descController.dispose();
+    _authorController.dispose();
     _nameFocus.dispose();
     _descFocus.dispose();
+    _authorFocus.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadVersions() async {
-    final fetchedVersions = await ApiClient.fetchGameVersions();
-    if (!mounted) return;
-
-    setState(() {
-      _versions = [
-        AppStrings.get("latestVersion", widget.language),
-        ...fetchedVersions,
-      ];
-      if (_versions.isNotEmpty && !_versions.contains(_selectedVersion)) {
-        _selectedVersion = _versions.first;
-      }
-      _isLoadingVersions = false;
-    });
   }
 
   Future<void> _createProject() async {
     final name = _nameController.text.trim();
     final description = _descController.text.trim();
+    final author = _authorController.text.trim();
 
     setState(() {
       _nameErrorText = name.isEmpty
@@ -89,39 +63,30 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
       _descErrorText = description.isEmpty
           ? AppStrings.get('descriptionRequired', widget.language)
           : null;
+      _authorErrorText = author.isEmpty
+          ? AppStrings.get('authorRequired', widget.language)
+          : null;
     });
 
-    if (_nameErrorText != null || _descErrorText != null) return;
+    if (_nameErrorText != null ||
+        _descErrorText != null ||
+        _authorErrorText != null) {
+      return;
+    }
 
     setState(() => _isLoading = true);
 
     try {
-      final latestKeyword = AppStrings.get("latestVersion", widget.language);
-      String versionToSave = _selectedVersion;
-
-      if (_selectedVersion == latestKeyword) {
-        final actualApiVersions = _versions
-            .where((v) => v != latestKeyword)
-            .toList();
-        versionToSave = actualApiVersions.isNotEmpty
-            ? actualApiVersions.first
-            : 'unknow version';
-      }
-
-      final truncatedVersion = VersionUtils.truncateToMajor(versionToSave);
-
       await WorkspaceManager.createProject(
         name,
         description: description,
-        gameVersion: truncatedVersion,
+        author: author,
       );
 
       if (!mounted) return;
 
       Navigator.of(context).pop();
-
       widget.onProjectCreated();
-
       widget.onProjectOpened(name);
     } catch (e) {
       if (!mounted) return;
@@ -134,7 +99,6 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
 
   void _unfocusAll() {
     FocusScope.of(context).unfocus();
-    _dropdownKey.currentState?.closeDropdown();
   }
 
   @override
@@ -176,18 +140,18 @@ class _NewProjectDialogState extends State<NewProjectDialog> {
                   errorText: _descErrorText,
                   isLoading: _isLoading,
                   maxLines: 2,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
+                  onSubmitted: () => _authorFocus.requestFocus(),
                 ),
                 const SizedBox(height: 16),
-                VersionDropdown(
-                  key: _dropdownKey,
+                CustomTextField(
+                  controller: _authorController,
+                  focusNode: _authorFocus,
                   theme: widget.theme,
-                  language: widget.language,
-                  versions: _versions,
-                  selectedVersion: _selectedVersion,
-                  isLoadingVersions: _isLoadingVersions,
-                  isEnabled: !_isLoading,
-                  onChanged: (version) => _selectedVersion = version,
+                  label: AppStrings.get('projectAuthor', widget.language),
+                  errorText: _authorErrorText,
+                  isLoading: _isLoading,
+                  textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: 24),
                 SubmitButton(

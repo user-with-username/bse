@@ -1,4 +1,4 @@
-import 'package:bse/ui/screens/project_screen/project_screen.dart';
+﻿import 'package:bse/ui/screens/project_screen/project_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/storage/workspace_manager.dart';
@@ -218,7 +218,6 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   void _navigateToProject(String name) async {
     final projectDir = await WorkspaceManager.getProjectPath(name);
-    final version = await WorkspaceManager.getProjectVersion(name);
 
     if (!mounted) return;
 
@@ -228,7 +227,6 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         reverseTransitionDuration: const Duration(milliseconds: 350),
         pageBuilder: (context, animation, secondaryAnimation) => ProjectScreen(
           projectName: name,
-          projectVersion: version ?? 'unknown version',
           projectDir: projectDir ?? '',
           theme: _state.theme,
           language: _state.language,

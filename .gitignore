@@ -53,3 +53,4 @@ android/.kotlin/
 android/.cxx/
 android/app/.cxx/
 native/.deps/
+.vscode

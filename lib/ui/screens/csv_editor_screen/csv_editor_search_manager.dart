@@ -96,9 +96,9 @@ class CsvSearchManager {
     }
 
     transformationController.value = Matrix4.identity()
-      // ignore: deprecated_member_use
+
       ..translate(targetTx, targetTy)
-      // ignore: deprecated_member_use
+
       ..scale(currentScale);
   }
 

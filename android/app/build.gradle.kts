@@ -60,4 +60,5 @@ flutter {
 
 dependencies {
     implementation("androidx.documentfile:documentfile:1.1.0")
+    implementation("androidx.work:work-runtime-ktx:2.11.2")
 }

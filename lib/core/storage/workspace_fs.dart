@@ -1,4 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
+
+class WorkspaceStreamingUnavailableException implements Exception {
+  final int fileSizeBytes;
+
+  const WorkspaceStreamingUnavailableException(this.fileSizeBytes);
+}
 
 class FsEntry {
   final String uri;
@@ -56,5 +64,39 @@ class WorkspaceFs {
       'name': name,
       'data': data,
     });
+  }
+
+  Future<void> readFile(String parent, String name, String targetPath) async {
+    await _channel.invokeMethod('readFile', {
+      'parent': parent,
+      'name': name,
+      'targetPath': targetPath,
+    });
+  }
+
+  Future<void> writeFile(String parent, String name, String localPath) async {
+    Future<void> legacyFallback() async {
+      final source = File(localPath);
+      final length = await source.length();
+
+      const legacyTransferLimit = 4 * 1024 * 1024;
+      if (length > legacyTransferLimit) {
+        throw WorkspaceStreamingUnavailableException(length);
+      }
+      await write(parent, name, await source.readAsBytes());
+    }
+
+    try {
+      await _channel.invokeMethod('writeFile', {
+        'parent': parent,
+        'name': name,
+        'sourcePath': localPath,
+      });
+    } on MissingPluginException {
+      await legacyFallback();
+    } on PlatformException catch (error) {
+      if (error.code != 'not_implemented' && error.code != 'notImplemented') rethrow;
+      await legacyFallback();
+    }
   }
 }

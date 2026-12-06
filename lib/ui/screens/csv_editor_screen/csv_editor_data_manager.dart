@@ -20,9 +20,24 @@ class CsvDataManager {
 
   List<List<String>> rawCsvData = [];
   List<List<String>> originalCsvData = [];
+  List<List<String>> savedCsvData = [];
   CsvDelta existingDelta = CsvDelta();
   final Map<int, String> rowNameMap = {};
   final Map<int, String> colNameMap = {};
+  List<String> columnTypes = [];
+
+  bool get hasUnsavedChanges {
+    if (rawCsvData.length != savedCsvData.length) return true;
+    for (var rowIndex = 0; rowIndex < rawCsvData.length; rowIndex++) {
+      final currentRow = rawCsvData[rowIndex];
+      final originalRow = savedCsvData[rowIndex];
+      if (currentRow.length != originalRow.length) return true;
+      for (var columnIndex = 0; columnIndex < currentRow.length; columnIndex++) {
+        if (currentRow[columnIndex] != originalRow[columnIndex]) return true;
+      }
+    }
+    return false;
+  }
 
   CsvDataManager({
     required this.filePath,
@@ -62,6 +77,9 @@ class CsvDataManager {
       }
 
       await _loadAndApplyDelta();
+      savedCsvData = rawCsvData
+          .map((row) => List<String>.from(row))
+          .toList();
 
       collapse.recomputeParents(rawCsvData);
       _updateVisibleData();
@@ -83,12 +101,43 @@ class CsvDataManager {
       }
     }
 
-    for (int i = 1; i < rawCsvData.length; i++) {
+    final hasTypeRow = rawCsvData.length > 1 && _isTypeRow(rawCsvData[1]);
+    final firstDataRow = hasTypeRow ? 2 : 1;
+    columnTypes = hasTypeRow ? List<String>.from(rawCsvData[1]) : [];
+
+    String? currentRowName;
+    for (int i = firstDataRow; i < rawCsvData.length; i++) {
       final row = rawCsvData[i];
       if (row.isNotEmpty && row[0].isNotEmpty) {
-        rowNameMap[i - 1] = row[0];
+        currentRowName = row[0];
+      }
+      if (currentRowName != null) {
+        rowNameMap[i] = currentRowName;
       }
     }
+  }
+
+  bool _isTypeRow(List<String> row) {
+    if (row.isEmpty) return false;
+    final type = _normalizedType(row.first);
+    return const {
+      'string',
+      'int',
+      'boolean',
+      'bool',
+      'stringarray',
+      'intarray',
+      'booleanarray',
+      'boolarray',
+    }.contains(type);
+  }
+
+  String _normalizedType(String value) {
+    var normalized = value.trim();
+    if (normalized.startsWith('ARRAY:')) {
+      normalized = normalized.substring(6).split('|').first;
+    }
+    return normalized.trim().toLowerCase();
   }
 
   Future<void> _loadAndApplyDelta() async {
@@ -103,8 +152,6 @@ class CsvDataManager {
       headers.map((h) => h.toString()).toList(),
       rowNameMap,
     );
-
-    originalCsvData = rawCsvData.map((row) => List<String>.from(row)).toList();
   }
 
   void edit(int visibleRow, int rawColumn, String newValue) {
@@ -117,34 +164,21 @@ class CsvDataManager {
   }
 
   Future<void> save() async {
-    if (rawCsvData.isEmpty) return;
-    await _saveCsv();
-    await _updateDeltaInContentJson();
-    originalCsvData = rawCsvData.map((row) => List<String>.from(row)).toList();
-  }
+    if (rawCsvData.isEmpty || originalCsvData.isEmpty) return;
 
-  Future<void> _saveCsv() async {
-    final StringBuffer sb = StringBuffer();
-    for (var row in rawCsvData) {
-      sb.writeln(row.join(','));
-    }
-    final csvFile = File(filePath);
-    await csvFile.writeAsString(sb.toString());
-  }
-
-  Future<void> _updateDeltaInContentJson() async {
     final tableName = p.basenameWithoutExtension(fullPath);
-    final headers = rawCsvData.isNotEmpty
-        ? List<String>.from(rawCsvData.first)
-        : [];
-
+    final saveSnapshot = rawCsvData
+        .map((row) => List<String>.from(row))
+        .toList();
     existingDelta = await contentManager.computeAndSaveDelta(
       tableName,
-      rawCsvData,
+      saveSnapshot,
       originalCsvData,
-      headers.map((h) => h.toString()).toList(),
+      List<String>.from(originalCsvData.first),
       rowNameMap,
+      columnTypes,
     );
+    savedCsvData = saveSnapshot;
   }
 
   void _updateVisibleData() {

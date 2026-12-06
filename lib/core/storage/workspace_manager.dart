@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'settings_storage.dart';
+import '../api/api_client.dart';
 import 'content_json_manager.dart';
 import 'workspace_fs.dart';
 
@@ -98,21 +99,10 @@ class WorkspaceManager {
     return null;
   }
 
-  static Future<String?> getProjectVersion(String projectName) async {
-    final projectPath = await getProjectPath(projectName);
-    if (projectPath == null) return null;
-    final manager = ContentJsonManager(projectPath, _fs);
-    try {
-      return await manager.getGameVersion();
-    } catch (_) {
-      return null;
-    }
-  }
-
   static Future<void> createProject(
     String name, {
-    String? description,
-    String? gameVersion,
+    required String description,
+    required String author,
   }) async {
     final workspace = workspacePath;
 
@@ -121,21 +111,17 @@ class WorkspaceManager {
     }
 
     final modId = const Uuid().v4();
-
+    final gameVersion = await ApiClient.fetchGameVersion();
     final projectDir = await _fs.mkdir(workspace, modId);
 
     await ContentJsonManager.createMinimalContent(
       projectDir,
       name: name,
       description: description,
+      author: author,
       gameVersion: gameVersion,
-      modId: modId,
       fs: _fs,
     );
-
-    if (gameVersion != null && gameVersion.isNotEmpty) {
-      await SettingsStorage.saveProjectVersion(modId, gameVersion);
-    }
   }
 
   static Future<Map<String, dynamic>?> readModContent(

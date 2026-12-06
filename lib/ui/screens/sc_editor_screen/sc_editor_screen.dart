@@ -1,349 +1,115 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:bse/core/constants/strings.dart';
 import 'package:bse/core/editor/base_editor.dart';
+import 'package:bse/core/editor/editor_exit_dialog.dart';
 import 'package:bse/core/sc/sc_flash.dart';
+import 'package:bse/core/sc/sc_clip_background_preparer.dart';
+import 'package:bse/core/storage/content_json_manager.dart';
 import 'package:bse/core/theme/app_theme.dart';
+import 'package:bse/core/storage/workspace_fs.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart';
 
-class ScEditorScreen extends BaseEditor {
-  const ScEditorScreen({
-    super.key,
-    required super.fileName,
-    required super.filePath,
-    required super.theme,
-    required super.language,
-  });
-
-  @override
-  State<ScEditorScreen> createState() => _ScEditorScreenState();
-}
-
-class _ScEditorScreenState extends BaseEditorState<ScEditorScreen> {
-  ScFlashDocument? _document;
-  String _query = '';
-  final TextEditingController _searchController = TextEditingController();
-  bool _isSearchVisible = false;
-  final Map<int, Future<ui.Image>> _imageCache = {};
-
-  @override
-  Future<void> open() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-    try {
-      final document = await Future(() => ScFlashDocument.open(widget.filePath));
-      if (!mounted) {
-        document.close();
-        return;
-      }
-      setState(() {
-        _document = document;
-        isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        errorMessage = e.toString();
-        isLoading = false;
-      });
-    }
-  }
-
-  @override
-  void edit(EditIntent intent) {}
-
-  @override
-  Future<void> save() async {}
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    _document?.close();
-    super.dispose();
-  }
-
-  List<ScSpriteInfo> get _visibleSprites {
-    final sprites = _document?.sprites ?? const <ScSpriteInfo>[];
-    final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return sprites;
-    return sprites
-        .where((sprite) => sprite.name.toLowerCase().contains(query))
-        .toList();
-  }
-
-  Future<ui.Image> _imageFor(ScSpriteInfo sprite) {
-    return _imageCache.putIfAbsent(
-      sprite.index,
-      () => _document!.decodeSprite(sprite.index),
-    );
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _isSearchVisible = !_isSearchVisible;
-      if (!_isSearchVisible) {
-        _query = '';
-        _searchController.clear();
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final sprites = _visibleSprites;
-    return Scaffold(
-      backgroundColor: widget.theme.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _isSearchVisible
-                          ? TextField(
-                              controller: _searchController,
-                              autofocus: true,
-                              style: TextStyle(
-                                color: widget.theme.textPrimary,
-                                fontSize: 16,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: AppStrings.get(
-                                  'sc_searchHint',
-                                  widget.language,
-                                ),
-                                hintStyle: TextStyle(
-                                  color: widget.theme.textSecondary,
-                                ),
-                                border: InputBorder.none,
-                              ),
-                              onChanged: (value) => setState(() => _query = value),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  widget.fileName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: widget.theme.textPrimary,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isLoading
-                                      ? AppStrings.get(
-                                          'sc_loading',
-                                          widget.language,
-                                        )
-                                      : AppStrings.get(
-                                          'sc_spritesCount',
-                                          widget.language,
-                                          args: ['${sprites.length}'],
-                                        ),
-                                  style: TextStyle(
-                                    color: widget.theme.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        _isSearchVisible ? Icons.close : Icons.search,
-                        color: widget.theme.textSecondary,
-                      ),
-                      onPressed: isLoading ? null : _toggleSearch,
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: widget.theme.textSecondary),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(child: _buildBody(sprites)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(List<ScSpriteInfo> sprites) {
-    if (isLoading) {
-      return Center(
-        child: CircularProgressIndicator(color: widget.theme.textSecondary),
-      );
-    }
-    if (errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            errorMessage!,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: widget.theme.textSecondary),
-          ),
-        ),
-      );
-    }
-    if (sprites.isEmpty) {
-      return Center(
-        child: Text(
-          AppStrings.get('sc_noSprites', widget.language),
-          style: TextStyle(color: widget.theme.textSecondary),
-        ),
-      );
-    }
-
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      physics: const BouncingScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.82,
-      ),
-      itemCount: sprites.length,
-      itemBuilder: (context, index) {
-        final sprite = sprites[index];
-        return _SpriteTile(
-          sprite: sprite,
-          theme: widget.theme,
-          imageFuture: _imageFor(sprite),
-          onTap: () => _openPreview(sprite),
-        );
-      },
-    );
-  }
-
-  void _openPreview(ScSpriteInfo sprite) {
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: widget.theme.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  sprite.name,
-                  style: TextStyle(
-                    color: widget.theme.textPrimary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${sprite.width}×${sprite.height}',
-                  style: TextStyle(color: widget.theme.textSecondary),
-                ),
-                const SizedBox(height: 16),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320, maxHeight: 320),
-                  child: FutureBuilder<ui.Image>(
-                    future: _imageFor(sprite),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) {
-                        return const SizedBox(
-                          height: 120,
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      return RawImage(
-                        image: snapshot.data,
-                        filterQuality: FilterQuality.none,
-                        fit: BoxFit.contain,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _SpriteTile extends StatelessWidget {
-  final ScSpriteInfo sprite;
-  final AppTheme theme;
-  final Future<ui.Image> imageFuture;
-  final VoidCallback onTap;
-
-  const _SpriteTile({
-    required this.sprite,
-    required this.theme,
-    required this.imageFuture,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.border),
-        ),
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          children: [
-            Expanded(
-              child: FutureBuilder<ui.Image>(
-                future: imageFuture,
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    );
-                  }
-                  return ColoredBox(
-                    color: const Color(0x22000000),
-                    child: RawImage(
-                      image: snapshot.data,
-                      filterQuality: FilterQuality.none,
-                      fit: BoxFit.contain,
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              sprite.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: theme.textPrimary, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+part 'animation/sc_editor_animation_studio_actions.dart';
+part 'animation/sc_editor_animation_studio_panel.dart';
+part 'animation/sc_editor_animation_frame_actions.dart';
+part 'animation/sc_editor_animation_pose_selection.dart';
+part 'animation/sc_editor_animation_tween_creation.dart';
+part 'animation/sc_editor_animation_track_state.dart';
+part 'animation/sc_editor_animation_tween_application.dart';
+part 'animation/sc_editor_animation_models.dart';
+part 'animation/sc_editor_easing_curve_painter.dart';
+part 'animation/sc_editor_motion_path_painter.dart';
+part 'animation/sc_editor_animation_panel_chrome.dart';
+part 'animation/sc_editor_animation_controls.dart';
+part 'animation/sc_editor_animation_curve_editors.dart';
+part 'animation/sc_editor_animation_pose_markers.dart';
+part 'animation/sc_editor_animation_keyframe_tracks.dart';
+part 'animation/sc_editor_animation_track_controls.dart';
+part 'animation/sc_editor_animation_pose_tab.dart';
+part 'animation/sc_editor_animation_layers_tab.dart';
+part 'animation/sc_editor_animation_ui_api.dart';
+part 'animation/sc_editor_tween_curve_math.dart';
+part 'animation/sc_editor_tween_transform_math.dart';
+part 'animation/sc_editor_tween_rollback.dart';
+part 'dialogs/sc_editor_sheet_models.dart';
+part 'dialogs/sc_editor_save_options_dialog.dart';
+part 'dialogs/sc_editor_text_prompt_dialog.dart';
+part 'dialogs/sc_editor_vector_shape_painter.dart';
+part 'dialogs/sc_editor_vector_shape_state.dart';
+part 'dialogs/sc_editor_vector_shape_state_api.dart';
+part 'dialogs/sc_editor_vector_shape_state_base.dart';
+part 'dialogs/sc_editor_vector_shape_state_build.dart';
+part 'dialogs/sc_editor_vector_shape_state_fields.dart';
+part 'dialogs/sc_editor_vector_shape_state_header.dart';
+part 'dialogs/sc_editor_vector_curve_geometry.dart';
+part 'dialogs/sc_editor_vector_node_editing.dart';
+part 'dialogs/sc_editor_vector_path_actions.dart';
+part 'dialogs/sc_editor_vector_canvas_tools.dart';
+part 'dialogs/sc_editor_vector_editor_footer.dart';
+part 'dialogs/sc_editor_vector_shape_widget.dart';
+part 'panels/sc_editor_header.dart';
+part 'panels/sc_editor_bottom_dock.dart';
+part 'panels/sc_editor_clip_picker.dart';
+part 'panels/sc_editor_navigation_panel.dart';
+part 'panels/sc_editor_add_symbol_panel.dart';
+part 'panels/sc_editor_properties_panel.dart';
+part 'panels/sc_editor_symbol_library_panel.dart';
+part 'stage/sc_editor_stage_rendering.dart';
+part 'stage/sc_editor_stage_pointer_gestures.dart';
+part 'stage/sc_editor_stage_drag_recording.dart';
+part 'stage/sc_editor_stage_recording_commit.dart';
+part 'stage/sc_editor_stage_drag_operations.dart';
+part 'stage/sc_editor_stage_object_selection.dart';
+part 'stage/sc_editor_stage_selection_bounds.dart';
+part 'stage/sc_editor_stage_layout.dart';
+part 'stage/sc_editor_stage_image_ui.dart';
+part 'stage/sc_editor_text_overlay.dart';
+part 'stage/sc_editor_stage_models.dart';
+part 'stage/sc_editor_stage_status_overlays.dart';
+part 'stage/sc_editor_stage_selection_overlays.dart';
+part 'stage/sc_editor_checkerboard_painter.dart';
+part 'stage/sc_editor_checkerboard_patch_painter.dart';
+part 'stage/sc_editor_selection_outline_painter.dart';
+part 'stage/sc_editor_stage_ui_api.dart';
+part 'state/sc_editor_panel_cache.dart';
+part 'state/sc_editor_clip_navigation.dart';
+part 'state/sc_editor_layer_selection.dart';
+part 'state/sc_editor_history.dart';
+part 'state/sc_editor_image_import.dart';
+part 'state/sc_editor_text_field_actions.dart';
+part 'state/sc_editor_vector_shape_actions.dart';
+part 'state/sc_editor_layer_actions.dart';
+part 'state/sc_editor_layer_multi_actions.dart';
+part 'state/sc_editor_symbol_replacement.dart';
+part 'state/sc_editor_document_lifecycle.dart';
+part 'state/sc_editor_playback.dart';
+part 'state/sc_editor_transform_editing.dart';
+part 'state/sc_editor_layer_rename.dart';
+part 'state/sc_editor_models.dart';
+part 'state/sc_editor_screen_view.dart';
+part 'state/sc_editor_state_actions_contract.dart';
+part 'state/sc_editor_panels_timeline_contract.dart';
+part 'state/sc_editor_animation_contract.dart';
+part 'state/sc_editor_state_base.dart';
+part 'state/sc_editor_state_composition.dart';
+part 'state/sc_editor_state_fields.dart';
+part 'timeline/sc_editor_timeline_frame_snapshots.dart';
+part 'timeline/sc_editor_timeline_batch_editing.dart';
+part 'timeline/sc_editor_timeline_clipboard_scroll.dart';
+part 'timeline/sc_editor_timeline_layer_loading.dart';
+part 'timeline/sc_editor_timeline_frame_actions.dart';
+part 'timeline/sc_editor_timeline_pose_actions.dart';
+part 'timeline/sc_editor_timeline_panel.dart';
+part 'timeline/sc_editor_timeline_toolbar.dart';
+part 'timeline/sc_editor_timeline_frame_ruler.dart';
+part 'timeline/sc_editor_timeline_layer_rows.dart';
+part 'timeline/sc_editor_timeline_ui_api.dart';

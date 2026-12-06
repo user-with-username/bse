@@ -14,6 +14,7 @@ import 'package:bse/ui/state/csv_selection_controller.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_column_settings_sheet.dart';
 import 'package:bse/ui/screens/csv_editor_screen/csv_row_diff_sheet.dart';
 import 'package:bse/core/editor/base_editor.dart';
+import 'package:bse/core/editor/editor_exit_dialog.dart';
 import 'package:bse/core/models/cell_position.dart';
 import 'package:flutter/material.dart';
 
@@ -63,6 +64,10 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   bool _isSearchFieldVisible = false;
+  DateTime? _lastSystemBackAt;
+  bool _allowEditorPop = false;
+  bool _closeRequestActive = false;
+  bool _isSaving = false;
 
   CsvDataManager? _dataManager;
   CsvCellEditorManager? _cellEditorManager;
@@ -215,14 +220,90 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
 
   @override
   Future<void> save() async {
-    if (_cellEditorManagerInstance.isEditing) {
-      _cellEditorManagerInstance.commitEditing();
-      setState(() {});
+    if (_isSaving) return;
+    _commitCellEditing();
+    if (_dataManagerInstance.rawCsvData.isEmpty) return;
+    setState(() => _isSaving = true);
+    try {
+      await _dataManagerInstance.save();
+    } catch (error) {
+      if (mounted) {
+        showEditorSnackBar(
+          '${_getString('csv_saveError', 'Не удалось сохранить изменения')}: $error',
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-    if (_dataManagerInstance.rawCsvData.isEmpty) {
+  }
+
+  void _commitCellEditing() {
+    if (!_cellEditorManagerInstance.isEditing) return;
+    _cellEditorManagerInstance.commitEditing();
+    if (mounted) setState(() {});
+  }
+
+  bool get _hasUnsavedChanges =>
+      _dataManager != null && _dataManagerInstance.hasUnsavedChanges;
+
+  Future<void> _handleSystemBack() async {
+    if (!mounted || _allowEditorPop || _closeRequestActive) return;
+    if (_isSaving) {
+      showEditorSnackBar(tr('editor_saving'));
       return;
     }
-    await _dataManagerInstance.save();
+    final now = DateTime.now();
+    final previous = _lastSystemBackAt;
+    if (previous == null || now.difference(previous) > const Duration(seconds: 2)) {
+      _lastSystemBackAt = now;
+      showEditorSnackBar(tr('editor_backAgainToClose'));
+      return;
+    }
+    _lastSystemBackAt = null;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    await _requestEditorClose();
+  }
+
+  Future<void> _requestEditorClose() async {
+    if (!mounted || _allowEditorPop || _closeRequestActive) return;
+    if (_isSaving) {
+      showEditorSnackBar(tr('editor_saving'));
+      return;
+    }
+    _lastSystemBackAt = null;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _closeRequestActive = true;
+    try {
+      _commitCellEditing();
+      if (!_hasUnsavedChanges) {
+        _popEditorRoute();
+        return;
+      }
+      final choice = await showEditorExitDialog(
+        context: context,
+        theme: widget.theme,
+        language: widget.language,
+      );
+      if (!mounted || choice == EditorExitChoice.cancel) return;
+      if (choice == EditorExitChoice.save) {
+        await save();
+        if (!mounted || _hasUnsavedChanges) return;
+      }
+      _popEditorRoute();
+    } finally {
+      _closeRequestActive = false;
+    }
+  }
+
+  void _popEditorRoute() {
+    if (!mounted || _allowEditorPop) return;
+    setState(() => _allowEditorPop = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    });
   }
 
   String _getString(String key, String defaultValue) {
@@ -506,7 +587,12 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
       }
     }
 
-    return Scaffold(
+    return PopScope(
+      canPop: _allowEditorPop,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) unawaited(_handleSystemBack());
+      },
+      child: Scaffold(
       backgroundColor: widget.theme.bg,
       body: SafeArea(
         child: Column(
@@ -570,7 +656,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
                           onChanged: _dataManagerInstance.updateVisibleData,
                         );
                       },
-                      onClose: () => Navigator.of(context).pop(),
+                      onClose: _requestEditorClose,
                     ),
                   ),
                 ),
@@ -609,6 +695,7 @@ class _CsvEditorScreenState extends BaseEditorState<CsvEditorScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
