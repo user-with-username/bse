@@ -480,6 +480,14 @@ abstract class AppStrings {
       'treeFileCreated': 'Файл создан: {0}',
       'treeFolderCreated': 'Папка создана: {0}',
       'treeCreateFailed': 'Не удалось создать',
+      'treeDelete': 'Удалить',
+      'treeDeleteTitle': 'Удалить?',
+      'treeDeleteFileMessage': 'Файл «{0}» будет удалён из проекта.',
+      'treeDeleteFolderMessage':
+          'Папка «{0}» и её содержимое будут удалены из проекта.',
+      'treeDeleted': 'Удалено: {0}',
+      'treeDeleteFailed': 'Не удалось удалить',
+      'treeDeleteRemoteBlocked': 'Нельзя удалить файл из удалённого проекта. Удаление доступно только для файлов, добавленных или отредактированных вами.',
       'projectExitHint': 'Нажми «назад» ещё раз, чтобы выйти',
     },
     AppLanguage.en: {
@@ -962,6 +970,14 @@ abstract class AppStrings {
       'treeFileCreated': 'File created: {0}',
       'treeFolderCreated': 'Folder created: {0}',
       'treeCreateFailed': 'Could not create',
+      'treeDelete': 'Delete',
+      'treeDeleteTitle': 'Delete?',
+      'treeDeleteFileMessage': 'File "{0}" will be removed from the project.',
+      'treeDeleteFolderMessage':
+          'Folder "{0}" and its contents will be removed from the project.',
+      'treeDeleted': 'Deleted: {0}',
+      'treeDeleteFailed': 'Could not delete',
+      'treeDeleteRemoteBlocked': 'You cannot delete files from the remote project. Deletion is available only for files you added or edited yourself.',
       'projectExitHint': 'Press back again to exit',
     },
   };
