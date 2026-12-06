@@ -8,6 +8,7 @@ class FileTile extends StatelessWidget {
   final bool isExpanded;
   final AppTheme theme;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   const FileTile({
     super.key,
@@ -15,12 +16,14 @@ class FileTile extends StatelessWidget {
     required this.isExpanded,
     required this.theme,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: EdgeInsets.only(

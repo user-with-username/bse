@@ -199,6 +199,30 @@ class MainActivity : FlutterActivity() {
                         }
                     }
 
+                    "delete" -> {
+                        val parent = call.argument<String>("parent")
+                        val name = call.argument<String>("name")
+
+                        if (parent.isNullOrBlank() || name.isNullOrBlank() ||
+                            name == "." || name == ".." ||
+                            name.contains('/') || name.contains('\\')
+                        ) {
+                            result.error("INVALID_ARGUMENTS", "Missing or invalid parent/name", null)
+                        } else {
+                            executor.execute {
+                                try {
+                                    val target = findFile(parent, name)
+                                    val deleted = target?.delete() ?: false
+                                    mainHandler.post { result.success(deleted) }
+                                } catch (e: Exception) {
+                                    mainHandler.post {
+                                        result.error("WORKSPACE_ERROR", e.message, null)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     else -> {
                         result.notImplemented()
                     }

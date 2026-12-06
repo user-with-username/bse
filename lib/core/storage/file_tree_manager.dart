@@ -9,11 +9,18 @@ class FileTreeManager {
 
   FileTreeManager(this.projectDir);
 
-  Future<void> loadAssets() async {
+  Future<void> loadAssets({
+    List<String> localFiles = const [],
+    List<String> localDirectories = const [],
+  }) async {
     final rawPaths = await ApiClient.fetchProjectAssets();
-    totalFiles = rawPaths.length;
+    final mergedFiles = <String>{...rawPaths, ...localFiles};
+    totalFiles = mergedFiles.length;
 
-    rootNodes = FileNode.buildTree(rawPaths);
+    rootNodes = FileNode.buildTree(
+      mergedFiles.toList(),
+      directoryPaths: localDirectories,
+    );
   }
 
   void toggleFolder(String fullPath) {

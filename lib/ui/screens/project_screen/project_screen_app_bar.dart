@@ -9,6 +9,7 @@ class ProjectScreenAppBar extends StatelessWidget {
   final AppTheme theme;
   final AppLanguage language;
   final VoidCallback? onClose;
+  final VoidCallback? onMenuPressed;
 
   final bool isSearching;
   final TextEditingController searchController;
@@ -24,6 +25,7 @@ class ProjectScreenAppBar extends StatelessWidget {
     required this.theme,
     required this.language,
     this.onClose,
+    this.onMenuPressed,
     this.isSearching = false,
     required this.searchController,
     required this.searchFocusNode,
@@ -54,6 +56,18 @@ class ProjectScreenAppBar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (onMenuPressed != null)
+                IconButton(
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    size: 28,
+                    color: theme.textPrimary,
+                  ),
+                  tooltip: AppStrings.get('treeMenu', language),
+                  onPressed: onMenuPressed,
+                  splashRadius: 20,
+                  padding: const EdgeInsets.all(8),
+                ),
               IconButton(
                 icon: Icon(
                   Icons.search_rounded,

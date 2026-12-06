@@ -131,6 +131,98 @@ class ContentJsonManager {
     return directoryUri;
   }
 
+  Future<String> ensureResourceFolderUri(String relativeFolderPath) async {
+    if (relativeFolderPath.trim().isEmpty) {
+      return ensureResourceRootDirectoryUri();
+    }
+    final parts = _validatedResourcePathParts(relativeFolderPath);
+    final resourceRootUri = await ensureResourceRootDirectoryUri();
+    final directoryUri = await _resolveDirectoryPath(
+      resourceRootUri,
+      parts,
+      create: true,
+    );
+    if (directoryUri == null) {
+      throw StateError('Could not resolve the resource directory');
+    }
+    return directoryUri;
+  }
+
+  Future<bool> deleteResourceEntry(String relativePath) async {
+    final parts = _validatedResourcePathParts(relativePath);
+    final resourceRootUri = await resolveResourceRootDirectoryUri();
+    if (resourceRootUri == null) return false;
+    if (parts.length == 1) {
+      return _fs.delete(resourceRootUri, parts.first);
+    }
+    final parentUri = await _resolveDirectoryPath(
+      resourceRootUri,
+      parts.take(parts.length - 1),
+      create: false,
+    );
+    if (parentUri == null) return false;
+    return _fs.delete(parentUri, parts.last);
+  }
+
+  Future<bool> isLocalResourcePath(String relativePath) async {
+    final files = <String>[];
+    final directories = <String>[];
+    final resourceRootUri = await resolveResourceRootDirectoryUri();
+    if (resourceRootUri == null) return false;
+    await _collectResourceEntries(
+      resourceRootUri,
+      '',
+      files,
+      directories,
+    );
+    if (directories.contains(relativePath)) return true;
+    if (files.contains(relativePath)) return true;
+    final prefix = '$relativePath/';
+    return files.any((path) => path.startsWith(prefix));
+  }
+
+  Future<({List<String> files, List<String> directories})>
+  listResourceEntries() async {
+    final files = <String>[];
+    final directories = <String>[];
+    final resourceRootUri = await resolveResourceRootDirectoryUri();
+    if (resourceRootUri == null) {
+      return (files: files, directories: directories);
+    }
+    await _collectResourceEntries(
+      resourceRootUri,
+      '',
+      files,
+      directories,
+    );
+    return (files: files, directories: directories);
+  }
+
+  Future<void> _collectResourceEntries(
+    String directoryUri,
+    String prefix,
+    List<String> files,
+    List<String> directories,
+  ) async {
+    final entries = await _fs.list(directoryUri);
+    for (final entry in entries) {
+      final relativePath = prefix.isEmpty
+          ? entry.name
+          : '$prefix/${entry.name}';
+      if (entry.isDir) {
+        directories.add(relativePath);
+        await _collectResourceEntries(
+          entry.uri,
+          relativePath,
+          files,
+          directories,
+        );
+      } else {
+        files.add(relativePath);
+      }
+    }
+  }
+
   Future<String?> resolveScDirectoryUri() async {
     final resourceRootUri = await resolveResourceRootDirectoryUri();
     if (resourceRootUri == null) return null;

@@ -18,16 +18,37 @@ class FileNode {
     this.depth = 0,
   });
 
-  static List<FileNode> buildTree(List<String> rawPaths) {
-    final Map<String, _TempNode> map = {};
+  static List<FileNode> buildTree(
+    List<String> rawPaths, {
+    List<String> directoryPaths = const [],
+  }) {
+    final directorySet = <String>{};
+    void collectDirectories(String path, {required bool includeLast}) {
+      final parts = path.split('/').where((p) => p.isNotEmpty).toList();
+      String currentPath = '';
+      for (int i = 0; i < parts.length; i++) {
+        if (!includeLast && i == parts.length - 1) break;
+        currentPath = currentPath.isEmpty ? parts[i] : '$currentPath/${parts[i]}';
+        directorySet.add(currentPath);
+      }
+    }
 
     for (final path in rawPaths) {
+      collectDirectories(path, includeLast: false);
+    }
+    for (final path in directoryPaths) {
+      collectDirectories(path, includeLast: true);
+    }
+
+    final Map<String, _TempNode> map = {};
+    final allPaths = <String>{...rawPaths, ...directoryPaths};
+
+    for (final path in allPaths) {
       final parts = path.split('/').where((p) => p.isNotEmpty).toList();
       String currentPath = '';
 
       for (int i = 0; i < parts.length; i++) {
         final part = parts[i];
-        final isLast = (i == parts.length - 1);
         final parentPath = currentPath;
         currentPath = currentPath.isEmpty ? part : '$currentPath/$part';
 
@@ -35,7 +56,7 @@ class FileNode {
           final tempNode = _TempNode(
             name: part,
             fullPath: currentPath,
-            isDirectory: !isLast,
+            isDirectory: directorySet.contains(currentPath),
             depth: i,
           );
           map[currentPath] = tempNode;
