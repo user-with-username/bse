@@ -340,7 +340,8 @@ mixin _ScEditorPropertiesPanelMixin on _ScEditorScreenStateBase {
                     field.fontName,
                     typographyFile: field.typographyFile,
                   );
-                  final currentFont = bundledFont ??
+                  final currentFont =
+                      bundledFont ??
                       (field.fontName.trim().isEmpty
                           ? null
                           : field.fontName.trim());
