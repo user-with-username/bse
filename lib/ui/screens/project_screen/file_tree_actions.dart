@@ -17,42 +17,41 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
   required bool isFile,
   String? title,
 }) {
+  final actions =
+      <({
+        FileTreeAction action,
+        IconData icon,
+        String label,
+      })>[
+        if (isFile)
+          (
+            action: FileTreeAction.replaceFile,
+            icon: Icons.swap_horiz_rounded,
+            label: AppStrings.get('treeReplaceFile', language),
+          ),
+        (
+          action: FileTreeAction.createFile,
+          icon: Icons.note_add_outlined,
+          label: AppStrings.get('treeCreateFile', language),
+        ),
+        (
+          action: FileTreeAction.createFolder,
+          icon: Icons.create_new_folder_outlined,
+          label: AppStrings.get('treeCreateFolder', language),
+        ),
+        (
+          action: FileTreeAction.importFiles,
+          icon: Icons.file_upload_outlined,
+          label: AppStrings.get('treeImportFiles', language),
+        ),
+      ];
+
   return showModalBottomSheet<FileTreeAction>(
     context: context,
     useSafeArea: true,
     backgroundColor: theme.surface,
     sheetAnimationStyle: AnimationStyle.noAnimation,
     builder: (sheetContext) {
-      final actions =
-          <({
-            FileTreeAction action,
-            IconData icon,
-            String label,
-            bool destructive,
-          })>[
-            if (isFile)
-              (
-                action: FileTreeAction.replaceFile,
-                icon: Icons.swap_horiz_rounded,
-                label: AppStrings.get('treeReplaceFile', language),
-              ),
-            (
-              action: FileTreeAction.createFile,
-              icon: Icons.note_add_outlined,
-              label: AppStrings.get('treeCreateFile', language),
-            ),
-            (
-              action: FileTreeAction.createFolder,
-              icon: Icons.create_new_folder_outlined,
-              label: AppStrings.get('treeCreateFolder', language),
-            ),
-            (
-              action: FileTreeAction.importFiles,
-              icon: Icons.file_upload_outlined,
-              label: AppStrings.get('treeImportFiles', language),
-            ),
-          ];
-
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
         child: Column(
@@ -120,56 +119,6 @@ Future<FileTreeAction?> showFileTreeActionsSheet({
       );
     },
   );
-}
-
-Future<bool> confirmFileTreeDelete({
-  required BuildContext context,
-  required AppTheme theme,
-  required AppLanguage language,
-  required String name,
-  required bool isDirectory,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: theme.surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.border),
-      ),
-      title: Text(
-        AppStrings.get('treeDeleteTitle', language),
-        style: TextStyle(
-          color: theme.textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      content: Text(
-        AppStrings.get(
-          isDirectory ? 'treeDeleteFolderMessage' : 'treeDeleteFileMessage',
-          language,
-          args: [name],
-        ),
-        style: TextStyle(color: theme.textSecondary, fontSize: 13, height: 1.4),
-      ),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: theme.textSecondary),
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(AppStrings.get('sc_cancel', language)),
-        ),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Colors.red),
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(AppStrings.get('treeDelete', language)),
-        ),
-      ],
-    ),
-  );
-  return confirmed ?? false;
 }
 
 Future<String?> showFileTreeNameDialog({
